@@ -7,7 +7,7 @@ Business Central release versioning (`major.minor.build.revision`).
 ## [Unreleased] — source [28.3.4.0]
 
 ### Added (#255)
-- Requires Foundation 28.0.17.0 for the extensible Bifröst page (10077942) and its `BifrostSetup` navigation action.
+- Requires Foundation 28.0.19.0 for the extensible Bifröst page (10077942) and its `BifrostSetup` navigation action.
 - Page extension 10035136 `Bifrost Ext. ori` adds **Bifrost Attachments Setup** immediately after **Bifrost Setup** in the Bifröst page’s Related menu, with English and Icelandic captions and tooltips. It opens the existing setup page with its existing permissions. Test codeunit 96285 `Storage Nav255 Tests ori` invokes the action in both languages, including an empty connection list.
 
 - CI: when a test-only diff reuses the baseline product package, Finalize now records `_baselineWorkflowRunId` and `_baselineWorkflowSHA` for the next job step (`baseline-product-reuse.json` and `GITHUB_ENV`). The Pipeline AppSource check can verify that package after the AL-Go action exits. Untouched `app/`, one Apps package, and a sourceCommit that matches the baseline SHA are still required. Signed builds still need a current-run product compile (#259).
