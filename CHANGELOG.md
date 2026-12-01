@@ -4,7 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
-## [Unreleased]
+## [Unreleased] — source [28.3.4.0]
+
+### Added (#255)
+- Requires Foundation 28.0.19.0 for the extensible Bifröst page (10077942) and its `BifrostSetup` navigation action.
+- Page extension 10035136 `Bifrost Ext. ori` adds **Bifrost Attachments Setup** immediately after **Bifrost Setup** in the Bifröst page’s Related menu, with English and Icelandic captions and tooltips. It opens the existing setup page with its existing permissions. Test codeunit 96285 `Storage Nav255 Tests ori` invokes the action in both languages, including an empty connection list.
 
 ### Changed - CI probes Foundation 28.0.20
 - `.AL-Go/settings.json` probes the published Foundation release `28.0.20` (package 28.0.20.865, source `9c6c0b0`, build 46674028954, live on AppSource) instead of `28.0.13`. The AppSource gate candidate (`tools/appsource_gate.py`) and the default collision-restore/staging profile `candidate865` (`tools/stage_foundation_inputs.py`) pin its exact Apps/TestApps archives, package hashes, source, build and compiler. `candidate741` stays an explicit historical profile. All checks stay exact; unknown bytes still fail. Product/test Foundation floors are unchanged; no AL source changes.
