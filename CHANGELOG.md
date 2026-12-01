@@ -6,6 +6,7 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ## [Unreleased]
 
+- CI: when a test-only diff reuses the baseline product package, Finalize now records `_baselineWorkflowRunId` and `_baselineWorkflowSHA` for the next job step (`baseline-product-reuse.json` and `GITHUB_ENV`). The Pipeline AppSource check can verify that package after the AL-Go action exits. Untouched `app/`, one Apps package, and a sourceCommit that matches the baseline SHA are still required. Signed builds still need a current-run product compile (#259).
 - Test-only: `TypeList_Contract_DeclaresCountAndTypesOnce` in test codeunit 96216 accepts the Foundation envelope `warnings` response descriptor (array, at most once, only next to `status` and `code`) that Foundation 28.0.20 declares on every response (core#1673, core#1682 ruling, #258). The `count` and `types` checks are unchanged. No product change, no object IDs added.
 - Requires Business Central 28.0 or later (was 28.3): `application` is `28.0.0.0` in `app/app.json` and `test/app.json` (Gunnar 26.11.2026, #246). No AL objects change.
 - Released 28.3.3.161 to AppSource on 2026-11-22 (submission 1152921505800031352, go-live): the effect-fix release (#241, only posting is irreversible). Entries below this line that predate it are included in that release unless a later version heading says otherwise.
