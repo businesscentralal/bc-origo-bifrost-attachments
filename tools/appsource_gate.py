@@ -73,14 +73,14 @@ FOUNDATION_CANDIDATE = {
         "id": "7505e808-6e52-4b96-a328-82573391297a",
         "publisher": "Origo",
         "name": "Bifrost Foundation",
-        "version": "28.0.13.741"
+        "version": "28.0.20.865"
     },
-    "sha256": "5dfe8df26f725e8185d3583dc9558ef5e87cca4341c9959a58c5a6f7219e0a57",
-    "sourceCommit": "4458b145846907595b32a1866e5d3e262ca7e8b5",
-    "buildUrl": "https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/44188373403",
-    "compilerVersion": "18.1.44.47295",
-    "artifactId": 14379711228,
-    "archiveSha256": "80082508b0cbbc5746b8479281fa467159dbbfb84e58e34f70e03fea81bd03e9"
+    "sha256": "83ed02d92549cbea6b6d0efbb17d91702ab17583078b754c2c3d940b41e5574b",
+    "sourceCommit": "9c6c0b0408212cc4e80b1ad2d65204cde582c6c0",
+    "buildUrl": "https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/46674028954",
+    "compilerVersion": "18.1.47.48216",
+    "artifactId": 15504190629,
+    "archiveSha256": "8900b4c28e0dd8a338185a96d5d78034567045bb24f9bc1f2dc963a6a46f7161"
 }
 
 SYMBOL_POLICIES = {
@@ -419,7 +419,7 @@ def check_foundation_candidate(info):
         require(info[key] == FOUNDATION_CANDIDATE[key], "Unapproved Foundation candidate " + key)
     require(info["friends"] == [] and info["signatureTailBytes"] > 0,
             "Foundation candidate friend/signature-content mismatch")
-    return {"candidate": "candidate741", "artifactId": FOUNDATION_CANDIDATE["artifactId"],
+    return {"candidate": "candidate865", "artifactId": FOUNDATION_CANDIDATE["artifactId"],
             "archiveSha256": FOUNDATION_CANDIDATE["archiveSha256"], "signatureTrustVerified": False,
             "runnerInputEqualityVerified": False}
 
