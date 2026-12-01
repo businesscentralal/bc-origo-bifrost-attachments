@@ -30,6 +30,7 @@ codeunit 96216 "Storage Contract Batch2 Tests"
         TypesFields: Integer;
         StatusFields: Integer;
         CodeFields: Integer;
+        WarningsFields: Integer;
     begin
         // Story #69, AC02 | Time: None | Risk: Registered Foundation contract dispatch
         // [SCENARIO] The app declares exactly two payload fields; Foundation may add its envelope descriptors.
@@ -66,16 +67,23 @@ codeunit 96216 "Storage Contract Batch2 Tests"
                         CodeFields += 1;
                         LibraryAssert.AreEqual('string', JsonText(ResponseField, 'type'), 'Envelope code is a string.');
                     end;
+                'warnings':
+                    begin
+                        WarningsFields += 1;
+                        LibraryAssert.AreEqual('array', JsonText(ResponseField, 'type'), 'Envelope warnings is an array.');
+                    end;
                 else
                     LibraryAssert.Fail('Unexpected Type.List response field.');
             end;
         end;
         LibraryAssert.AreEqual(1, CountFields, 'Count must be declared once.');
         LibraryAssert.AreEqual(1, TypesFields, 'Types must be declared once.');
-        // Released Foundation omits these descriptors; current Foundation adds both exactly once.
+        // Released Foundation omits these descriptors; current Foundation adds status and code exactly once,
+        // and Foundation 28.0.20+ also adds the optional warnings descriptor once (core#1673, #258).
         LibraryAssert.IsTrue(StatusFields in [0, 1], 'Envelope status must not be duplicated.');
         LibraryAssert.AreEqual(StatusFields, CodeFields, 'Foundation envelope descriptors must occur together once.');
-        LibraryAssert.AreEqual(2 + StatusFields + CodeFields, Fields.Count(), 'Only two payload fields and the Foundation envelope are allowed.');
+        LibraryAssert.IsTrue(WarningsFields <= StatusFields, 'Envelope warnings occurs at most once and only with the Foundation envelope.');
+        LibraryAssert.AreEqual(2 + StatusFields + CodeFields + WarningsFields, Fields.Count(), 'Only two payload fields and the Foundation envelope are allowed.');
     end;
 
     /// <summary>A parameterless Type.List returns integer zero and an empty array for no rows.</summary>
