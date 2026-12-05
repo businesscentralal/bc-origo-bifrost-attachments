@@ -6,6 +6,9 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ## [Unreleased] — source [28.3.4.0]
 
+### Fixed (#262)
+- `DataExchange.Export.Run` keeps the file content a Reading/Writing codeunit produces without persisting it (Base App `Export Generic XML`, codeunit 1283) instead of losing it on the reload, so Generic Export XML definitions deliver their XML. A failing data handling, validation, mapping, post-mapping or writer step now returns `BusinessCentralError` on `dataExchDefCode` with the error text and a `nextStep` (is-IS translated); the error is raised, so every write rolls back. No new objects.
+
 ### Added (#255)
 - Requires Foundation 28.0.19.0 for the extensible Bifröst page (10077942) and its `BifrostSetup` navigation action.
 - Page extension 10035136 `Bifrost Ext. ori` adds **Bifrost Attachments Setup** immediately after **Bifrost Setup** in the Bifröst page’s Related menu, with English and Icelandic captions and tooltips. It opens the existing setup page with its existing permissions. Test codeunit 96285 `Storage Nav255 Tests ori` invokes the action in both languages, including an empty connection list.

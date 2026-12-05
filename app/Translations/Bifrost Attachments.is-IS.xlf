@@ -1215,6 +1215,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu dálkaskilgreiningar og reitavarpanir með DataExchange.Definition.Get.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType EmptyFileNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 2233805930" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the definition with DataExchange.Definition.Get (data line tag, namespace and header line mappings), or export it from the Business Central page.</source>
+          <target>Athugaðu skilgreininguna með DataExchange.Definition.Get (gagnalínumerki, nafnrými og varpanir hauslínu) eða fluttu hana út af Business Central síðu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu skilgreininguna með DataExchange.Definition.Get (gagnalínumerki, nafnrými og varpanir hauslínu) eða fluttu hana út af Business Central síðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepFailedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 1660644234" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition whose data handling, validation, mapping and writer steps run without a client</source>
+          <target>skilgreining þar sem gagnameðhöndlun, sannprófun, varpanir og ritari keyrast án biðlara</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining þar sem gagnameðhöndlun, sannprófun, varpanir og ritari keyrast án biðlara</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 330377639" size-unit="char" translate="yes" xml:space="preserve">
           <source>an existing Generic Export definition</source>
           <target>fyrirliggjandi skilgreining fyrir almennan útflutning (Generic Export)</target>

@@ -70,6 +70,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
         StorageWriteFailedErr: Label 'The file could not be written to storage, so the export was rolled back: %1', Comment = '%1 = connector error||is-IS=Ekki tókst að skrifa skrána í geymslu og því var útflutningurinn afturkallaður: %1';
         StorageWriteNextStepLbl: Label 'Check the storage connection and the path, then retry.', Comment = 'is-IS=Athugaðu geymslutenginguna og slóðina og reyndu svo aftur.';
         EmptyFileErr: Label 'The writer of definition %1 produced no file content.', Comment = '%1 = definition code||is-IS=Ritari skilgreiningar %1 bjó ekki til neitt skráarinnihald.';
+        StepExpectedLbl: Label 'a definition whose data handling, validation, mapping and writer steps run without a client', Comment = 'is-IS=skilgreining þar sem gagnameðhöndlun, sannprófun, varpanir og ritari keyrast án biðlara';
+        StepFailedNextStepLbl: Label 'Check the definition with DataExchange.Definition.Get (data line tag, namespace and header line mappings), or export it from the Business Central page.', Comment = 'is-IS=Athugaðu skilgreininguna með DataExchange.Definition.Get (gagnalínumerki, nafnrými og varpanir hauslínu) eða fluttu hana út af Business Central síðu.';
         EmptyFileNextStepLbl: Label 'Check the column definitions and field mappings with DataExchange.Definition.Get.', Comment = 'is-IS=Athugaðu dálkaskilgreiningar og reitavarpanir með DataExchange.Definition.Get.';
         BatchNotFoundErr: Label 'Journal batch %1 %2 was not found.', Comment = '%1 = template name, %2 = batch name||is-IS=Bókarkeyrsla %1 %2 fannst ekki.';
         BatchExpectedLbl: Label 'an existing payment journal template and batch', Comment = 'is-IS=fyrirliggjandi sniðmát og keyrsla greiðslubókar';
@@ -189,7 +191,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
         // Writes start here; a later problem is raised so that every write rolls back.
         CreateExportEntry(DataExch, DataExchMapping, FileName, SourceRef.GetView());
         ImportMgt.InsertLink(DataExch."Entry No.", EmptyGuid, 'DataExchange.Export.Run', StorageSetup.Code, Path);
-        RunExportSteps(DataExch, DataExchDef, DataExchMapping);
+        RunExportSteps(Argument, DataExch, DataExchDef, DataExchMapping);
         ReadFileContent(Argument, DataExch, TempBlob);
 
         ResponseJson.Add('entryNo', DataExch."Entry No.");
@@ -628,7 +630,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
         DataExch.Insert(true);
     end;
 
-    local procedure RunExportSteps(var DataExch: Record "Data Exch."; DataExchDef: Record "Data Exch. Def"; DataExchMapping: Record "Data Exch. Mapping")
+    local procedure RunExportSteps(var Argument: Record "Message Argument ori"; var DataExch: Record "Data Exch."; DataExchDef: Record "Data Exch. Def"; DataExchMapping: Record "Data Exch. Mapping")
     var
         DataExchField: Record "Data Exch. Field";
         EntryNo: Integer;
@@ -636,7 +638,10 @@ codeunit 10035140 "DataExch Export Mgt ori"
     begin
         // The steps of Export Launcher and Data Exch.ExportFromDataExch, without the external data
         // handling (a client download) and the payment user feedback: the delivery replaces them.
+        // A step error is raised, not swallowed (Codeunit.Run cannot return it after writes), so every write
+        // rolls back; the error context turns it into BusinessCentralError on dataExchDefCode with a nextStep.
         EntryNo := DataExch."Entry No.";
+        Argument.SetErrorContext('dataExchDefCode', StepExpectedLbl, StepFailedNextStepLbl);
         if DataExchDef."Data Handling Codeunit" > 0 then
             Codeunit.Run(DataExchDef."Data Handling Codeunit", DataExchMapping);
         if DataExchDef."Validation Codeunit" > 0 then
@@ -650,17 +655,24 @@ codeunit 10035140 "DataExch Export Mgt ori"
         if DataExchMapping."Post-Mapping Codeunit" > 0 then
             Codeunit.Run(DataExchMapping."Post-Mapping Codeunit", DataExch);
         DataExch.Get(EntryNo);
-        if DataExchDef."Reading/Writing Codeunit" > 0 then
-            Codeunit.Run(DataExchDef."Reading/Writing Codeunit", DataExch)
-        else begin
+        if DataExchDef."Reading/Writing Codeunit" > 0 then begin
+            Codeunit.Run(DataExchDef."Reading/Writing Codeunit", DataExch);
+            // Base App writers such as Export Generic XML (1283) fill the file content of the record they
+            // receive and never modify it. Keep that content; reload only when the writer persisted it itself.
+            if DataExch."File Content".HasValue() then
+                DataExch.Modify(true)
+            else
+                DataExch.Get(EntryNo);
+        end else begin
             // The same as Exp. Writing Gen. Jnl.: the XMLport writes the fields into the entry file.
             DataExch."File Content".CreateOutStream(FileOutStream);
             DataExchField.SetRange("Data Exch. No.", EntryNo);
             Xmlport.Export(DataExchDef."Reading/Writing XMLport", FileOutStream, DataExchField);
             DataExch.Modify(true);
             DataExchField.DeleteAll(true);
+            DataExch.Get(EntryNo);
         end;
-        DataExch.Get(EntryNo);
+        Argument.ClearErrorContext();
     end;
 
     local procedure ReadFileContent(var Argument: Record "Message Argument ori"; var DataExch: Record "Data Exch."; var TempBlob: Codeunit "Temp Blob")

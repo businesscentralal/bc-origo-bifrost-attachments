@@ -130,6 +130,86 @@ codeunit 96243 "DataExch Export Tests ori"
     end;
 
     [Test]
+    procedure Scenario_AC01_XmlInline()
+    var
+        CustomerNos: List of [Code[20]];
+        Request: JsonObject;
+        Response: JsonObject;
+        DefCode: Code[20];
+        Content: Text;
+    begin
+        // [SCENARIO] #262 AC01: Generic Export XML (codeunit 1283) delivers its XML inline.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateXmlExportDefinition(true);
+        CustomerNos := Fixture.CreateCustomers(1, 'DXX AC01');
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('lineDef', 'A-CUST');
+        Request.Add('tableId', Database::Customer);
+        Request.Add('tableView', StrSubstNo(OneCustomerViewTok, CustomerNos.Get(1)));
+        Request.Add('inline', true);
+
+        Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'AC01 status. ' + Fixture.ReadText(Response, 'error') + ' ' + Fixture.ReadText(Response, 'nextStep'));
+        Content := Fixture.Decode(Fixture.ReadText(Fixture.Data(Response), 'contentBase64'));
+        LibraryAssert.IsTrue(Content.Contains(CustomerNos.Get(1)), 'AC01 customer number: ' + Content);
+        LibraryAssert.AreEqual(StrLen(Content), Fixture.ReadInt(Fixture.Data(Response), 'contentLength'), 'AC01 contentLength.');
+    end;
+
+    [Test]
+    procedure Scenario_AC02_XmlStorage()
+    var
+        MockState: Codeunit "Storage Mock State";
+        CustomerNos: List of [Code[20]];
+        Request: JsonObject;
+        Response: JsonObject;
+        DefCode: Code[20];
+        Content: Text;
+    begin
+        // [SCENARIO] #262 AC02: Generic Export XML delivers its XML to the Mock storage path.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateXmlExportDefinition(true);
+        CustomerNos := Fixture.CreateCustomers(1, 'DXX AC02');
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('lineDef', 'A-CUST');
+        Request.Add('tableId', Database::Customer);
+        Request.Add('tableView', StrSubstNo(OneCustomerViewTok, CustomerNos.Get(1)));
+        Request.Add('storageCode', Fixture.StorageCode());
+        Request.Add('path', 'out/v262.xml');
+
+        Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'AC02 status. ' + Fixture.ReadText(Response, 'error') + ' ' + Fixture.ReadText(Response, 'nextStep'));
+        LibraryAssert.IsTrue(MockState.HasFile('out/v262.xml'), 'AC02 file in storage.');
+        Content := Fixture.Decode(MockState.GetFileContent('out/v262.xml'));
+        LibraryAssert.IsTrue(Content.Contains(CustomerNos.Get(1)), 'AC02 stored XML: ' + Content);
+    end;
+
+    [Test]
+    procedure Scenario_AC03_StepFailure()
+    var
+        CustomerNos: List of [Code[20]];
+        Request: JsonObject;
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] #262 AC03: a definition whose writer step fails is refused with BusinessCentralError and a nextStep.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateXmlExportDefinition(false);
+        CustomerNos := Fixture.CreateCustomers(1, 'DXX AC03');
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('lineDef', 'A-CUST');
+        Request.Add('tableId', Database::Customer);
+        Request.Add('tableView', StrSubstNo(OneCustomerViewTok, CustomerNos.Get(1)));
+        Request.Add('inline', true);
+        Commit();
+
+        asserterror Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+
+        LibraryAssert.AreNotEqual('', GetLastErrorText(), 'AC03 raises an error.');
+        LibraryAssert.AreEqual(0, EntryCount(DefCode), 'AC03 leaves no entry.');
+    end;
+
+    [Test]
     procedure AC04_ImportDefinition_Refused()
     var
         Request: JsonObject;

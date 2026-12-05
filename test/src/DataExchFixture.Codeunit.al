@@ -236,6 +236,112 @@ codeunit 96241 "DataExch Fixture ori"
         AddFieldMapping(DefCode, Database::Customer, 2, Customer.FieldNo(Name));
     end;
 
+    /// <summary>
+    /// Creates a Generic Export XML definition over Customer written by Base App codeunit 1283 (Export Generic XML):
+    /// detail line A-CUST (/Customers, namespace urn:origo:v262, columns /Customer/No and /Customer/Name) and, when
+    /// requested, header line B-ROOT with an empty data line tag (#262).
+    /// </summary>
+    /// <param name="WithHeader">True to add the header line.</param>
+    /// <returns>The definition code.</returns>
+    procedure CreateXmlExportDefinition(WithHeader: Boolean) DefCode: Code[20]
+    var
+        DataExchDef: Record "Data Exch. Def";
+        LineDef: Record "Data Exch. Line Def";
+        Mapping: Record "Data Exch. Mapping";
+        ColumnDef: Record "Data Exch. Column Def";
+        FieldMapping: Record "Data Exch. Field Mapping";
+        Customer: Record Customer;
+    begin
+        DefCode := NewCode('DXX');
+        DataExchDef.Init();
+        DataExchDef.Code := DefCode;
+        DataExchDef.Name := 'Test XML export';
+        DataExchDef.Type := DataExchDef.Type::"Generic Export";
+        DataExchDef."File Type" := DataExchDef."File Type"::Xml;
+        DataExchDef."Reading/Writing Codeunit" := Codeunit::"Export Generic XML";
+        DataExchDef.Insert();
+        LineDef.Init();
+        LineDef."Data Exch. Def Code" := DefCode;
+        LineDef.Code := 'A-CUST';
+        LineDef.Name := 'Customers';
+        LineDef."Column Count" := 2;
+        LineDef."Data Line Tag" := '/Customers';
+        LineDef.Insert();
+        AddXmlColumn(DefCode, 'A-CUST', 1, 'No', '/Customer/No');
+        AddXmlColumn(DefCode, 'A-CUST', 2, 'Name', '/Customer/Name');
+        Mapping.Init();
+        Mapping."Data Exch. Def Code" := DefCode;
+        Mapping."Data Exch. Line Def Code" := 'A-CUST';
+        Mapping."Table ID" := Database::Customer;
+        Mapping."Mapping Codeunit" := Codeunit::"Export Mapping";
+        Mapping.Name := 'Customers';
+        Mapping.Insert();
+        AddXmlFieldMapping(DefCode, 'A-CUST', 1, Customer.FieldNo("No."));
+        AddXmlFieldMapping(DefCode, 'A-CUST', 2, Customer.FieldNo(Name));
+        if not WithHeader then
+            exit;
+        LineDef.Init();
+        LineDef."Data Exch. Def Code" := DefCode;
+        LineDef.Code := 'B-ROOT';
+        LineDef.Name := 'Root';
+        LineDef."Column Count" := 1;
+        LineDef.Insert();
+        ColumnDef.Init();
+        ColumnDef."Data Exch. Def Code" := DefCode;
+        ColumnDef."Data Exch. Line Def Code" := 'B-ROOT';
+        ColumnDef."Column No." := 1;
+        ColumnDef.Name := 'Customers';
+        ColumnDef.Path := '/Customers';
+        ColumnDef."Data Type" := ColumnDef."Data Type"::Text;
+        ColumnDef.Insert();
+        Mapping.Init();
+        Mapping."Data Exch. Def Code" := DefCode;
+        Mapping."Data Exch. Line Def Code" := 'B-ROOT';
+        Mapping."Table ID" := Database::Customer;
+        Mapping.Name := 'Root';
+        Mapping."Mapping Codeunit" := Codeunit::"Export Mapping";
+        Mapping.Insert();
+        FieldMapping.Init();
+        FieldMapping."Data Exch. Def Code" := DefCode;
+        FieldMapping."Data Exch. Line Def Code" := 'B-ROOT';
+        FieldMapping."Table ID" := Database::Customer;
+        FieldMapping."Column No." := 1;
+        FieldMapping."Field ID" := 0;
+        FieldMapping."Default Value" := 'v262';
+        FieldMapping.Optional := true;
+        FieldMapping.Multiplier := 1;
+        FieldMapping.Insert();
+    end;
+
+    local procedure AddXmlColumn(DefCode: Code[20]; LineCode: Code[20]; ColumnNo: Integer; ColumnName: Text[250]; XmlPath: Text[250])
+    var
+        ColumnDef: Record "Data Exch. Column Def";
+    begin
+        ColumnDef.Init();
+        ColumnDef."Data Exch. Def Code" := DefCode;
+        ColumnDef."Data Exch. Line Def Code" := LineCode;
+        ColumnDef."Column No." := ColumnNo;
+        ColumnDef.Name := ColumnName;
+        ColumnDef.Path := XmlPath;
+        ColumnDef."Data Type" := ColumnDef."Data Type"::Text;
+        ColumnDef.Insert();
+    end;
+
+    local procedure AddXmlFieldMapping(DefCode: Code[20]; LineCode: Code[20]; ColumnNo: Integer; FieldId: Integer)
+    var
+        FieldMapping: Record "Data Exch. Field Mapping";
+    begin
+        FieldMapping.Init();
+        FieldMapping."Data Exch. Def Code" := DefCode;
+        FieldMapping."Data Exch. Line Def Code" := LineCode;
+        FieldMapping."Table ID" := Database::Customer;
+        FieldMapping."Column No." := ColumnNo;
+        FieldMapping."Field ID" := FieldId;
+        FieldMapping.Optional := true;
+        FieldMapping.Multiplier := 1;
+        FieldMapping.Insert();
+    end;
+
     /// <summary>Creates a definition header of the given type with no lines, for refusal tests.</summary>
     /// <param name="DefinitionType">The definition type.</param>
     /// <returns>The definition code.</returns>
