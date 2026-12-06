@@ -331,6 +331,120 @@ codeunit 96243 "DataExch Export Tests ori"
         Fixture.AssertRefusal(Fixture.Dispatch("Message Type ori"::"DataExchange.PaymentExport.Run", Request), 'MissingParameter', 'storageCode');
     end;
 
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC04_PersistedWriter()
+    var
+        Writer: Codeunit "DataExch Test Big Writer ori";
+        Response: JsonObject;
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] AC04: a small writer that persists its file returns exactly those bytes inline.
+        DefCode := PrepareWriterExport(Response, 1, false, Writer);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'AC04 status. ' + Fixture.ReadText(Response, 'error'));
+        LibraryAssert.AreEqual(Writer.SmallContent(), Fixture.Decode(Fixture.ReadText(Fixture.Data(Response), 'contentBase64')), 'AC04 bytes.');
+        LibraryAssert.AreEqual(StrLen(Writer.SmallContent()), Fixture.ReadInt(Fixture.Data(Response), 'contentLength'), 'AC04 length.');
+        LibraryAssert.AreEqual(1, EntryCount(DefCode), 'AC04 entry kept.');
+    end;
+
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC01_UnpersistedWriter_Inline()
+    var
+        Writer: Codeunit "DataExch Test Big Writer ori";
+        Response: JsonObject;
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] AC01: a writer that fills the entry file without Modify (as Export Generic XML) still delivers inline.
+        DefCode := PrepareWriterExport(Response, 2, false, Writer);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'AC01 status. ' + Fixture.ReadText(Response, 'error'));
+        LibraryAssert.AreEqual(Writer.SmallContent(), Fixture.Decode(Fixture.ReadText(Fixture.Data(Response), 'contentBase64')), 'AC01 bytes.');
+        LibraryAssert.AreNotEqual(0, Fixture.ReadInt(Fixture.Data(Response), 'entryNo'), 'AC01 entry no.');
+        LibraryAssert.AreEqual(1, EntryCount(DefCode), 'AC01 entry kept.');
+    end;
+
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC02_UnpersistedWriter_Storage()
+    var
+        MockState: Codeunit "Storage Mock State";
+        Writer: Codeunit "DataExch Test Big Writer ori";
+        Response: JsonObject;
+    begin
+        // [SCENARIO] AC02: the same writer delivers the XML to the Mock storage; the stored bytes are read back.
+        PrepareWriterExport(Response, 2, true, Writer);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'AC02 status. ' + Fixture.ReadText(Response, 'error'));
+        LibraryAssert.IsTrue(MockState.HasFile('out/ac02xml.xml'), 'AC02 file in storage.');
+        LibraryAssert.AreEqual(Writer.SmallContent(), Fixture.Decode(MockState.GetFileContent('out/ac02xml.xml')), 'AC02 stored bytes.');
+    end;
+
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC06_EmptyWriter()
+    var
+        MockState: Codeunit "Storage Mock State";
+        Writer: Codeunit "DataExch Test Big Writer ori";
+        Request: JsonObject;
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] AC06: a writer without output is refused naming the definition and nothing is kept.
+        DefCode := PrepareWriterRequest(Request, true);
+        Writer.SetMode(3);
+        asserterror Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+        LibraryAssert.IsTrue(GetLastErrorText().Contains(DefCode), 'AC06 names the definition: ' + GetLastErrorText());
+        LibraryAssert.AreEqual(0, EntryCount(DefCode), 'AC06 no entry.');
+        LibraryAssert.IsFalse(MockState.HasFile('out/ac02xml.xml'), 'AC06 no file.');
+    end;
+
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC03_StepFailure()
+    var
+        MockState: Codeunit "Storage Mock State";
+        Writer: Codeunit "DataExch Test Big Writer ori";
+        Request: JsonObject;
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] AC03: a writer exception is raised and rolls the export back.
+        DefCode := PrepareWriterRequest(Request, true);
+        Writer.SetMode(4);
+        asserterror Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+        LibraryAssert.IsTrue(GetLastErrorText().Contains('Test writer failure.'), 'AC03 carries the cause: ' + GetLastErrorText());
+        LibraryAssert.AreEqual(0, EntryCount(DefCode), 'AC03 no entry.');
+        LibraryAssert.IsFalse(MockState.HasFile('out/ac02xml.xml'), 'AC03 no file.');
+    end;
+
+    local procedure PrepareWriterExport(var Response: JsonObject; Mode: Integer; ToStorage: Boolean; var Writer: Codeunit "DataExch Test Big Writer ori") DefCode: Code[20]
+    var
+        Request: JsonObject;
+    begin
+        DefCode := PrepareWriterRequest(Request, ToStorage);
+        Writer.SetMode(Mode);
+        Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+    end;
+
+    local procedure PrepareWriterRequest(var Request: JsonObject; ToStorage: Boolean) DefCode: Code[20]
+    var
+        DataExchDef: Record "Data Exch. Def";
+        CustomerNos: List of [Code[20]];
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateExportDefinition();
+        DataExchDef.Get(DefCode);
+        DataExchDef."Reading/Writing Codeunit" := Codeunit::"DataExch Test Big Writer ori";
+        DataExchDef.Modify();
+        CustomerNos := Fixture.CreateCustomers(1, 'DXE WRT');
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('tableId', Database::Customer);
+        Request.Add('tableView', StrSubstNo(OneCustomerViewTok, CustomerNos.Get(1)));
+        if ToStorage then begin
+            Request.Add('storageCode', Fixture.StorageCode());
+            Request.Add('path', 'out/ac02xml.xml');
+        end else
+            Request.Add('inline', true);
+        Commit();
+    end;
+
     local procedure EntryCount(DefCode: Code[20]): Integer
     var
         DataExch: Record "Data Exch.";
