@@ -1215,6 +1215,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu dálkaskilgreiningar og reitavarpanir með DataExchange.Definition.Get.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType EmptyFileNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 1660644234" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition whose mapping and writer steps run without a client</source>
+          <target>skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 759867527" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A step of the export (mapping or writer) failed. Check the line definitions, the Data Line Tag of the header line and the mappings with DataExchange.Definition.Get, or export this definition from the Business Central page.</source>
+          <target>Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 330377639" size-unit="char" translate="yes" xml:space="preserve">
           <source>an existing Generic Export definition</source>
           <target>fyrirliggjandi skilgreining fyrir almennan útflutning (Generic Export)</target>

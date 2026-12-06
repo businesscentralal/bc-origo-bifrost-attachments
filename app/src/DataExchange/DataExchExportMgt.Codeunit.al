@@ -70,6 +70,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
         StorageWriteFailedErr: Label 'The file could not be written to storage, so the export was rolled back: %1', Comment = '%1 = connector error||is-IS=Ekki tókst að skrifa skrána í geymslu og því var útflutningurinn afturkallaður: %1';
         StorageWriteNextStepLbl: Label 'Check the storage connection and the path, then retry.', Comment = 'is-IS=Athugaðu geymslutenginguna og slóðina og reyndu svo aftur.';
         EmptyFileErr: Label 'The writer of definition %1 produced no file content.', Comment = '%1 = definition code||is-IS=Ritari skilgreiningar %1 bjó ekki til neitt skráarinnihald.';
+        StepExpectedLbl: Label 'a definition whose mapping and writer steps run without a client', Comment = 'is-IS=skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara';
+        StepNextStepLbl: Label 'A step of the export (mapping or writer) failed. Check the line definitions, the Data Line Tag of the header line and the mappings with DataExchange.Definition.Get, or export this definition from the Business Central page.', Comment = 'is-IS=Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.';
         EmptyFileNextStepLbl: Label 'Check the column definitions and field mappings with DataExchange.Definition.Get.', Comment = 'is-IS=Athugaðu dálkaskilgreiningar og reitavarpanir með DataExchange.Definition.Get.';
         BatchNotFoundErr: Label 'Journal batch %1 %2 was not found.', Comment = '%1 = template name, %2 = batch name||is-IS=Bókarkeyrsla %1 %2 fannst ekki.';
         BatchExpectedLbl: Label 'an existing payment journal template and batch', Comment = 'is-IS=fyrirliggjandi sniðmát og keyrsla greiðslubókar';
@@ -189,8 +191,11 @@ codeunit 10035140 "DataExch Export Mgt ori"
         // Writes start here; a later problem is raised so that every write rolls back.
         CreateExportEntry(DataExch, DataExchMapping, FileName, SourceRef.GetView());
         ImportMgt.InsertLink(DataExch."Entry No.", EmptyGuid, 'DataExchange.Export.Run', StorageSetup.Code, Path);
-        RunExportSteps(DataExch, DataExchDef, DataExchMapping);
-        ReadFileContent(Argument, DataExch, TempBlob);
+        // A step exception is raised with the definition as context and rolls back every write.
+        Argument.SetErrorContext('dataExchDefCode', StepExpectedLbl, StepNextStepLbl);
+        RunExportSteps(DataExch, DataExchDef, DataExchMapping, TempBlob);
+        Argument.ClearErrorContext();
+        CheckFileContent(Argument, DataExch, TempBlob);
 
         ResponseJson.Add('entryNo', DataExch."Entry No.");
         ResponseJson.Add('fileName', FileName);
@@ -628,11 +633,13 @@ codeunit 10035140 "DataExch Export Mgt ori"
         DataExch.Insert(true);
     end;
 
-    local procedure RunExportSteps(var DataExch: Record "Data Exch."; DataExchDef: Record "Data Exch. Def"; DataExchMapping: Record "Data Exch. Mapping")
+    local procedure RunExportSteps(var DataExch: Record "Data Exch."; DataExchDef: Record "Data Exch. Def"; DataExchMapping: Record "Data Exch. Mapping"; var TempBlob: Codeunit "Temp Blob")
     var
         DataExchField: Record "Data Exch. Field";
         EntryNo: Integer;
         FileOutStream: OutStream;
+        FileInStream: InStream;
+        TempOutStream: OutStream;
     begin
         // The steps of Export Launcher and Data Exch.ExportFromDataExch, without the external data
         // handling (a client download) and the payment user feedback: the delivery replaces them.
@@ -660,16 +667,20 @@ codeunit 10035140 "DataExch Export Mgt ori"
             DataExch.Modify(true);
             DataExchField.DeleteAll(true);
         end;
+        // A writer such as Export Generic XML fills the file of the record it was given without a
+        // Modify; read it from that record before any reload, which would lose it.
+        if DataExch."File Content".HasValue() then begin
+            DataExch."File Content".CreateInStream(FileInStream);
+            TempBlob.CreateOutStream(TempOutStream);
+            CopyStream(TempOutStream, FileInStream);
+        end;
         DataExch.Get(EntryNo);
     end;
 
-    local procedure ReadFileContent(var Argument: Record "Message Argument ori"; var DataExch: Record "Data Exch."; var TempBlob: Codeunit "Temp Blob")
+    local procedure CheckFileContent(var Argument: Record "Message Argument ori"; DataExch: Record "Data Exch."; var TempBlob: Codeunit "Temp Blob")
     begin
-        DataExch.CalcFields("File Content");
-        if DataExch."File Content".HasValue() then begin
-            TempBlob.FromRecord(DataExch, DataExch.FieldNo("File Content"));
+        if TempBlob.HasValue() then
             exit;
-        end;
         Argument.AddError("Bifrost Error Code ori"::BusinessCentralError, StrSubstNo(EmptyFileErr, DataExch."Data Exch. Def Code"), 'dataExchDefCode', DataExch."Data Exch. Def Code", '', EmptyFileNextStepLbl);
         Argument.RaiseCollectedErrors("Bifrost Error Code ori"::BusinessCentralError, StrSubstNo(EmptyFileErr, DataExch."Data Exch. Def Code"));
     end;
