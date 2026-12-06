@@ -6,6 +6,9 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ## [Unreleased] — source [28.3.4.0]
 
+### Fixed (CI, main 0a92a81)
+- Test 96205 `InitializeDoesNotOrphanOtherLinks` no longer fails about 1 run in 256: its random unrelated storage code now uses the `XO` prefix, so it can never fall into the reserved `X75*` range that the shared legacy fixture cleanup removes. No new objects.
+
 ### Fixed (#262)
 - `DataExchange.Export.Run` with a Generic Export definition whose writer fills the entry file without a `Modify` (Reading/Writing Codeunit 1283 Export Generic XML) now delivers the file: the writer output is read before the entry is reloaded. A mapping or writer step that raises now answers `BusinessCentralError` on `dataExchDefCode` with a translated `nextStep`, and the export rolls back. No new objects; is-IS in sync.
 

@@ -127,7 +127,8 @@ codeunit 96205 "Storage Upload Tests"
         Path: Text;
     begin
         // [GIVEN] A separately owned mock connection and an attachment link, as left by a preceding codeunit.
-        OtherCode := CopyStr('X' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(OtherCode));
+        // The XO prefix keeps the random code outside the reserved X75* legacy range that Initialize cleans up.
+        OtherCode := CopyStr('XO' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(OtherCode));
         OtherSetup.Code := OtherCode;
         OtherSetup."Storage Type" := OtherSetup."Storage Type"::"Test Mock";
         OtherSetup.Enabled := true;
