@@ -31,7 +31,7 @@ The separate controlled523 Foundation fixture is main
 `Origo_Bifrost Foundation_28.0.2.523.app`, SHA256
 `5901bebe66b44e91ed6110620e62ee45d122ba9e0378dcfda4aeef4d00d3ae0f`.
 The controlled fixture retains these exact bytes. Current actual precompile inventory
-requires the exact released candidate865 below, with zero product self-app inputs. Test must use the exact just-built product, except when a PR does not touch `app/` and AL-Go incremental builds place a baseline-reused product under `.buildartifacts/Apps` (see Baseline product reuse below). Changing the approved
+requires the exact released candidate896 below, with zero product self-app inputs. Test must use the exact just-built product, except when a PR does not touch `app/` and AL-Go incremental builds place a baseline-reused product under `.buildartifacts/Apps` (see Baseline product reuse below). Changing the approved
 input requires a reviewed tooling change; the app dependency floor is
 **28.0.3.530**, the approved candidate. Symbol inventories are independent of the donated manifest guard.
 
@@ -71,18 +71,18 @@ consume the exact reused product bytes (`packageSha256`). **Signed** builds stil
 a current-run product compile receipt; baseline reuse is refused there. Diffs that touch
 `app/`, or missing/invalid baseline env or package binding, fail closed.
 
-## Current Foundation release input (28.0.20)
+## Current Foundation release input (28.0.22)
 
-The probe selects Foundation release `28.0.20`, package `28.0.20.865` (live on AppSource).
-The gate and default collision-restore/staging profile are `candidate865`:
+The probe selects Foundation release `28.0.22`, package `28.0.22.896` (released 07.12.2026; AppSource go-live requested).
+The gate and default collision-restore/staging profile are `candidate896`:
 
-- Source: `9c6c0b0408212cc4e80b1ad2d65204cde582c6c0` (tag `28.0.20`).
-- Successful build: [46674028954, attempt 1](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/46674028954) (CI/CD #865).
-- Compiler: `18.1.47.48216`.
-- Apps artifact `15504190629` (release asset `818726670`), archive SHA256 `8900b4c28e0dd8a338185a96d5d78034567045bb24f9bc1f2dc963a6a46f7161`.
-- Signed Apps package SHA256 `83ed02d92549cbea6b6d0efbb17d91702ab17583078b754c2c3d940b41e5574b`, no friends.
-- TestApps artifact `15510890209` (release asset `818726069`), archive SHA256 `f55845ef11fe0688550b93f7fd14fd1e65324f56d54b89754eb3d45496d257bd`.
-- Only replace its exact same-filename Foundation collision, SHA256 `b99ef111f8fee5027f1e84320a733450e3ecb3c4c2de6869383d49f4c24ab507`, with its existing Foundation test friend.
+- Source: `9c79c86da18d9540cdd31edafdf1babc9e07e633` (tag `28.0.22`).
+- Successful build: [47902459757, attempt 1](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/47902459757) (CI/CD #896).
+- Compiler: `18.1.47.61384`.
+- Apps artifact `16099136793` (release asset `847389984`), archive SHA256 `75a5c59cf39fef4b87561ce95f90b0cfda15a97f33ef06bbb010512326870b88`.
+- Signed Apps package SHA256 `db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331`, no friends.
+- TestApps artifact `16100913273` (release asset `847389839`), archive SHA256 `44f8ad202e5d75ff39b893e3d6bb9f940a6f6aa0460633ecb0ed4d55211dde14`.
+- Only replace its exact same-filename Foundation collision, SHA256 `4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3`, with its existing Foundation test friend.
 
 Release asset digests match the corresponding build artifact archives. The build
 artifacts expire on 1 March 2027; restoration downloads the Apps artifact by id.
