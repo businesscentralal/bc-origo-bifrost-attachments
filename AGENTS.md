@@ -13,7 +13,7 @@ and safely.
 extension that exposes the standard BC **External File Storage** facade — Azure Blob Storage,
 Azure File Share and SharePoint — as **23 Bifröst message types**, so any external caller can
 read and write cloud storage through the same Queue → Task → Data pattern that Bifröst
-Foundation uses for everything else. The product and test app Foundation dependency floor is **28.0.13.741** (`app/app.json`, `test/app.json`). CI selects released Foundation **28.0.20.865** (release `28.0.20`) with exact package/provenance pins and collision restoration so licence-admin setup regressions run with its permissions.
+Foundation uses for everything else. The product and test app Foundation dependency floor is **28.0.13.741** (`app/app.json`, `test/app.json`). CI selects released Foundation **28.0.22.896** (release `28.0.22`) with exact package/provenance pins and collision restoration so licence-admin setup regressions run with its permissions.
 
 On top of raw file access it adds three things the base platform does not have on the wire:
 **chunked uploads** (a large file delivered as a sequence of small base64 chunks), **attachment
