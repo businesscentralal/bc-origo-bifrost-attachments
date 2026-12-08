@@ -53,6 +53,7 @@ permissionset 10035135 "BIFROST Attach ori"
         codeunit "Storage Install ori" = X,
         codeunit "Storage Link Upgrade ori" = X,
         codeunit "Storage Overview Subscr ori" = X,
+        codeunit "Storage App Status Subscr ori" = X,
         codeunit "Storage Request Mgt ori" = X,
         codeunit "Storage Request Reader ori" = X,
         codeunit "Storage Reten. Policy ori" = X,

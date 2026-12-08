@@ -2505,6 +2505,27 @@
         "2; Aborted"
       ],
       "namespace": "Origo.Bifrost.Attachments"
+    },
+    {
+      "kind": "codeunit",
+      "id": 10035205,
+      "name": "Storage App Status Subscr ori",
+      "file": "app/src/Lifecycle/StorageAppStatusSubscr.Codeunit.al",
+      "sha256": "98a962f3be145c8a4331a7a0885f9f02932ddd913ee04cb83092c85c1a4eb477",
+      "access": "Internal",
+      "extensible": "not declared / not applicable",
+      "decision": "KEEP Internal; dedicated Help.Apps.Get subscriber for issue 266",
+      "appConsumers": [
+        "app/src/Permissions/BIFROSTAttach.PermissionSet.al",
+        "app/src/Permissions/StorageFull.PermissionSetExt.al"
+      ],
+      "testConsumers": [
+        "test/test/StorageAppStatus266.Codeunit.al"
+      ],
+      "nonLocalProcedureCount": 0,
+      "fields": [],
+      "enumValues": [],
+      "namespace": "Origo.Bifrost.Attachments"
     }
   ],
   "consumerSearch": {

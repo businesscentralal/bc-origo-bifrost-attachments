@@ -6,6 +6,9 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ## [Unreleased] — source [28.3.4.0]
 
+### Added
+- #266: Foundation dependency floor 28.0.22.0 in product and tests. Dedicated read-only `OnGetAppStatus` subscriber reports local storage connection, required account and enabled state to `Help.Apps.Get`, with Icelandic setup guidance and a read next step. No provider or licence checks. New codeunit 10035205 `Storage App Status Subscr ori`; dispatcher regression tests 96286 `Storage App Status 266 ori`. CI already probes released Foundation 28.0.22; no CI changes.
+
 ### Changed - CI probes Foundation 28.0.22
 
 - `.AL-Go/settings.json` probes the published Foundation release `28.0.22` (package 28.0.22.896, source `9c79c86`, CI/CD run 47902459757, released 07.12.2026) instead of `28.0.20`. The AppSource gate approves exactly that package: `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate896` in `tools/stage_foundation_inputs.py` pin the package and archive SHA256 values, source commit, build URL and compiler version 18.1.47.61384. Architect post-release probe switch (Gunnar, 07.12.2026); the app.json Foundation floors are unchanged.
