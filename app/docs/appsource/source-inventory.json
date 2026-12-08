@@ -1,6 +1,6 @@
 {
   "status": "source-inventory-only-not-certified",
-  "sourceSha": "d998383958bd2020030bf9deedfdfd66e690b80e",
+  "sourceSha": "fb40489ffd23d5dcf7ca022a3d7eb52723f4997e",
   "standardsSha": "52ba4754cfd614e4a7c50af87b30149b18b313e3",
   "app": {
     "id": "672df32a-a0c5-4a22-b591-0efa38023e95",
@@ -295,8 +295,8 @@
   },
   "historicalStandardsComparisonSha": "52ba4754cfd614e4a7c50af87b30149b18b313e3",
   "historicalFoundationComparisonSha": "0fb78c0be538bd77c482c70eddbbef451f697cc9",
-  "refreshedAt": "2026-12-08T00:35:19.030796+00:00",
-  "inventoryPreparedFromDocumentationHead": "d998383958bd2020030bf9deedfdfd66e690b80e",
+  "refreshedAt": "2026-12-08T00:39:52.423354+00:00",
+  "inventoryPreparedFromDocumentationHead": "fb40489ffd23d5dcf7ca022a3d7eb52723f4997e",
   "productSourceBaselineUnchanged": false,
   "submissionLocationDecision": {
     "status": "approved-with-conditions",
@@ -326,7 +326,7 @@
     "app/src/DataExchange/DataExchangeQuery.Codeunit.al": "07d99ee7d459242bc7891cebc9042f0fbb2dfac5b498afb258b27b7d350e6b2d",
     "app/src/Install/StorageTakeover.Codeunit.al": "edb12880fc26e0d246c668612c918e7667cecc4b59ecb3136f7dd44d83e5c575",
     "app/src/Install/StorageTakeoverState.Codeunit.al": "e8dd02b9a4f4cfb0d1bbf87b78ea5b5139a67aaadde6d0db7281a0fe3a15a372",
-    "app/src/Lifecycle/StorageAppStatusSubscr.Codeunit.al": "d76c7b7b4807a9aa6741aef21e567a1a4f16a0ba3813af204cb1e75e8fc7cddc",
+    "app/src/Lifecycle/StorageAppStatusSubscr.Codeunit.al": "98a962f3be145c8a4331a7a0885f9f02932ddd913ee04cb83092c85c1a4eb477",
     "app/src/Lifecycle/StorageInstall.Codeunit.al": "2f00c83773018839802ee81356f28efeda03aa6383f4cf84ae72c3eed8f6d4b6",
     "app/src/Lifecycle/StorageLinkUpgrade.Codeunit.al": "1d1768131a839bbbd2c4bee8ab646af91de7880cf461e6380fd63ee488bb017d",
     "app/src/Lifecycle/StorageOverviewSubscr.Codeunit.al": "555778ddabfa2ef5b5298ad331dc05c2387ab03d4b6073020ab4b9880660603e",
