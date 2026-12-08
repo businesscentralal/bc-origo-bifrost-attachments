@@ -192,11 +192,11 @@ codeunit 96286 "Storage App Status 266 ori"
     local procedure Dispatch(Subject: Text[250]; LanguageId: Integer) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
+        ResponseBlob: Codeunit "Temp Blob";
         Request: BigText;
         ResponseContent: BigText;
         ResponseContentType: Text[100];
         ResponseText: Text;
-        ResponseBlob: Codeunit "Temp Blob";
         ResponseStream: InStream;
         EmptyTaskId: Guid;
         MessageId: Guid;
