@@ -60,6 +60,7 @@ codeunit 10035205 "Storage App Status Subscr ori"
         StorageSetup: Record "Storage Setup ori";
         RowHasAccount: Boolean;
     begin
+        StorageSetup.ReadIsolation := IsolationLevel::ReadCommitted;
         StorageSetup.SetLoadFields("Storage Type", "File Account Id", Enabled);
         if not StorageSetup.FindSet() then
             exit;
