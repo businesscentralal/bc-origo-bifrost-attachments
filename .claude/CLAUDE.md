@@ -64,7 +64,7 @@ Default branch: main
 Migration branch: feature/bifrost-hnitbjorg-migration
 
 ## Dependencies
-- Bifrost Foundation, id `7505e808-6e52-4b96-a328-82573391297a`, publisher Origo, version **28.0.3.530** in `app/app.json` and `test/app.json`: the hash-pinned Foundation package CI stages, compiles and tests against (set 19.10.2026 for AppSource; raise it only together with the CI pin). Application floor 28.0.0.0. AL-Go takes Foundation from the core GitHub release 28.0.3 (PR #151), not from the latest core CI build.
+- Bifrost Foundation, id `7505e808-6e52-4b96-a328-82573391297a`, publisher Origo, version **28.0.22.0** in `app/app.json` and `test/app.json`. CI probes release 28.0.22 (build 28.0.22.896) with its package pins; the BC application floor remains 28.0.0.0.
 
 At runtime the tenant must also have at least one Business Central external file storage
 connector app installed and configured (Azure Blob Storage, Azure File Share or SharePoint).
@@ -248,3 +248,5 @@ Key rules always in effect:
 #197 test helper reservation (2026-11-04): codeunit **96278** `DataExch Type Switch Sim ori`; 96275 remains reserved to #192 staging. See the shared typed object reservation.
 
 #244 (26.11.2026, worker-36): message-type ordinals **10035176** `Storage.File.CreateFromStaging` and **10035177** `Storage.Attachment.CreateFromStaging` (next free ordinal 10035178); codeunits **10035201** `Storage File CreateFromStg ori` and **10035204** `Storage Att. CreateFromStg ori`; test codeunit **96284** `Storage FromStaging 244 ori`. Conformance 96211 now counts 43 types (33 app ordinals), Direction130 20 storage writes.
+
+#266 (08.12.2026, worker-7): codeunit **10035205** `Storage App Status Subscr ori`; test codeunit **96286** `Storage App Status 266 ori`. Foundation floor 28.0.22.0; reports local storage readiness to Help.Apps.Get.

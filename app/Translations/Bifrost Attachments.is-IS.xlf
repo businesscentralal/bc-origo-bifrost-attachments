@@ -1215,18 +1215,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu dálkaskilgreiningar og reitavarpanir með DataExchange.Definition.Get.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType EmptyFileNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2395862116 - NamedType 1660644234" size-unit="char" translate="yes" xml:space="preserve">
-          <source>a definition whose mapping and writer steps run without a client</source>
-          <target>skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepExpectedLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2395862116 - NamedType 759867527" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A step of the export (mapping or writer) failed. Check the line definitions, the Data Line Tag of the header line and the mappings with DataExchange.Definition.Get, or export this definition from the Business Central page.</source>
-          <target>Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepNextStepLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 330377639" size-unit="char" translate="yes" xml:space="preserve">
           <source>an existing Generic Export definition</source>
           <target>fyrirliggjandi skilgreining fyrir almennan útflutning (Generic Export)</target>
@@ -1430,6 +1418,18 @@
           <target>Tilgreindu færslurnar sem á að flytja út með tableId eða tableName (og valfrjálsu tableView), eða með recordIds.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu færslurnar sem á að flytja út með tableId eða tableName (og valfrjálsu tableView), eða með recordIds.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType SourceRequiredErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 1660644234" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition whose mapping and writer steps run without a client</source>
+          <target>skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 759867527" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A step of the export (mapping or writer) failed. Check the line definitions, the Data Line Tag of the header line and the mappings with DataExchange.Definition.Get, or export this definition from the Business Central page.</source>
+          <target>Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType StepNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 356421334" size-unit="char" translate="yes" xml:space="preserve">
           <source>The file could not be written to storage, so the export was rolled back: %1</source>
@@ -1970,6 +1970,60 @@
           <target>Listar uppsettar geymslutengingar við Azure Blob Storage, Azure File Share eða SharePoint svo kallandi geti valið geymslukóða; les engar skrár.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Listar uppsettar geymslutengingar við Azure Blob Storage, Azure File Share eða SharePoint svo kallandi geti valið geymslukóða; les engar skrár.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Account List Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 1160725600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Create a storage connection</source>
+          <target>Stofnaðu geymslutengingu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu geymslutengingu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType ConnectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 2501289909" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Select a file account for external storage</source>
+          <target>Veldu skráareikning fyrir ytri geymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu skráareikning fyrir ytri geymslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType AccountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 702719613" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enable the configured connection</source>
+          <target>Virkjaðu uppsettu tenginguna</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu uppsettu tenginguna</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType EnableLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 3952724154" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open Bifrost Storage Setup and create a storage connection.</source>
+          <target>Opnaðu Uppsetningu Bifröst geymslu og stofnaðu geymslutengingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu Uppsetningu Bifröst geymslu og stofnaðu geymslutengingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType CreateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 255672630" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Select a file account on the storage connection. Mock storage needs no file account.</source>
+          <target>Veldu skráareikning á geymslutengingunni. Sýndargeymsla þarf engan skráareikning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu skráareikning á geymslutengingunni. Sýndargeymsla þarf engan skráareikning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType SelectLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 3580115087" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enable a storage connection that has its required file account.</source>
+          <target>Virkjaðu geymslutengingu sem hefur tilskilinn skráareikning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu geymslutengingu sem hefur tilskilinn skráareikning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType EnableActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 2214933811" size-unit="char" translate="yes" xml:space="preserve">
+          <source>List storage connections with Storage.Account.List, then choose an enabled connection.</source>
+          <target>Sæktu geymslutengingar með Storage.Account.List og veldu síðan virka tengingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sæktu geymslutengingar með Storage.Account.List og veldu síðan virka tengingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType ReadyLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 1200581589" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Readiness checks local setup only. Provider access and credentials are not tested.</source>
+          <target>Tilbúin-staða athugar aðeins staðbundna uppsetningu. Aðgangur og skilríki geymsluveitu eru ekki prófuð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilbúin-staða athugar aðeins staðbundna uppsetningu. Aðgangur og skilríki geymsluveitu eru ekki prófuð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType LocalOnlyLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 317747395" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definitions are configured separately for each import or export workflow.</source>
+          <target>Skilgreiningar gagnaskipta eru settar upp sérstaklega fyrir hvert inn- eða útflutningsferli.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilgreiningar gagnaskipta eru settar upp sérstaklega fyrir hvert inn- eða útflutningsferli.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType DataExchangeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4271816260 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an offloaded attachment on a record or incoming document from a Foundation staging row and consumes the row.</source>

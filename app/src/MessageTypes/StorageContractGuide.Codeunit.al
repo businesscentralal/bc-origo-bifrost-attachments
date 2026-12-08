@@ -302,6 +302,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                     '- `basePath` is the folder that every relative path of the connection starts in.');
             'Help.Storage.Get':
                 exit('- The guide is English markdown whatever the language of the caller, and needs no storageCode.' + Lf() +
+                    '- Bifrost Attachments reports its local storage setup status to Help.Apps.Get; provider access is not tested.' + Lf() +
                     '- Read the contract of one message type with Help.Implementation.Get, with the type as subject.');
             'Help.DataExchange.Get':
                 exit('- The guide is English markdown whatever the language of the caller, and needs no storageCode.' + Lf() +
