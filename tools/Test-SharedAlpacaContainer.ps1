@@ -94,7 +94,7 @@ try {
     function Start-Sleep { param($Seconds, $Milliseconds) [Threading.Thread]::Sleep(10) }
     $env:GITHUB_REPOSITORY_OWNER = 'businesscentralal'
     $env:GITHUB_REPOSITORY = 'businesscentralal/bc-origo-bifrost-attachments'
-    function Get-ReadyWaitRunner([string] $Name, [double] $Timeout, [double] $Stall) {
+    function Get-ReadyWaitRunner([string] $Name, [double] $Timeout, [double] $Stall, [bool] $VirtualClock = $false) {
         $root = Join-Path $temp $Name
         New-Item -ItemType Directory -Path (Join-Path $root 'Modules') | Out-Null
         Copy-Item -LiteralPath $readyFixture -Destination (Join-Path $root 'Modules/Wait-AlpacaContainerReady.psm1')
@@ -107,9 +107,11 @@ try {
         Assert ($parseErrors.Count -eq 0) "The readiness patch in $Name does not parse."
         $runner = Join-Path $root 'Wait-AlpacaContainerReady.ps1'
         $text = (Get-Content -LiteralPath $patched -Raw) -replace '(?m)^Export-ModuleMember.*$', ''
+        if ($VirtualClock) { $text = $text.Replace('[datetime]::UtcNow', '(Get-ReadyTestNow)') }
         [IO.File]::WriteAllText($runner, $text)
         return $runner
     }
+    function Get-ReadyTestNow { return $script:readyTestNow }
     $script:logCalls = 0
     $script:logMode = 'noise'
     function Invoke-AlpacaApiRequest {
@@ -118,6 +120,15 @@ try {
         switch ($script:logMode) {
             'noise' { return "EntryType : Information`n" }
             'ready' { return "EntryType : Information`nReady for connections!`n" }
+            { $_ -in @('rolling-ready', 'rolling-error', 'rolling-noise', 'shortened', 'slow-ready') } {
+                $script:readyTestNow = $script:readyTestNow.AddSeconds($(if ($_ -eq 'slow-ready') { 30 } else { 2 }))
+                $first = $script:logCalls
+                $count = $(if ($_ -eq 'shortened' -and $first -ge 4) { 10 } else { 5000 })
+                $lines = @($first..($first + $count - 1) | ForEach-Object { "EntryType : Information $_" })
+                if ($_ -in @('rolling-ready', 'shortened', 'slow-ready') -and ($first -ge 4 -or $_ -eq 'slow-ready')) { $lines[-1] = 'Ready for connections!' }
+                if ($_ -eq 'rolling-error' -and $first -ge 4) { $lines[-1] = '[ERROR] startup failed' }
+                return ($lines -join "`n") + "`n"
+            }
             'full' { return ((1..5000 | ForEach-Object { 'EntryType : Information' }) -join "`n") + "`n" }
         }
     }
@@ -141,6 +152,36 @@ try {
     try { Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 1 -InitialSleepSeconds 0 } catch { $invalid = $_.Exception.Message }
     Assert ($invalid -like 'Bifrost: container shared-123 readiness wait read no new log line for 0.0005 minutes*') "A replayed full log tail did not fail fast: $invalid"
     Assert ($script:logCalls -gt 0) 'The fallback wait did not read the container log.'
+    # A real 5000-line sliding tail keeps changing after its count stops growing.
+    # The virtual clock advances two seconds per request: ready/error arrives after
+    # the three-second stall bound, but every changed window counts as progress.
+    foreach ($mode in @('rolling-ready', 'rolling-error', 'shortened', 'rolling-noise', 'slow-ready')) {
+        $script:logCalls = 0
+        $script:logMode = $mode
+        $script:readyTestNow = [datetime]'2026-12-10T00:00:00Z'
+        $env:BIFROST_READY_WAIT_EXPIRED = ''
+        . (Get-ReadyWaitRunner "ready-$mode" (20.0 / 60) (3.0 / 60) $true)
+        $rollingFailure = ''
+        try { Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 0 -InitialSleepSeconds 0 } catch { $rollingFailure = $_.Exception.Message }
+        switch ($mode) {
+            { $_ -in @('rolling-ready', 'shortened') } {
+                Assert (-not $rollingFailure -and -not $env:BIFROST_READY_WAIT_EXPIRED) "$mode missed a new ready line: $rollingFailure"
+                Assert ($script:logCalls -eq 4) "$mode did not inspect the fourth log window."
+            }
+            'rolling-error' {
+                Assert ($rollingFailure -eq 'Errors found during container start' -and -not $env:BIFROST_READY_WAIT_EXPIRED) "A rolling log error was missed or mistaken for a stall: $rollingFailure"
+                Assert ($script:logCalls -eq 4) 'The rolling error line was not inspected.'
+            }
+            'rolling-noise' {
+                Assert ($rollingFailure -like 'Bifrost: container shared-123 was not ready after*') "A changing tail evaded the absolute deadline or falsely stalled: $rollingFailure"
+                Assert ($script:logCalls -gt 4) 'A changing tail did not keep the stall timer alive.'
+            }
+            'slow-ready' {
+                Assert ($rollingFailure -like '*log request exceeded the readiness deadline*') "A ready response after the absolute deadline was accepted: $rollingFailure"
+                Assert ($script:logCalls -eq 1) 'The expired log response triggered another request.'
+            }
+        }
+    }
     # An empty app-info response also falls back, and the overall deadline is independent of the stall deadline.
     $script:logCalls = 0
     $script:logMode = 'noise'
@@ -205,7 +246,7 @@ try {
     Initialize-BifrostSharedContainer -OverridePath $defaultOverride -ScriptsPath $defaultRoot -BackendUrl 'https://example.invalid/'
     $defaultPatched = Get-Content -LiteralPath (Join-Path $defaultRoot 'Modules/Wait-AlpacaContainerReady.psm1') -Raw
     Assert ($defaultPatched.Contains('.AddMinutes(20)') -and $defaultPatched.Contains('.AddMinutes(10)')) 'Default initialization did not bound the readiness wait at 20 minutes / 10 minutes without a new line.'
-    Write-Host 'Shared Alpaca pipeline checks passed: plan validation, mode preservation, physical identity, compatibility guard, republish ordering, missing grant, Default passthrough, reused-container live readiness, and the bounded replayed-log wait.'
+    Write-Host 'Shared Alpaca pipeline checks passed: plan validation, mode preservation, physical identity, compatibility guard, republish ordering, missing grant, Default passthrough, reused-container live readiness, the bounded replayed-log wait, rolling/shrinking tails, rolling errors, moving-log deadline, and late response rejection.'
 } finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name,$saved[$name]) }
     $resolved = (Resolve-Path -LiteralPath $temp).Path
