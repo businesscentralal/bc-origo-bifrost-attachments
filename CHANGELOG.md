@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [28.3.5.0] — 2026-12-10
+
+### Fixed
+- #271: CI no longer hangs on Alpaca v2.11's replayed readiness log when Test reuses Default's container: an identity-checked live app-info response skips the log wait. Otherwise Test fails after 10 minutes (5 without a new log line), and Default after 20 minutes (10 without a new log line), with a clear diagnostic. Ports Iceland #394 with mocked fixture coverage. No new object IDs; no AL or docs impact.
+
 ## [Unreleased] — source [28.3.4.0]
 
 ### Added
