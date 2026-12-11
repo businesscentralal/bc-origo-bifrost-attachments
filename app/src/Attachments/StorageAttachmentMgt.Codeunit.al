@@ -723,7 +723,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         KindName: Text;
         Index: Integer;
         KindErr: Label 'Parameter "kind" value "%1" is not a known kind.', Comment = '%1 = value received, is-IS=Gildið "%1" í færibreytunni "kind" er ekki þekkt tegund.';
-        KindExpectedLbl: Label 'photo, signature, document or voiceNote', Locked = true;
+        KindExpectedLbl: Label 'photo, signature, document or voiceNote', Comment = 'is-IS=photo, signature, document eða voiceNote';
         KindNextStepLbl: Label 'Send kind photo, signature, document or voiceNote, or omit it.', Comment = 'is-IS=Sendu kind photo, signature, document eða voiceNote, eða slepptu því.';
     begin
         CaptureKind := CaptureKind::" ";

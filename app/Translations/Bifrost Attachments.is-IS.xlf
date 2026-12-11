@@ -2637,6 +2637,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = value received, is-IS=Gildið "%1" í færibreytunni "kind" er ekki þekkt tegund.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureKind - NamedType KindErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 198945386 - NamedType 1003033544" size-unit="char" translate="yes" xml:space="preserve">
+          <source>photo, signature, document or voiceNote</source>
+          <target>photo, signature, document eða voiceNote</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=photo, signature, document eða voiceNote</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureKind - NamedType KindExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4170002622 - Method 198945386 - NamedType 1593356681" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send kind photo, signature, document or voiceNote, or omit it.</source>
           <target>Sendu kind photo, signature, document eða voiceNote, eða slepptu því.</target>
