@@ -299,6 +299,31 @@ codeunit 96211 "Storage Msg Conformance Tests"
     end;
 
     [Test]
+    procedure Scenario_AC26_AC28_ListForRecordContract()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        MessageType: Enum "Message Type ori";
+        MsgContract: Interface "Msg Contract ori";
+        Contract: JsonObject;
+        Effect: JsonObject;
+        Metering: JsonObject;
+        Token: JsonToken;
+        ChapterName: Text;
+    begin
+        // [SCENARIO] #238 AC26/AC27/AC28: Storage.Attachment.ListForRecord returns every contract chapter, declares
+        // effect read and keeps Foundation's Default Metering (chargeable, one unit per call).
+        MessageType := MessageType::"Storage.Attachment.ListForRecord";
+        ContractMgt.GetContract(MessageType, Contract);
+        foreach ChapterName in 'overview,parameters,response,errors,effect,related,examples'.Split(',') do
+            LibraryAssert.IsTrue(Contract.Get(ChapterName, Token), 'Chapter ' + ChapterName + ' is returned.');
+        MsgContract := MessageType;
+        LibraryAssert.IsTrue(MsgContract.GetEffect(Effect), 'The effect chapter is declared.');
+        Effect.Get('effect', Token);
+        LibraryAssert.AreEqual('read', Token.AsValue().AsText(), 'ListForRecord declares effect read.');
+        LibraryAssert.IsFalse(MsgContract.GetMetering(Metering), 'No metering override: Default Metering charges one unit per call.');
+    end;
+
+    [Test]
     procedure Help_EveryType_HasTitleAndRequiredSections()
     var
         Ordinal: Integer;
@@ -334,7 +359,7 @@ codeunit 96211 "Storage Msg Conformance Tests"
         // #160 AC1/AC2: check actual aggregated chapters, including all ten newer types.
         // Time: no date dependency. Risk: a stub can return true without supplying content.
         foreach Ordinal in Enum::"Message Type ori".Ordinals() do
-            if (Ordinal >= 10035135) and (Ordinal <= 10035177) then begin
+            if (Ordinal >= 10035135) and (Ordinal <= 10035178) then begin
                 Count += 1;
                 MessageType := Enum::"Message Type ori".FromInteger(Ordinal);
                 Clear(Contract);
@@ -378,7 +403,7 @@ codeunit 96211 "Storage Msg Conformance Tests"
                             Offenders += TypeName(Ordinal) + '|write refusal missing ';
                 end;
             end;
-        LibraryAssert.AreEqual(43, Count, 'All 43 Attachments message types must be checked.');
+        LibraryAssert.AreEqual(44, Count, 'All 44 Attachments message types must be checked.');
         LibraryAssert.AreEqual('', Offenders, 'First-call help chapters: ' + Offenders);
     end;
 
@@ -628,9 +653,9 @@ codeunit 96211 "Storage Msg Conformance Tests"
         Ordinal: Integer;
     begin
         foreach Ordinal in Enum::"Message Type ori".Ordinals() do
-            if (Ordinal >= 10035135) and (Ordinal <= 10035177) then
+            if (Ordinal >= 10035135) and (Ordinal <= 10035178) then
                 Ordinals.Add(Ordinal);
-        LibraryAssert.AreEqual(43, Ordinals.Count(), 'Bifröst Attachments declares 43 message types.');
+        LibraryAssert.AreEqual(44, Ordinals.Count(), 'Bifröst Attachments declares 44 message types.');
     end;
 
     local procedure AppOrdinals() Ordinals: List of [Integer]
@@ -638,9 +663,9 @@ codeunit 96211 "Storage Msg Conformance Tests"
         Ordinal: Integer;
     begin
         foreach Ordinal in Enum::"Message Type ori".Ordinals() do
-            if ((Ordinal >= FirstOrdinal) and (Ordinal <= LastOrdinal)) or ((Ordinal >= 10035158) and (Ordinal <= 10035163)) or (Ordinal = 10035174) or (Ordinal = 10035175) or (Ordinal = 10035176) or (Ordinal = 10035177) then
+            if ((Ordinal >= FirstOrdinal) and (Ordinal <= LastOrdinal)) or ((Ordinal >= 10035158) and (Ordinal <= 10035163)) or (Ordinal = 10035174) or (Ordinal = 10035175) or (Ordinal = 10035176) or (Ordinal = 10035177) or (Ordinal = 10035178) then
                 Ordinals.Add(Ordinal);
-        LibraryAssert.AreEqual(33, Ordinals.Count(), 'Bifröst Attachments declares 33 message types.');
+        LibraryAssert.AreEqual(34, Ordinals.Count(), 'Bifröst Attachments declares 34 message types.');
     end;
 
     local procedure TypeName(Ordinal: Integer): Text

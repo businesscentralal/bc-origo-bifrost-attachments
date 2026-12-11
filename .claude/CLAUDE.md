@@ -250,3 +250,5 @@ Key rules always in effect:
 #244 (26.11.2026, worker-36): message-type ordinals **10035176** `Storage.File.CreateFromStaging` and **10035177** `Storage.Attachment.CreateFromStaging` (next free ordinal 10035178); codeunits **10035201** `Storage File CreateFromStg ori` and **10035204** `Storage Att. CreateFromStg ori`; test codeunit **96284** `Storage FromStaging 244 ori`. Conformance 96211 now counts 43 types (33 app ordinals), Direction130 20 storage writes.
 
 #266 (08.12.2026, worker-7): codeunit **10035205** `Storage App Status Subscr ori`; test codeunit **96286** `Storage App Status 266 ori`. Foundation floor 28.0.22.0; reports local storage readiness to Help.Apps.Get.
+
+#238 (11.12.2026, worker-37): message-type ordinal **10035178** `Storage.Attachment.ListForRecord` (next free ordinal 10035179); enum **10035138** `Storage Capture Kind ori`, table **10035140** `Storage Attach. Meta ori`, codeunit **10035206** `Storage Att. ListForRecord ori`. Test codeunit **96287** `Storage ListForRecord 238 ori`; test permission sets **96287-96291** (`Storage238 List/NoDA/Test/NoUsr/Deny ori`). Conformance 96211 counts 44 types (34 app ordinals).

@@ -60,6 +60,10 @@ For uploads destined for a record, omit `storageCode` in `Storage.Upload.Begin` 
    `Storage.Upload.CommitToStaging` or `Storage.File.CopyToStaging`) to a storage path, and
    `Storage.Attachment.CreateFromStaging` turns it into an offloaded attachment on a record or incoming document.
    Both consume the staging row only on success; any refusal or failure keeps it.
+   **Record attachments from chat clients (#238):** `Storage.Attachment.CreateForRecord` and
+   `Storage.Upload.CommitToRecord` accept optional `kind` (photo, signature, document, voiceNote), `capturedAt`
+   (ISO 8601) and `caption`, stored in `Storage Attach. Meta ori` (no location). `Storage.Attachment.ListForRecord`
+   (read) lists a record's document attachments with kind, size and capture metadata, newest first, paged.
 4. **Upload large files in chunks.** `Storage.Upload.Begin` opens a session, `Storage.Upload.Append`
    adds base64 chunks, `Storage.Upload.Status` reports progress, and `Storage.Upload.Commit`
    assembles the chunks and writes the finished file to storage. `Storage.Upload.Abort` discards a
@@ -324,6 +328,7 @@ object carries the mandatory ` ori` affix.
 | 10035198 | `Storage Upload Purge ori` | Purges spent upload sessions and their chunks. |
 | 10035201 | `Storage File CreateFromStg ori` | `Storage.File.CreateFromStaging` (#244). |
 | 10035204 | `Storage Att. CreateFromStg ori` | `Storage.Attachment.CreateFromStaging` (#244). |
+| 10035206 | `Storage Att. ListForRecord ori` | `Storage.Attachment.ListForRecord` (#238). Table 10035140 `Storage Attach. Meta ori` and enum 10035138 `Storage Capture Kind ori` hold the capture metadata. |
 
 ### Data Exchange objects
 

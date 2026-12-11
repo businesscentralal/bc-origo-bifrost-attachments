@@ -81,6 +81,84 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Upphleðslukenni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Link ori - Field Upload Id - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 3544859647 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Storage Attachment Metadata</source>
+          <target>Lýsigögn viðhengis Bifröst geymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lýsigögn viðhengis Bifröst geymslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 2739864795 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the SystemId of the document attachment the metadata belongs to.</source>
+          <target>Tilgreinir kerfiskenni fylgiskjalsins sem lýsigögnin tilheyra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir kerfiskenni fylgiskjalsins sem lýsigögnin tilheyra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Attachment System Id - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 2739864795 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Attachment System Id</source>
+          <target>Kerfiskenni viðhengis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kerfiskenni viðhengis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Attachment System Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 2879900210 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the short caption sent with the attachment.</source>
+          <target>Tilgreinir stutta myndatextann sem var sendur með viðhenginu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir stutta myndatextann sem var sendur með viðhenginu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Caption - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 2879900210 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Caption</source>
+          <target>Myndatexti</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Myndatexti</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Caption - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 964493711 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the client captured the file, as sent by the client.</source>
+          <target>Tilgreinir hvenær biðlarinn tók skrána upp, eins og biðlarinn sendi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvenær biðlarinn tók skrána upp, eins og biðlarinn sendi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Captured At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 964493711 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Captured At</source>
+          <target>Tekið upp</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tekið upp</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Captured At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 763485269 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who sent the attachment.</source>
+          <target>Tilgreinir notandann sem sendi viðhengið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir notandann sem sendi viðhengið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Captured By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 763485269 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Captured By</source>
+          <target>Tekið upp af</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tekið upp af</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Captured By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 2882592404 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies what the attachment is: photo, signature, document or voice note.</source>
+          <target>Tilgreinir hvað viðhengið er: ljósmynd, undirskrift, skjal eða raddskilaboð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvað viðhengið er: ljósmynd, undirskrift, skjal eða raddskilaboð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Kind - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 2882592404 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Kind</source>
+          <target>Tegund</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tegund</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Kind - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 727877776 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the content length in bytes known when the attachment was created.</source>
+          <target>Tilgreinir lengd innihalds í bætum þegar viðhengið var stofnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir lengd innihalds í bætum þegar viðhengið var stofnað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Size Bytes - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 727877776 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Size Bytes</source>
+          <target>Stærð í bætum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stærð í bætum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Size Bytes - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4034440960 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Storage Attachment Link</source>
           <target>Viðhengjatenging Bifröst geymslu</target>
@@ -2043,6 +2121,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Breytir einni bráðabirgðafærslu úr Bifröst-grunni, eftir stagingId, í viðhengi sem er geymt í ytri geymslu og eyðir færslunni; Storage.Upload.CommitToRecord geymir efnið í Business Central.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. CreateFromStg ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1039212098 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Lists the document attachments of a record with kind, size, capture time, user and caption, newest first.</source>
+          <target>Birtir fylgiskjöl færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtir fylgiskjöl færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. ListForRecord ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1039212098 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>list attachments of record, show photos on job, photos from last visit, signature attached to project, attached files on customer, list signatures and photos, attachment kind filter</source>
+          <target>lista viðhengi færslu, sýna myndir á verki, myndir úr síðustu heimsókn, undirskrift við verkefni, viðhengdar skrár á viðskiptamanni, lista undirskriftir og myndir, sía viðhengi eftir tegund</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=lista viðhengi færslu, sýna myndir á verki, myndir úr síðustu heimsókn, undirskrift við verkefni, viðhengdar skrár á viðskiptamanni, lista undirskriftir og myndir, sía viðhengi eftir tegund</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. ListForRecord ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1039212098 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Lists what is attached to one record (by tableId and recordSystemId or no) with kind and size, optionally only one kind; Storage.File.List lists files in a storage connection instead.</source>
+          <target>Birtir hvað er viðhengt einni færslu (eftir tableId og recordSystemId eða no) með tegund og stærð, valfrjálst aðeins eina tegund; Storage.File.List birtir í staðinn skrár í geymslutengingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtir hvað er viðhengt einni færslu (eftir tableId og recordSystemId eða no) með tegund og stærð, valfrjálst aðeins eina tegund; Storage.File.List birtir í staðinn skrár í geymslutengingu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. ListForRecord ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3983261765 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Offloads an attachment's file to a storage connection and clears it from the database, keeping it transparently available.</source>
           <target>Flytur skrá viðhengis í geymslutengingu og fjarlægir hana úr gagnagrunninum en heldur henni aðgengilegri.</target>
@@ -2498,6 +2594,78 @@
           <target>Ekki tókst að búa til viðhengið. Ekkert var skrifað og bráðabirgðafærslan er óbreytt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Ekki tókst að búa til viðhengið. Ekkert var skrifað og bráðabirgðafærslan er óbreytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CreateFromStaging - NamedType RefusedAfterTakeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2088156016 - NamedType 3421983712" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 of %2 attachments on %3 %4.</source>
+          <target>%1 af %2 viðhengjum á %3 %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = rows returned, %2 = total rows, %3 = table caption, %4 = record key, is-IS=%1 af %2 viðhengjum á %3 %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ListForRecord - NamedType ListSummaryLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2088156016 - NamedType 3573555401" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Offloaded rows: read the content with Storage.File.Get using the storage path of the attachment.</source>
+          <target>Útvistaðar færslur: lestu innihaldið með Storage.File.Get og geymsluslóð viðhengisins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Útvistaðar færslur: lestu innihaldið með Storage.File.Get og geymsluslóð viðhengisins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ListForRecord - NamedType FileGetNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2088156016 - NamedType 1519177964" size-unit="char" translate="yes" xml:space="preserve">
+          <source>More rows exist: send skip %1 to read the next page.</source>
+          <target>Fleiri færslur eru til: sendu skip %1 til að lesa næstu síðu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = next skip value, is-IS=Fleiri færslur eru til: sendu skip %1 til að lesa næstu síðu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ListForRecord - NamedType ListMoreNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2088156016 - NamedType 3661419435" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter "take" must be between 1 and 1000.</source>
+          <target>Færibreytan "take" verður að vera á bilinu 1 til 1000.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan "take" verður að vera á bilinu 1 til 1000.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ListForRecord - NamedType TakeRangeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2088156016 - NamedType 2055717177" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an integer from 1 to 1000</source>
+          <target>heiltala frá 1 til 1000</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=heiltala frá 1 til 1000</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ListForRecord - NamedType TakeExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2088156016 - NamedType 2978676008" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send take 1000 or less and page with skip.</source>
+          <target>Sendu take 1000 eða minna og flettu með skip.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu take 1000 eða minna og flettu með skip.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ListForRecord - NamedType TakeNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 198945386 - NamedType 187011199" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter "kind" value "%1" is not a known kind.</source>
+          <target>Gildið "%1" í færibreytunni "kind" er ekki þekkt tegund.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = value received, is-IS=Gildið "%1" í færibreytunni "kind" er ekki þekkt tegund.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureKind - NamedType KindErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 198945386 - NamedType 1003033544" size-unit="char" translate="yes" xml:space="preserve">
+          <source>photo, signature, document or voiceNote</source>
+          <target>photo, signature, document eða voiceNote</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=photo, signature, document eða voiceNote</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureKind - NamedType KindExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 198945386 - NamedType 1593356681" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send kind photo, signature, document or voiceNote, or omit it.</source>
+          <target>Sendu kind photo, signature, document eða voiceNote, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu kind photo, signature, document eða voiceNote, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureKind - NamedType KindNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 3892832869 - NamedType 2301215380" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter "capturedAt" value "%1" is not an ISO 8601 date and time.</source>
+          <target>Gildið "%1" í færibreytunni "capturedAt" er ekki dagsetning og tími á ISO 8601 sniði.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = value received, is-IS=Gildið "%1" í færibreytunni "capturedAt" er ekki dagsetning og tími á ISO 8601 sniði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureMeta - NamedType CapturedAtErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 3892832869 - NamedType 1558562299" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an ISO 8601 date and time, e.g. 2026-12-11T08:30:00Z</source>
+          <target>dagsetning og tími á ISO 8601 sniði, t.d. 2026-12-11T08:30:00Z</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=dagsetning og tími á ISO 8601 sniði, t.d. 2026-12-11T08:30:00Z</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureMeta - NamedType CapturedAtExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 3892832869 - NamedType 3158250926" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send capturedAt as an ISO 8601 date and time, or omit it.</source>
+          <target>Sendu capturedAt sem dagsetningu og tíma á ISO 8601 sniði, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu capturedAt sem dagsetningu og tíma á ISO 8601 sniði, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureMeta - NamedType CapturedAtNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4170002622 - Method 496511085 - NamedType 1067445849" size-unit="char" translate="yes" xml:space="preserve">
           <source>The destination path exceeds the attachment link capacity.</source>
@@ -4082,6 +4250,36 @@
           <target>Skjal í innleið</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skjal í innleið</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum Storage Attachment Target ori - EnumValue IncomingDocument - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 384479723 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Storage Capture Kind</source>
+          <target>Tegund upptöku Bifröst geymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tegund upptöku Bifröst geymslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum Storage Capture Kind ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 384479723 - EnumValue 3095355697 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Document</source>
+          <target>Skjal</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skjal</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum Storage Capture Kind ori - EnumValue document - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 384479723 - EnumValue 463870896 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Photo</source>
+          <target>Ljósmynd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ljósmynd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum Storage Capture Kind ori - EnumValue photo - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 384479723 - EnumValue 38348496 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Signature</source>
+          <target>Undirskrift</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Undirskrift</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum Storage Capture Kind ori - EnumValue signature - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 384479723 - EnumValue 2001048090 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Voice Note</source>
+          <target>Raddskilaboð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Raddskilaboð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum Storage Capture Kind ori - EnumValue voiceNote - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 726434471 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Storage Type</source>

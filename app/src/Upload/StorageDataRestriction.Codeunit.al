@@ -29,7 +29,8 @@ using System.IO;
 ///
 /// <c>Storage Attachment Link ori</c> is write-restricted the same way. Reads stay allowed
 /// for audits. Legitimate rows are written by the attachment message types named in the
-/// write hint.
+/// write hint. <c>Storage Attach. Meta ori</c> (capture metadata, #238) is write-restricted too and
+/// written only by Storage.Attachment.CreateForRecord and Storage.Upload.CommitToRecord.
 ///
 /// <c>Data Exchange Type</c> rows are write-restricted and point at <c>DataExchange.Type.Set</c>.
 /// <c>Incoming Document."Data Exchange Type"</c> is field-restricted and points at
@@ -51,6 +52,7 @@ codeunit 10035195 "Storage Data Restriction ori"
     var
         SetupMode: Codeunit "Bifrost Setup Mode ori";
         DataExchWriteHintTxt: Label 'DataExchange.Import.Run / Storage.Upload.CommitToDataExchange', Locked = true;
+        MetaWriteHintTxt: Label 'Storage.Attachment.CreateForRecord / Storage.Upload.CommitToRecord', Locked = true;
         LinkWriteHintTxt: Label 'Storage.Attachment.Offload / Storage.Attachment.CreateLinked / Storage.Attachment.CreateForRecord', Locked = true;
         TypeSetHintTxt: Label 'DataExchange.Type.Set', Locked = true;
         IncomingTypeFieldHintTxt: Label 'Storage.Upload.CommitToRecord / DataExchange.Type.Set', Locked = true;
@@ -104,6 +106,13 @@ codeunit 10035195 "Storage Data Restriction ori"
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", 'OnGetDedicatedMessageTypeHintForWrite', '', false, false)]
+    local procedure HintCaptureMetaWrite(TableNo: Integer; var Hint: Text)
+    begin
+        if TableNo = Database::"Storage Attach. Meta ori" then
+            Hint := MetaWriteHintTxt;
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", 'OnGetDedicatedMessageTypeHintForWrite', '', false, false)]
     local procedure HintDataExchangeTypeWrite(TableNo: Integer; var Hint: Text)
     begin
         if IsDataExchangeTypeTable(TableNo) then
@@ -149,7 +158,7 @@ codeunit 10035195 "Storage Data Restriction ori"
     local procedure IsProtectedTable(TableNo: Integer): Boolean
     begin
         exit(IsUploadTable(TableNo) or IsStorageSetupTable(TableNo) or IsDataExchTable(TableNo) or IsAttachmentLinkTable(TableNo) or
-            (TableNo = Database::"DataExch Entry Link ori"));
+            (TableNo = Database::"DataExch Entry Link ori") or (TableNo = Database::"Storage Attach. Meta ori"));
     end;
 
     local procedure IsSetupConfigurationTable(TableNo: Integer): Boolean

@@ -220,6 +220,14 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         if Rec.IsTemporary() then
             exit;
         RemoveLink(Database::"Document Attachment", Rec.SystemId);
+        RemoveCaptureMeta(Rec.SystemId);
+    end;
+
+    local procedure RemoveCaptureMeta(RecSystemId: Guid)
+    var
+        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
+    begin
+        AttachmentMgt.DeleteCaptureMeta(RecSystemId);
     end;
 
     local procedure RemoveLink(TableId: Integer; RecSystemId: Guid)

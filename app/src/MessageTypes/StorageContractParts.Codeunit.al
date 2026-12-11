@@ -8,6 +8,7 @@ codeunit 10035183 "Storage Contract Parts ori"
     Access = Internal;
 
     var
+        CaptureKindParamLbl: Label 'photo, signature, document or voiceNote.', Locked = true;
         DataExchangeExportIrreversibleLbl: Label 'With storageCode, the export file is written to external storage outside the Business Central transaction and cannot be rolled back with it.', Locked = true;
         DataExchangeUploadIrreversibleLbl: Label 'With keepFileInStorage, the uploaded file is written to external storage outside the Business Central transaction and cannot be rolled back with it.', Locked = true;
         StagingUploadIdLbl: Label 'The open upload session id returned by Storage.Upload.Begin. Only its creator can commit it.', Locked = true;
@@ -313,6 +314,10 @@ codeunit 10035183 "Storage Contract Parts ori"
                         '{"type":"Storage.Attachment.CreateLinked","data":{},"lcid":1033}',
                         '{"status":"Error","code":"MultipleErrors","error":"4 problems in the request. Nothing was changed.","errors":[{"code":"MissingParameter","error":"Required parameter \"storageCode\" is missing.","parameter":"storageCode","received":"(missing)","expected":"a value for \"storageCode\"","nextStep":"Provide \"storageCode\" and send the request again."},{"code":"MissingParameter","error":"Required parameter \"path\" is missing.","parameter":"path","received":"(missing)","expected":"a value for \"path\"","nextStep":"Provide \"path\" and send the request again."},{"code":"InvalidParameter","error":"Parameter \"fileName\" must be a file name without folders or relative segments.","parameter":"path","expected":"a nonempty file name without slash or backslash","nextStep":"Send a path inside the connection, e.g. invoices/2026/INV-001.pdf."},{"code":"MissingParameter","error":"Required parameter \"fileName\" is missing.","parameter":"fileName","received":"(missing)","expected":"a value for \"fileName\"","nextStep":"Provide \"fileName\" and send the request again."}],"hint":"For usage details, call the \"Help.Implementation.Get\" message type with subject \"Storage.Attachment.CreateLinked\". Always read the help before calling a message type."}'));
                 end;
+            'Storage.Attachment.ListForRecord':
+                Examples.Add(ContractMgt.Example('A request refused before anything is read',
+                    '{"type":"Storage.Attachment.ListForRecord","data":{"recordSystemId":"6f1c0d5e-2a3b-4c4d-8e9f-0a1b2c3d4e5f"},"lcid":1033}',
+                    '{"status":"Error","code":"MissingParameter","error":"Send tableId or tableName to say which table the record is in.","parameter":"tableId","expected":"tableId or tableName","received":"(missing)","nextStep":"Send tableId or tableName, then retry the request.","hint":"For usage details, call the \"Help.Implementation.Get\" message type with subject \"Storage.Attachment.ListForRecord\". Always read the help before calling a message type."}'));
             'Storage.Attachment.CreateForRecord':
                 begin
                     Examples.Add(ContractMgt.Example('A request refused before any change',
@@ -516,6 +521,8 @@ codeunit 10035183 "Storage Contract Parts ori"
                 exit('Returns the state, declared size and received chunks of an upload session. It does not append content or commit the upload.');
             'Storage.Attachment.CreateLinked':
                 exit('Links a file already in storage to a new or existing Incoming Document. It uses the storage connection and relative path instead of uploading another copy.');
+            'Storage.Attachment.ListForRecord':
+                exit('Lists the document attachments of one Business Central record (tableId or tableName with recordSystemId or no), newest first, with attachmentId, fileName, kind, sizeBytes, capturedAt, capturedBy and caption. Filter by kind and page with skip and take. Reads only; offloaded content is not fetched.');
             'Storage.Attachment.CreateForRecord':
                 exit('Creates a DocumentAttachment on a Business Central record from exactly one source: inline base64, a file in storage, or another IncomingDocument or DocumentAttachment (sourceTarget with sourceSystemId). It never creates an IncomingDocument; use Storage.Attachment.CreateLinked for that.');
             'Storage.Upload.CommitToRecord':
@@ -587,6 +594,17 @@ codeunit 10035183 "Storage Contract Parts ori"
         end;
         if MessageType in ['Storage.Account.List', 'Help.Storage.Get', 'Help.DataExchange.Get', 'DataExchange.Type.List'] then
             exit;
+
+        if MessageType = 'Storage.Attachment.ListForRecord' then begin
+            Parameters.Add(ContractMgt.Parameter('tableId', 'integer', false, 'The table of the record, or send tableName.'));
+            Parameters.Add(ContractMgt.Parameter('tableName', 'string', false, 'The table name, instead of tableId.'));
+            Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'The SystemId of the record, or send no.'));
+            Parameters.Add(ContractMgt.Parameter('no', 'string', false, 'The No. of a master record with a single code key.'));
+            Parameters.Add(ContractMgt.Parameter('kind', 'string', false, CaptureKindParamLbl));
+            Parameters.Add(ContractMgt.Parameter('skip', 'integer', false, 'Rows to skip before the page starts. Default 0.'));
+            Parameters.Add(ContractMgt.Parameter('take', 'integer', false, 'Rows in the page, 1 to 1000. Default 100.'));
+            exit;
+        end;
 
         if MessageType = 'Storage.Attachment.CreateFromStaging' then begin
             Parameters.Add(ContractMgt.Parameter('storageCode', 'string', true, 'The configured storage connection code. Resolve it with Storage.Account.List.'));
@@ -676,6 +694,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('contentBase64', 'string', false, 'Inline file content encoded as base64.'));
                     Parameters.Add(ContractMgt.Parameter('content', 'string', false, 'Accepted alias of contentBase64. Do not send both.'));
                     Parameters.Add(ContractMgt.Parameter('path', 'string', false, 'The source file path in storage.'));
+                    AddCaptureParameters(Parameters);
                 end;
             'Storage.Upload.Begin':
                 begin
@@ -707,6 +726,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('dataExchangeType', 'string', false, DataExchangeTypeParamLbl));
                     Parameters.Add(ContractMgt.Parameter('process', 'boolean', false, ProcessParamLbl));
                     Parameters.Add(ContractMgt.Parameter('vendorNo', 'string', false, VendorNoParamLbl));
+                    AddCaptureParameters(Parameters);
                 end;
             'DataExchange.Definition.List':
                 begin
@@ -804,6 +824,24 @@ codeunit 10035183 "Storage Contract Parts ori"
     end;
 
     // Defaults and allowed values the code applies, added to the parameters declared above by name.
+    local procedure AddCaptureParameters(var Parameters: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        Parameters.Add(ContractMgt.Parameter('kind', 'string', false, 'DocumentAttachment only, optional capture metadata: ' + CaptureKindParamLbl));
+        Parameters.Add(ContractMgt.Parameter('capturedAt', 'string', false, 'DocumentAttachment only, optional: when the client captured the file, ISO 8601 (e.g. 2026-12-11T08:30:00Z).'));
+        Parameters.Add(ContractMgt.Parameter('caption', 'string', false, 'DocumentAttachment only, optional: a short caption, at most 250 characters.'));
+    end;
+
+    local procedure AddCaptureResponseFields(var Fields: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        Fields.Add(ContractMgt.ResponseField('kind', 'string', 'The stored kind, empty when not sent. Only when kind, capturedAt or caption was sent.'));
+        Fields.Add(ContractMgt.ResponseField('capturedAt', 'string', 'The stored capture time (ISO 8601), null when not sent. Only when kind, capturedAt or caption was sent.'));
+        Fields.Add(ContractMgt.ResponseField('caption', 'string', 'The stored caption. Only when kind, capturedAt or caption was sent.'));
+    end;
+
     local procedure AddParameterFacts(var Parameters: JsonArray)
     var
         ParameterToken: JsonToken;
@@ -998,6 +1036,14 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Fields.Add(ContractMgt.ResponseField('systemId', 'string', 'The attachment SystemId.'));
                     Fields.Add(ContractMgt.ResponseField('contentLength', 'integer', DeliveredLengthLbl));
                 end;
+            'Storage.Attachment.ListForRecord':
+                begin
+                    Fields.Add(WithChildren(ContractMgt.ResponseField('attachments', 'array', 'The page of document attachments of the record, newest first (capturedAt, else the time the attachment was created).'),
+                        'attachmentId:integer:The Document Attachment ID.|systemId:string:The attachment SystemId.|fileName:string:The file name with extension.|kind:string:photo, signature, document or voiceNote; empty when no kind was stored.|sizeBytes:integer:The content length in bytes; null when it cannot be read.|capturedAt:string:The stored capture time (ISO 8601) or null.|capturedById:string:The user security id of the sender (or of the creator when no metadata was stored).|capturedBy:string:The user name; empty when User cannot be read or the user no longer exists.|caption:string:The stored caption.|offloaded:boolean:True when the content is kept in external storage.'));
+                    Fields.Add(ContractMgt.ResponseField('noOfRecords', 'integer', 'The number of matching attachments before paging.'));
+                    Fields.Add(ContractMgt.ResponseField('summary', 'string', 'One sentence describing the page.'));
+                    Fields.Add(ContractMgt.ResponseField('nextSteps', 'array', 'Follow-up hints: Storage.File.Get for offloaded rows, and the next skip when more rows exist.'));
+                end;
             'Storage.Attachment.CreateLinked', 'Storage.Attachment.CreateForRecord', 'Storage.Upload.CommitToRecord':
                 begin
                     if MessageType = 'Storage.Attachment.CreateForRecord' then
@@ -1024,6 +1070,8 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Fields.Add(ContractMgt.ResponseField('contentLength', 'integer', DeliveredLengthLbl));
                     if MessageType in ['Storage.Attachment.CreateForRecord', 'Storage.Upload.CommitToRecord'] then
                         Fields.Add(ContractMgt.ResponseField('offloaded', 'boolean', 'True when the content stays in storage and the attachment only links to it.'));
+                    if MessageType in ['Storage.Attachment.CreateForRecord', 'Storage.Upload.CommitToRecord'] then
+                        AddCaptureResponseFields(Fields);
                     if MessageType = 'Storage.Attachment.CreateForRecord' then begin
                         Fields.Add(ContractMgt.ResponseField('storageCode', 'string', 'The storage connection of the source file. Only when the content came from a stored file.'));
                         Fields.Add(ContractMgt.ResponseField('path', 'string', 'The storage path of the source file. Only when the content came from a stored file.'));
@@ -1367,6 +1415,11 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The source attachment has no content, the stored file already backs another attachment, or the table has no attachment key.', 'Choose a source that holds content, copy the stored file first, or attach to a table that supports attachments.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or write Document Attachment.', 'Ask an administrator for permission on the tables named in the error.'));
                 end;
+            'Storage.Attachment.ListForRecord':
+                begin
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The table or the record (recordSystemId or no) was not found.', 'Check tableId or tableName with recordSystemId or no.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the record table or Document Attachment.', 'Ask an administrator for read permission on the tables named in the error.'));
+                end;
             'Storage.Upload.CommitToRecord':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The host record, its table, the incomingDocumentEntryNo or the dataExchangeType was not found.', 'Check the identifiers sent for the target.'));
@@ -1456,6 +1509,14 @@ codeunit 10035183 "Storage Contract Parts ori"
             Effect.Add('idempotent', false);
             Effect.Add('permissionSet', 'BIFROST Attach ori');
             Effect.Add('preconditions', StagingPreconditionsLbl);
+            exit;
+        end;
+        if MessageType = 'Storage.Attachment.ListForRecord' then begin
+            Effect.Add('effect', 'read');
+            Effect.Add('changes', 'Reads only; nothing is changed. No storage connector is called and offloaded content is not fetched.');
+            Effect.Add('idempotent', true);
+            Effect.Add('permissionSet', 'BIFROST Attach ori');
+            Effect.Add('preconditions', 'The caller can read the record table and Document Attachment.');
             exit;
         end;
         if MessageType = 'Storage.Attachment.CreateFromStaging' then begin
@@ -1575,6 +1636,12 @@ codeunit 10035183 "Storage Contract Parts ori"
             Related.Add(ContractMgt.RelatedEntry('Storage.Upload.Append', 'Send numbered binary chunks.'));
             Related.Add(ContractMgt.RelatedEntry('Storage.Upload.Status', 'Inspect missing chunks before retrying.'));
             Related.Add(ContractMgt.RelatedEntry('Storage.Upload.Abort', 'Discard an open session.'));
+            exit;
+        end;
+        if MessageType = 'Storage.Attachment.ListForRecord' then begin
+            Related.Add(ContractMgt.RelatedEntry('Storage.Attachment.CreateForRecord', 'Attach a photo, signature or document with kind, capturedAt and caption.'));
+            Related.Add(ContractMgt.RelatedEntry('Storage.Upload.CommitToRecord', 'Attach a large file with the same capture keys.'));
+            Related.Add(ContractMgt.RelatedEntry('Storage.File.Get', 'Read the content of an offloaded attachment.'));
             exit;
         end;
         if MessageType = 'Storage.Attachment.CreateFromStaging' then begin

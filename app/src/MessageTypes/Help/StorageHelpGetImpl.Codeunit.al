@@ -191,6 +191,7 @@ codeunit 10035182 "Storage Help Get Impl ori" implements "Msg Interface ori", "M
         Guide.AppendLine('| Attachments | `Storage.Attachment.Restore` | Writes linked content back into the attachment. Deletes only a file newly created by that attachment; pre-existing files and legacy links are preserved. |');
         Guide.AppendLine('| Attachments | `Storage.Attachment.CreateLinked` | Attaches a stored file to a new or existing incoming document. Optional `dataExchangeType`, `process` and `vendorNo`. |');
         Guide.AppendLine('| Attachments | `Storage.Attachment.CreateForRecord` | Creates an attachment on a record from base64 content. |');
+        Guide.AppendLine('| Attachments | `Storage.Attachment.ListForRecord` | Lists the document attachments of a record with kind, size and capture metadata, newest first. |');
         Guide.AppendLine('| Attachments | `Storage.Attachment.CreateFromStaging` | Creates an offloaded attachment from one Foundation staging row and consumes the row. |');
         Guide.AppendLine('| Uploads | `Storage.Upload.Begin` | Opens a chunked upload session. |');
         Guide.AppendLine('| Uploads | `Storage.Upload.Append` | Adds the next chunk to an open session. |');
