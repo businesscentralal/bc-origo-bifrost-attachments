@@ -90,9 +90,10 @@ while (`$waitForContainer) {
 `$content = `$result -split "\n"
                     # A tail is a sliding window: its line count stops growing at 5000.
                     # Revisit a changed fixed-size or shortened window so new ready/error
-                    # lines are inspected. An identical replay never resets the stall timer.
+                    # lines are inspected. A tail at the cap may have slid past lines not yet taken
+                    # (4990 -> 5000 lines), so rescan it from the start. An identical replay never resets the stall timer.
                     if (`$result -cne `$bifrostReadySnapshot) {
-                        if ((`$content.Length - 1) -le `$takenLines) { `$takenLines = 0 }
+                        if ((`$content.Length - 1) -le `$takenLines -or (`$content.Length - 1) -ge 5000) { `$takenLines = 0 }
                         `$bifrostReadySnapshot = `$result
                         `$bifrostReadyProgress = [datetime]::UtcNow
                     } # Bifrost readiness tail progress

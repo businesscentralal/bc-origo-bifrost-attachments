@@ -120,12 +120,13 @@ try {
         switch ($script:logMode) {
             'noise' { return "EntryType : Information`n" }
             'ready' { return "EntryType : Information`nReady for connections!`n" }
-            { $_ -in @('rolling-ready', 'rolling-error', 'rolling-noise', 'shortened', 'slow-ready') } {
+            { $_ -in @('rolling-ready', 'rolling-error', 'rolling-noise', 'shortened', 'slow-ready', 'growing-ready') } {
                 $script:readyTestNow = $script:readyTestNow.AddSeconds($(if ($_ -eq 'slow-ready') { 30 } else { 2 }))
                 $first = $script:logCalls
-                $count = $(if ($_ -eq 'shortened' -and $first -ge 4) { 10 } else { 5000 })
+                $count = $(if ($_ -eq 'shortened' -and $first -ge 4) { 10 } elseif ($_ -eq 'growing-ready' -and $first -eq 1) { 4990 } else { 5000 })
                 $lines = @($first..($first + $count - 1) | ForEach-Object { "EntryType : Information $_" })
                 if ($_ -in @('rolling-ready', 'shortened', 'slow-ready') -and ($first -ge 4 -or $_ -eq 'slow-ready')) { $lines[-1] = 'Ready for connections!' }
+                if ($_ -eq 'growing-ready' -and $first -ge 2) { $lines[4985] = 'Ready for connections!' }
                 if ($_ -eq 'rolling-error' -and $first -ge 4) { $lines[-1] = '[ERROR] startup failed' }
                 return ($lines -join "`n") + "`n"
             }
@@ -155,7 +156,7 @@ try {
     # A real 5000-line sliding tail keeps changing after its count stops growing.
     # The virtual clock advances two seconds per request: ready/error arrives after
     # the three-second stall bound, but every changed window counts as progress.
-    foreach ($mode in @('rolling-ready', 'rolling-error', 'shortened', 'rolling-noise', 'slow-ready')) {
+    foreach ($mode in @('rolling-ready', 'rolling-error', 'shortened', 'rolling-noise', 'slow-ready', 'growing-ready')) {
         $script:logCalls = 0
         $script:logMode = $mode
         $script:readyTestNow = [datetime]'2026-12-10T00:00:00Z'
@@ -167,6 +168,10 @@ try {
             { $_ -in @('rolling-ready', 'shortened') } {
                 Assert (-not $rollingFailure -and -not $env:BIFROST_READY_WAIT_EXPIRED) "$mode missed a new ready line: $rollingFailure"
                 Assert ($script:logCalls -eq 4) "$mode did not inspect the fourth log window."
+            }
+            'growing-ready' {
+                Assert (-not $rollingFailure -and -not $env:BIFROST_READY_WAIT_EXPIRED) "A tail growing from 4990 to 5000 lines hid the ready line: $rollingFailure"
+                Assert ($script:logCalls -eq 2) 'The 4990 to 5000 line transition was not inspected on the second poll.'
             }
             'rolling-error' {
                 Assert ($rollingFailure -eq 'Errors found during container start' -and -not $env:BIFROST_READY_WAIT_EXPIRED) "A rolling log error was missed or mistaken for a stall: $rollingFailure"
