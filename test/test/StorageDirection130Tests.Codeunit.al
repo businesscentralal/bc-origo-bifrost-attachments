@@ -119,8 +119,8 @@ codeunit 96229 "Storage Direction130 Tests ori"
             Problems += 'storage write count ' + Format(StorageWrites) + '; ';
         if NamedWrites <> 6 then
             Problems += 'named storage write count ' + Format(NamedWrites) + '; ';
-        // #192 adds CommitToStaging, #214 Storage.File.CopyToStaging and #244 the two CreateFromStaging types.
-        if (not StorageWritesOnly) and (Checked <> 43) then
+        // #192 adds CommitToStaging, #214 Storage.File.CopyToStaging , #244 the two CreateFromStaging types and #238 Storage.Attachment.ListForRecord.
+        if (not StorageWritesOnly) and (Checked <> 44) then
             Problems += 'attachments type count ' + Format(Checked) + '; ';
     end;
 

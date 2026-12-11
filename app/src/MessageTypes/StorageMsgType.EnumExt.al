@@ -173,4 +173,10 @@ enumextension 10035142 "Storage Msg Type ori" extends "Message Type ori"
         Caption = 'Storage.Attachment.CreateFromStaging', Locked = true;
         Implementation = "Msg Interface ori" = "Storage Att. CreateFromStg ori", "Msg Discovery ori" = "Storage Att. CreateFromStg ori", "Msg Contract ori" = "Storage Att. CreateFromStg ori";
     }
+    /// <summary>Lists the document attachments of a record with their capture metadata, newest first.</summary>
+    value(10035178; "Storage.Attachment.ListForRecord")
+    {
+        Caption = 'Storage.Attachment.ListForRecord', Locked = true;
+        Implementation = "Msg Interface ori" = "Storage Att. ListForRecord ori", "Msg Discovery ori" = "Storage Att. ListForRecord ori", "Msg Contract ori" = "Storage Att. ListForRecord ori";
+    }
 }

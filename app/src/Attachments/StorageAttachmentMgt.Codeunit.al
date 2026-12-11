@@ -4,9 +4,11 @@ using Microsoft.EServices.EDocument;
 using Microsoft.Foundation.Attachment;
 using Origo.Bifrost;
 using System.DataAdministration;
+using System.Environment;
 using System.ExternalFileStorage;
 using System.IO;
 using System.Reflection;
+using System.Security.AccessControl;
 using System.Utilities;
 
 /// <summary>
@@ -387,11 +389,16 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         FileName: Text;
         SourceFileName: Text;
         StoragePath: Text;
+        CaptureKind: Enum "Storage Capture Kind ori";
+        CapturedAt: DateTime;
+        CaptureCaption: Text;
+        CaptureGiven: Boolean;
     begin
         RequestJson := Argument.GetRequestJson();
         ReadRecordAddress(Argument, RequestJson, RecordRef);
         ReadContentSource(Argument, RequestJson, TempBlob, StorageSetup, Connector, StoragePath, SourceTarget, SourceSystemId, FromStorage);
         Reader.ReadText(Argument, RequestJson, 'fileName', false, FileName);
+        ReadCaptureMeta(Argument, RequestJson, CaptureKind, CapturedAt, CaptureCaption, CaptureGiven);
         if Reader.RespondIfErrors(Argument) then
             exit(false);
 
@@ -447,6 +454,8 @@ codeunit 10035136 "Storage Attachment Mgt ori"
             ResultData.Add('storageCode', StorageSetup."Code");
             ResultData.Add('path', StoragePath);
         end;
+        if CaptureGiven then
+            StoreCaptureMeta(DocumentAttachment.SystemId, CaptureKind, CapturedAt, CaptureCaption, TempBlob.Length(), ResultData);
         exit(true);
     end;
 
@@ -464,12 +473,17 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         RequestJson: JsonObject;
         ContentInStream: InStream;
         FileName: Text;
+        CaptureKind: Enum "Storage Capture Kind ori";
+        CapturedAt: DateTime;
+        CaptureCaption: Text;
+        CaptureGiven: Boolean;
     begin
         RequestJson := Argument.GetRequestJson();
         ReadRecordAddress(Argument, RequestJson, RecordRef);
         Reader.ReadText(Argument, RequestJson, 'fileName', SessionFileName = '', FileName);
         if FileName = '' then
             FileName := SessionFileName;
+        ReadCaptureMeta(Argument, RequestJson, CaptureKind, CapturedAt, CaptureCaption, CaptureGiven);
         if Reader.RespondIfErrors(Argument) then
             exit(false);
 
@@ -487,7 +501,286 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         RecordRef.Close();
 
         AddDocumentAttachmentResult(DocumentAttachment, TempBlob, false, ResultData);
+        if CaptureGiven then
+            StoreCaptureMeta(DocumentAttachment.SystemId, CaptureKind, CapturedAt, CaptureCaption, TempBlob.Length(), ResultData);
         exit(true);
+    end;
+
+    /// <summary>
+    /// Lists the document attachments of one record with their capture metadata (Storage.Attachment.ListForRecord, #238).
+    /// Rows are sorted newest first by <c>Captured At</c>, else the attachment's <c>SystemCreatedAt</c>, and paged with
+    /// <c>skip</c>/<c>take</c>. Reads only the record, <c>Document Attachment</c>, the app's link and metadata tables,
+    /// <c>User</c> (guarded, falls back to an empty name) and <c>Tenant Media</c> (guarded, falls back to a null size).
+    /// No storage connector is called and offloaded content is never fetched.
+    /// </summary>
+    /// <param name="Argument">The message argument carrying the record address, optional <c>kind</c>, <c>skip</c> and <c>take</c>; receives the error response.</param>
+    /// <param name="ResultData">Out: <c>attachments</c>, <c>noOfRecords</c>, <c>summary</c> and <c>nextSteps</c>.</param>
+    /// <returns>True when the list was built; false when an error response was written.</returns>
+    procedure ListForRecord(var Argument: Record "Message Argument ori"; var ResultData: JsonObject): Boolean
+    var
+        DocumentAttachment: Record "Document Attachment";
+        TempSortBuffer: Record "Storage Attach. Meta ori" temporary;
+        Meta: Record "Storage Attach. Meta ori";
+        Reader: Codeunit "Storage Request Reader ori";
+        RecordRef: RecordRef;
+        RequestJson: JsonObject;
+        Rows: JsonArray;
+        NextSteps: JsonArray;
+        KindFilter: Enum "Storage Capture Kind ori";
+        KindGiven: Boolean;
+        HasMeta: Boolean;
+        AnyOffloaded: Boolean;
+        Skip: Integer;
+        Take: Integer;
+        Position: Integer;
+        TableCaption: Text;
+        ListSummaryLbl: Label '%1 of %2 attachments on %3 %4.', Comment = '%1 = rows returned, %2 = total rows, %3 = table caption, %4 = record key, is-IS=%1 af %2 viðhengjum á %3 %4.';
+        FileGetNextStepLbl: Label 'Offloaded rows: read the content with Storage.File.Get using the storage path of the attachment.', Comment = 'is-IS=Útvistaðar færslur: lestu innihaldið með Storage.File.Get og geymsluslóð viðhengisins.';
+        ListMoreNextStepLbl: Label 'More rows exist: send skip %1 to read the next page.', Comment = '%1 = next skip value, is-IS=Fleiri færslur eru til: sendu skip %1 til að lesa næstu síðu.';
+        TakeRangeErr: Label 'Parameter "take" must be between 1 and 1000.', Comment = 'is-IS=Færibreytan "take" verður að vera á bilinu 1 til 1000.';
+        TakeExpectedLbl: Label 'an integer from 1 to 1000', Comment = 'is-IS=heiltala frá 1 til 1000';
+        TakeNextStepLbl: Label 'Send take 1000 or less and page with skip.', Comment = 'is-IS=Sendu take 1000 eða minna og flettu með skip.';
+    begin
+        RequestJson := Argument.GetRequestJson();
+        ReadRecordAddress(Argument, RequestJson, RecordRef);
+        KindGiven := ReadCaptureKind(Argument, RequestJson, KindFilter);
+        Skip := 0;
+        Reader.ReadNonNegativeInteger(Argument, RequestJson, 'skip', false, Skip);
+        Take := 100;
+        if Reader.ReadInteger(Argument, RequestJson, 'take', false, Take) then
+            if (Take < 1) or (Take > 1000) then
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameter, TakeRangeErr, 'take', Format(Take, 0, 9), TakeExpectedLbl, TakeNextStepLbl);
+        if Reader.RespondIfErrors(Argument) then
+            exit(false);
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Document Attachment", false) then begin
+            RecordRef.Close();
+            exit(false);
+        end;
+
+        DocumentAttachment.InitFieldsFromRecRef(RecordRef);
+        DocumentAttachment.SetRange("Table ID", DocumentAttachment."Table ID");
+        DocumentAttachment.SetRange("No.", DocumentAttachment."No.");
+        DocumentAttachment.SetRange("Document Type", DocumentAttachment."Document Type");
+        DocumentAttachment.SetRange("Line No.", DocumentAttachment."Line No.");
+        TableCaption := RecordRef.Caption();
+        RecordRef.Close();
+        if DocumentAttachment.FindSet() then
+            repeat
+                HasMeta := Meta.Get(DocumentAttachment.SystemId);
+                if (not KindGiven) or (HasMeta and (Meta.Kind = KindFilter)) then begin
+                    TempSortBuffer.Init();
+                    TempSortBuffer."Attachment System Id" := DocumentAttachment.SystemId;
+                    TempSortBuffer."Captured At" := DocumentAttachment.SystemCreatedAt;
+                    if HasMeta and (Meta."Captured At" <> 0DT) then
+                        TempSortBuffer."Captured At" := Meta."Captured At";
+                    TempSortBuffer.Insert();
+                end;
+            until DocumentAttachment.Next() = 0;
+
+        TempSortBuffer.SetCurrentKey("Captured At");
+        TempSortBuffer.Ascending(false);
+        if TempSortBuffer.FindSet() then
+            repeat
+                Position += 1;
+                if (Position > Skip) and (Position <= Skip + Take) then begin
+                    DocumentAttachment.GetBySystemId(TempSortBuffer."Attachment System Id");
+                    Rows.Add(AttachmentListRow(DocumentAttachment, AnyOffloaded));
+                end;
+            until TempSortBuffer.Next() = 0;
+
+        ResultData.Add('attachments', Rows);
+        ResultData.Add('noOfRecords', TempSortBuffer.Count());
+        ResultData.Add('summary', StrSubstNo(ListSummaryLbl, Rows.Count(), TempSortBuffer.Count(), TableCaption, DocumentAttachment.GetFilter("No.")));
+        if AnyOffloaded then
+            NextSteps.Add(FileGetNextStepLbl);
+        if Skip + Take < TempSortBuffer.Count() then
+            NextSteps.Add(StrSubstNo(ListMoreNextStepLbl, Skip + Take));
+        ResultData.Add('nextSteps', NextSteps);
+        exit(true);
+    end;
+
+    local procedure AttachmentListRow(DocumentAttachment: Record "Document Attachment"; var AnyOffloaded: Boolean) Row: JsonObject
+    var
+        Link: Record "Storage Attachment Link ori";
+        Meta: Record "Storage Attach. Meta ori";
+        NullValue: JsonValue;
+        CapturedById: Guid;
+        HasMeta: Boolean;
+        Offloaded: Boolean;
+        SizeBytes: Integer;
+    begin
+        NullValue.SetValueToNull();
+        HasMeta := Meta.Get(DocumentAttachment.SystemId);
+        Link.SetLoadFields("Content Size");
+        Offloaded := Link.Get(Database::"Document Attachment", DocumentAttachment.SystemId);
+        AnyOffloaded := AnyOffloaded or Offloaded;
+
+        Row.Add('attachmentId', DocumentAttachment.ID);
+        Row.Add('systemId', Format(DocumentAttachment.SystemId, 0, 4));
+        Row.Add('fileName', ComposeFileName(DocumentAttachment."File Name", DocumentAttachment."File Extension"));
+        if HasMeta then
+            Row.Add('kind', CaptureKindName(Meta.Kind))
+        else
+            Row.Add('kind', '');
+        if Offloaded then
+            Row.Add('sizeBytes', Link."Content Size")
+        else
+            if HasMeta and (Meta."Size Bytes" > 0) then
+                Row.Add('sizeBytes', Meta."Size Bytes")
+            else
+                if TryLocalMediaSize(DocumentAttachment, SizeBytes) then
+                    Row.Add('sizeBytes', SizeBytes)
+                else
+                    Row.Add('sizeBytes', NullValue);
+        if HasMeta and (Meta."Captured At" <> 0DT) then
+            Row.Add('capturedAt', Format(Meta."Captured At", 0, 9))
+        else
+            Row.Add('capturedAt', NullValue);
+        if HasMeta then
+            CapturedById := Meta."Captured By"
+        else
+            CapturedById := DocumentAttachment.SystemCreatedBy;
+        Row.Add('capturedById', Format(CapturedById, 0, 4));
+        Row.Add('capturedBy', UserNameOf(CapturedById));
+        if HasMeta then
+            Row.Add('caption', Meta.Caption)
+        else
+            Row.Add('caption', '');
+        Row.Add('offloaded', Offloaded);
+    end;
+
+    /// <summary>Content length of a local attachment from Tenant Media; false when the caller cannot read it or there is none.</summary>
+    local procedure TryLocalMediaSize(DocumentAttachment: Record "Document Attachment"; var SizeBytes: Integer): Boolean
+    var
+        TenantMedia: Record "Tenant Media";
+    begin
+        SizeBytes := 0;
+        // Check the permission first: even Media.HasValue() reads Tenant Media.
+        if not TenantMedia.ReadPermission() then
+            exit(false);
+        if IsNullGuid(DocumentAttachment."Document Reference ID".MediaId()) then
+            exit(false);
+        TenantMedia.SetLoadFields(Content);
+        if not TenantMedia.Get(DocumentAttachment."Document Reference ID".MediaId()) then
+            exit(false);
+        TenantMedia.CalcFields(Content);
+        SizeBytes := TenantMedia.Content.Length();
+        exit(true);
+    end;
+
+    /// <summary>The user name of a user security id; empty when the caller cannot read User or the user does not exist.</summary>
+    local procedure UserNameOf(UserSecurityIdValue: Guid): Text
+    var
+        User: Record User;
+    begin
+        if IsNullGuid(UserSecurityIdValue) then
+            exit('');
+        if not User.ReadPermission() then
+            exit('');
+        User.SetLoadFields("User Name");
+        if not User.Get(UserSecurityIdValue) then
+            exit('');
+        exit(User."User Name");
+    end;
+
+    /// <summary>
+    /// Reads the optional capture keys <c>kind</c>, <c>capturedAt</c> (ISO 8601) and <c>caption</c> of a create request.
+    /// Problems are collected on the argument so they are answered before any write.
+    /// </summary>
+    local procedure ReadCaptureMeta(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var CaptureKind: Enum "Storage Capture Kind ori"; var CapturedAt: DateTime; var CaptureCaption: Text; var Given: Boolean)
+    var
+        Meta: Record "Storage Attach. Meta ori";
+        Reader: Codeunit "Storage Request Reader ori";
+        CapturedAtText: Text;
+        CapturedAtErr: Label 'Parameter "capturedAt" value "%1" is not an ISO 8601 date and time.', Comment = '%1 = value received, is-IS=Gildið "%1" í færibreytunni "capturedAt" er ekki dagsetning og tími á ISO 8601 sniði.';
+        CapturedAtExpectedLbl: Label 'an ISO 8601 date and time, e.g. 2026-12-11T08:30:00Z', Comment = 'is-IS=dagsetning og tími á ISO 8601 sniði, t.d. 2026-12-11T08:30:00Z';
+        CapturedAtNextStepLbl: Label 'Send capturedAt as an ISO 8601 date and time, or omit it.', Comment = 'is-IS=Sendu capturedAt sem dagsetningu og tíma á ISO 8601 sniði, eða slepptu því.';
+    begin
+        Given := false;
+        CapturedAt := 0DT;
+        if ReadCaptureKind(Argument, RequestJson, CaptureKind) then
+            Given := true;
+        if Reader.ReadText(Argument, RequestJson, 'capturedAt', false, CapturedAtText) then
+            if CapturedAtText <> '' then begin
+                Given := true;
+                if not Evaluate(CapturedAt, CapturedAtText, 9) then
+                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(CapturedAtErr, CapturedAtText), 'capturedAt', CapturedAtText, CapturedAtExpectedLbl, CapturedAtNextStepLbl);
+            end;
+        if RequestJson.Contains('caption') then
+            if Reader.ReadText(Argument, RequestJson, 'caption', false, CaptureCaption) then
+                if CaptureCaption <> '' then begin
+                    Given := true;
+                    Reader.CheckTextLength(Argument, 'caption', CaptureCaption, MaxStrLen(Meta.Caption));
+                end;
+    end;
+
+    /// <summary>Reads the optional <c>kind</c> key; an unknown name adds <c>InvalidParameter</c>.</summary>
+    /// <returns>True when a valid kind was sent.</returns>
+    local procedure ReadCaptureKind(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var CaptureKind: Enum "Storage Capture Kind ori"): Boolean
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        KindText: Text;
+        KindName: Text;
+        Index: Integer;
+        KindErr: Label 'Parameter "kind" value "%1" is not a known kind.', Comment = '%1 = value received, is-IS=Gildið "%1" í færibreytunni "kind" er ekki þekkt tegund.';
+        KindExpectedLbl: Label 'photo, signature, document or voiceNote', Locked = true;
+        KindNextStepLbl: Label 'Send kind photo, signature, document or voiceNote, or omit it.', Comment = 'is-IS=Sendu kind photo, signature, document eða voiceNote, eða slepptu því.';
+    begin
+        CaptureKind := CaptureKind::" ";
+        if not Reader.ReadText(Argument, RequestJson, 'kind', false, KindText) then
+            exit(false);
+        if KindText = '' then
+            exit(false);
+        for Index := 1 to CaptureKind.Names().Count() do begin
+            KindName := CaptureKind.Names().Get(Index);
+            if (KindName <> ' ') and (LowerCase(KindName) = LowerCase(KindText)) then begin
+                CaptureKind := Enum::"Storage Capture Kind ori".FromInteger(CaptureKind.Ordinals().Get(Index));
+                exit(true);
+            end;
+        end;
+        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(KindErr, KindText), 'kind', KindText, KindExpectedLbl, KindNextStepLbl);
+        exit(false);
+    end;
+
+    /// <summary>Inserts the capture metadata row of a new document attachment and echoes the stored keys.</summary>
+    local procedure StoreCaptureMeta(AttachmentSystemId: Guid; CaptureKind: Enum "Storage Capture Kind ori"; CapturedAt: DateTime; CaptureCaption: Text; SizeBytes: Integer; var ResultData: JsonObject)
+    var
+        Meta: Record "Storage Attach. Meta ori";
+        NullValue: JsonValue;
+    begin
+        Meta.Init();
+        Meta."Attachment System Id" := AttachmentSystemId;
+        Meta.Kind := CaptureKind;
+        Meta."Captured At" := CapturedAt;
+        Meta."Captured By" := UserSecurityId();
+        Meta.Caption := CopyStr(CaptureCaption, 1, MaxStrLen(Meta.Caption));
+        Meta."Size Bytes" := SizeBytes;
+        Meta.Insert(true);
+
+        NullValue.SetValueToNull();
+        ResultData.Add('kind', CaptureKindName(CaptureKind));
+        if CapturedAt <> 0DT then
+            ResultData.Add('capturedAt', Format(CapturedAt, 0, 9))
+        else
+            ResultData.Add('capturedAt', NullValue);
+        ResultData.Add('caption', Meta.Caption);
+    end;
+
+    local procedure CaptureKindName(CaptureKind: Enum "Storage Capture Kind ori"): Text
+    begin
+        if CaptureKind = CaptureKind::" " then
+            exit('');
+        exit(CaptureKind.Names().Get(CaptureKind.Ordinals().IndexOf(CaptureKind.AsInteger())));
+    end;
+
+    /// <summary>Deletes the capture metadata of a deleted document attachment.</summary>
+    /// <param name="AttachmentSystemId">The SystemId of the deleted attachment.</param>
+    internal procedure DeleteCaptureMeta(AttachmentSystemId: Guid)
+    var
+        Meta: Record "Storage Attach. Meta ori";
+    begin
+        if Meta.Get(AttachmentSystemId) then
+            Meta.Delete();
     end;
 
     /// <summary>Creates an incoming document attachment from pre-assembled content (used by CommitToRecord).</summary>

@@ -39,6 +39,8 @@ codeunit 10035199 "Storage Contract Guide ori"
                     Target.Add(ContractMgt.TargetEntry('data.storageCode', 'storage connection code', 'The connection the directory is in. Resolve it with Storage.Account.List.'));
                     Target.Add(ContractMgt.TargetEntry('data.path', 'relative storage path', 'The directory, relative to the base path of the connection.'));
                 end;
+            'Storage.Attachment.ListForRecord':
+                Target.Add(ContractMgt.TargetEntry('data.tableId + data.recordSystemId (or data.no)', 'record address', 'The record whose document attachments are listed. The caller must be able to read it.'));
             'Storage.Attachment.CreateFromStaging':
                 begin
                     Target.Add(ContractMgt.TargetEntry('data.stagingId', 'staging row id (GUID)', 'The staging row that becomes the attachment content and is consumed. It must belong to the caller in this company.'));
@@ -254,6 +256,13 @@ codeunit 10035199 "Storage Contract Guide ori"
                     Steps.Add(ContractMgt.WorkflowStep('Storage.File.Get', 'Read the file back from storage.'));
                     Explanation := 'Send storageCode with path or folderPath to write the file to storage, or inline true to receive it in the answer.';
                 end;
+            'Storage.Attachment.ListForRecord':
+                begin
+                    Steps.Add(ContractMgt.WorkflowStep('Storage.Attachment.CreateForRecord', 'Attach the photo or signature with kind, capturedAt and caption.'));
+                    Steps.Add(ContractMgt.WorkflowStep('Storage.Attachment.ListForRecord', 'List the attachments of the record, optionally one kind, newest first.'));
+                    Steps.Add(ContractMgt.WorkflowStep('Storage.File.Get', 'Read the content of an offloaded row.'));
+                    Explanation := 'Use the attachmentId or systemId of a row to refer to the file, for example as the signature of a visit. Page with skip and take when noOfRecords is larger than the page.';
+                end;
             'Storage.Attachment.CreateFromStaging':
                 begin
                     Steps.Add(ContractMgt.WorkflowStep('Storage.Upload.CommitToStaging', 'Stage the file and receive stagingId (or Storage.File.CopyToStaging).'));
@@ -324,6 +333,11 @@ codeunit 10035199 "Storage Contract Guide ori"
                     '- `contentBase64` carries at most 251,658,240 bytes (240 MiB) decoded in one call; more is refused with LimitExceeded. Send larger files with Storage.Upload.Begin, Storage.Upload.Append and Storage.Upload.Commit.' + Lf() +
                     '- The path must name a file; the connection root is refused. ' + PathRules() + '' + Lf() +
                     '- ' + ExternalWriteRule());
+            'Storage.Attachment.ListForRecord':
+                exit('- Lists Document Attachment rows of the record only; Incoming Document attachments and Projects visit photos and signatures are not included.' + Lf() +
+                    '- kind, capturedAt and caption come from Storage.Attachment.CreateForRecord or Storage.Upload.CommitToRecord; rows created without them have an empty kind and are left out when kind is sent.' + Lf() +
+                    '- sizeBytes: offloaded rows use the stored link size, other rows the size stored at create, else the media length; null when it cannot be read. capturedBy is empty when the caller cannot read User. No location is stored.' + Lf() +
+                    '- take is 1 to 1000 (default 100); skip defaults to 0. noOfRecords counts every matching row.');
             'Storage.Attachment.CreateFromStaging':
                 exit('- The staging row is consumed (Take) only when the attachment was created and stored; on any refusal or failure everything rolls back and it is kept. A stagingId that is unknown, consumed or owned by another user or company gets the same RecordNotFound answer.' + Lf() +
                     '- The storage path is generated like Storage.Attachment.Offload (or folderPath + file name). An existing destination is refused with PreconditionFailed unless `overwrite` is true; a file that backs another attachment is never overwritten. Empty staged content is refused.' + Lf() +
@@ -550,6 +564,8 @@ codeunit 10035199 "Storage Contract Guide ori"
                 Pair(MessageType, '"dataExchDefCode":"CUSTEXPORT","tableId":18,"storageCode":"ARCHIVE","path":"export/customers.csv"', '{"entryNo":13,"fileName":"customers.csv","dataExchDefCode":"CUSTEXPORT","recordCount":3,"storageCode":"ARCHIVE","path":"export/customers.csv","contentLength":120}', RequestText, ResponseText);
             'DataExchange.PaymentExport.Run':
                 Pair(MessageType, '"journalTemplate":"PAYMENT","journalBatch":"BANK","storageCode":"ARCHIVE","path":"export/payments.xml"', '{"journalTemplate":"PAYMENT","journalBatch":"BANK","bankAccountNo":"OPERATING","paymentExportFormat":"SEPACT","lineCount":3,"exportedLineCount":3,"creditTransferRegisterNo":5,"fileName":"payments.xml","storageCode":"ARCHIVE","path":"export/payments.xml","contentLength":2048}', RequestText, ResponseText);
+            'Storage.Attachment.ListForRecord':
+                Pair(MessageType, '"tableName":"Customer","no":"10000","kind":"signature","take":10', '{"attachments":[{"attachmentId":3,"systemId":"' + Guid + '","fileName":"signature.png","kind":"signature","sizeBytes":5120,"capturedAt":"2026-12-11T08:30:00Z","capturedById":"' + Guid + '","capturedBy":"TECHNICIAN","caption":"Signed on site","offloaded":false}],"noOfRecords":1,"summary":"1 of 1 attachments on Customer 10000.","nextSteps":[]}', RequestText, ResponseText);
             'Storage.Attachment.CreateFromStaging':
                 Pair(MessageType, '"storageCode":"ARCHIVE","stagingId":"' + Guid + '","target":"IncomingDocument","expectedCount":1', '{"target":"IncomingDocument","incomingDocumentEntryNo":42,"lineNo":10000,"systemId":"' + Guid + '","fileName":"invoice.pdf","contentLength":52144,"offloaded":true,"storageCode":"ARCHIVE","path":"bifrost/incoming/2026/42/invoice.pdf","stagingId":"' + Guid + '"}', RequestText, ResponseText);
             'Storage.File.CreateFromStaging':
