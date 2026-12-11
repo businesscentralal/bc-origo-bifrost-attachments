@@ -260,14 +260,66 @@ codeunit 96287 "Storage ListForRecord 238 ori"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure Scenario_AC13_Page()
     var
+        DataObject: JsonObject;
         Rows: JsonArray;
         CustomerNo: Code[20];
     begin
         CustomerNo := Initialize();
         AttachThree(CustomerNo);
-        Rows := Fixture.ReadArray(Fixture.Data(List(CustomerNo, '', 1, 1)), 'attachments');
+        DataObject := Fixture.Data(List(CustomerNo, '', 1, 1));
+        Rows := Fixture.ReadArray(DataObject, 'attachments');
         LibraryAssert.AreEqual(1, Rows.Count(), 'One row in the page.');
         LibraryAssert.AreEqual('middle238.png', Fixture.ReadText(RowAt(Rows, 1), 'fileName'), 'The second-newest row.');
+        LibraryAssert.AreEqual(1, Fixture.ReadArray(DataObject, 'nextSteps').Count(), 'Another page exists.');
+        Cleanup(CustomerNo);
+    end;
+
+    /// <summary>AC13: maximum skip returns an empty page without overflowing either paging calculation.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC13_MaxSkip()
+    var
+        CustomerNo: Code[20];
+    begin
+        CustomerNo := Initialize();
+        AttachThree(CustomerNo);
+        AssertEmptyPage(CustomerNo, 2147483647, 1, 3);
+        AssertEmptyPage(CustomerNo, 2147483647, 1000, 3);
+        Cleanup(CustomerNo);
+    end;
+
+    /// <summary>AC13: maximum skip on an empty list does not overflow the next-page calculation.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC13_MaxSkipEmpty()
+    var
+        CustomerNo: Code[20];
+    begin
+        CustomerNo := Initialize();
+        AssertEmptyPage(CustomerNo, 2147483647, 1, 0);
+        AssertEmptyPage(CustomerNo, 2147483647, 1000, 0);
+        Cleanup(CustomerNo);
+    end;
+
+    /// <summary>AC13: the final page has no next step, and skipping to or past the total returns no rows.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC13_EndOfList()
+    var
+        DataObject: JsonObject;
+        Rows: JsonArray;
+        CustomerNo: Code[20];
+    begin
+        CustomerNo := Initialize();
+        AttachThree(CustomerNo);
+        DataObject := Fixture.Data(List(CustomerNo, '', 2, 1));
+        Rows := Fixture.ReadArray(DataObject, 'attachments');
+        LibraryAssert.AreEqual(1, Rows.Count(), 'The final page has one row.');
+        LibraryAssert.AreEqual('oldest238.png', Fixture.ReadText(RowAt(Rows, 1), 'fileName'), 'The oldest row ends the list.');
+        LibraryAssert.AreEqual(3, Fixture.ReadInt(DataObject, 'noOfRecords'), 'The total remains unpaged.');
+        LibraryAssert.AreEqual(0, Fixture.ReadArray(DataObject, 'nextSteps').Count(), 'No next page exists.');
+        AssertEmptyPage(CustomerNo, 3, 1, 3);
+        AssertEmptyPage(CustomerNo, 4, 1, 3);
         Cleanup(CustomerNo);
     end;
 
@@ -527,6 +579,16 @@ codeunit 96287 "Storage ListForRecord 238 ori"
     procedure Scenario_AC32_BadCapturedAtNoWrite()
     begin
         CheckRefusedCreateWritesNothing('', '11.12.2026 08:30');
+    end;
+
+    local procedure AssertEmptyPage(CustomerNo: Code[20]; Skip: Integer; Take: Integer; ExpectedTotal: Integer)
+    var
+        DataObject: JsonObject;
+    begin
+        DataObject := Fixture.Data(List(CustomerNo, '', Skip, Take));
+        LibraryAssert.AreEqual(0, Fixture.ReadArray(DataObject, 'attachments').Count(), 'No rows past the end.');
+        LibraryAssert.AreEqual(ExpectedTotal, Fixture.ReadInt(DataObject, 'noOfRecords'), 'The total remains unpaged.');
+        LibraryAssert.AreEqual(0, Fixture.ReadArray(DataObject, 'nextSteps').Count(), 'No next page exists.');
     end;
 
     local procedure CheckListKind(Lcid: Integer)

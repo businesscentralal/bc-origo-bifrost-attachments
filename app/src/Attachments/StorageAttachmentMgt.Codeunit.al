@@ -582,7 +582,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         if TempSortBuffer.FindSet() then
             repeat
                 Position += 1;
-                if (Position > Skip) and (Position <= Skip + Take) then begin
+                if (Position > Skip) and (Position - Skip <= Take) then begin
                     DocumentAttachment.GetBySystemId(TempSortBuffer."Attachment System Id");
                     Rows.Add(AttachmentListRow(DocumentAttachment, AnyOffloaded));
                 end;
@@ -593,7 +593,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         ResultData.Add('summary', StrSubstNo(ListSummaryLbl, Rows.Count(), TempSortBuffer.Count(), TableCaption, DocumentAttachment.GetFilter("No.")));
         if AnyOffloaded then
             NextSteps.Add(FileGetNextStepLbl);
-        if Skip + Take < TempSortBuffer.Count() then
+        if Take < TempSortBuffer.Count() - Skip then
             NextSteps.Add(StrSubstNo(ListMoreNextStepLbl, Skip + Take));
         ResultData.Add('nextSteps', NextSteps);
         exit(true);
