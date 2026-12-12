@@ -11,6 +11,9 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ## [Unreleased] — source [28.3.4.0]
 
+### Changed (CI, #274)
+- `.github/workflows/RuntimePackage.yaml` is synced byte for byte from core `main` at `19d3bfc` (core#1832 / core#1833, blob `085327b7`): a selected BC major below the `app.json` `application` major is skipped with a step-summary line instead of failing the job (an application 29.x app skips bc28). No AL object or message type changes.
+
 ### Fixed
 - #238 / #273: `Storage.Attachment.ListForRecord` returns an empty page with the unpaged total and no next-page hint when `skip` is past the end, including 2147483647. Page selection and next-page checks no longer overflow for valid `skip`/`take` values.
 
