@@ -105,6 +105,9 @@ codeunit 96288 "Storage Upload 277 Tests ori"
         UploadBytes: BigInteger;
     begin
         // Assumption: direct check coverage supplements dispatcher tests without a 2 GiB fixture.
+        TempArgument.Init();
+        TempArgument."Type" := "Message Type ori"::"Storage.Upload.Begin";
+        TempArgument.Insert(true);
         UploadBytes := UploadMgt.MaxUploadBytes();
         LibraryAssert.IsTrue(UploadMgt.CheckUploadSize(TempArgument, 'declaredSize', UploadBytes), 'Exact boundary accepted.');
         UploadBytes += 1;
