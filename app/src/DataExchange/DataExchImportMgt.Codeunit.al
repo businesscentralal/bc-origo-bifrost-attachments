@@ -179,7 +179,7 @@ codeunit 10035141 "DataExch Import Mgt ori"
     /// <param name="Argument">The request that receives a structured refusal.</param>
     /// <param name="DefCode">The checked import definition.</param>
     /// <param name="TempBlob">The decoded file, never included in a refusal.</param>
-    /// <param name="ParameterName">contentBase64, path or uploadId.</param>
+    /// <param name="ParameterName">contentBase64, stagingId, path or uploadId.</param>
     /// <param name="FileName">A file name, or empty to report only the byte count.</param>
     /// <returns>True when the file can have the definition's format.</returns>
     internal procedure CheckFileFormat(var Argument: Record "Message Argument ori"; DefCode: Code[20]; var TempBlob: Codeunit "Temp Blob"; ParameterName: Text; FileName: Text): Boolean

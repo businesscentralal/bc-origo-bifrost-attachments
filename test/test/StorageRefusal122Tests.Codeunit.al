@@ -39,9 +39,10 @@ codeunit 96228 "Storage Refusal122 Tests ori"
         // [WHEN] Its public parameters are described.
         Parameters := ContractParts.GetParameters('DataExchange.Import.Run');
         Parameters.WriteTo(ParametersText);
-        // [THEN] Both sources are explained and the stored file is promised to stay unchanged.
-        LibraryAssert.IsTrue(ParametersText.Contains('Required with path unless contentBase64 is sent'), 'Explain the storage source.');
+        // [THEN] All three sources are explained and the stored file is promised to stay unchanged.
+        LibraryAssert.IsTrue(ParametersText.Contains('Required with path; omit for contentBase64 or stagingId'), 'Explain the storage source.');
         LibraryAssert.IsTrue(ParametersText.Contains('stays unchanged'), 'Promise the stored file is only read.');
+        LibraryAssert.IsTrue(ParametersText.Contains('Foundation Blob Staging id'), 'Explain the staging source.');
         LibraryAssert.IsTrue(ParametersText.Contains('at most 1 MB'), 'Explain the inline limit.');
     end;
 
