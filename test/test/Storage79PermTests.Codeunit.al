@@ -644,7 +644,9 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         Observe();
         AssertDataExchangeUnchanged(EntryNo);
         EntryLink.ReadIsolation := IsolationLevel::ReadCommitted;
-        LibraryAssert.IsFalse(EntryLink.Get(EntryNo), 'A refused process writes no entry marker.');
+        // #276: the seeded entry carries the Bifröst marker; a refused process must leave it unprocessed.
+        LibraryAssert.IsTrue(EntryLink.Get(EntryNo), 'The seeded entry marker stays.');
+        LibraryAssert.IsFalse(EntryLink.Processed, 'A refused process does not mark the entry processed.');
         AssertStructuredError(ResponseJson, 'PermissionDenied');
         LibraryAssert.AreEqual(Format(EntryNo, 0, 9), ReadText(ResponseJson, 'received'), 'The denial identifies the supplied entry whose mapping the actor cannot write.');
     end;
