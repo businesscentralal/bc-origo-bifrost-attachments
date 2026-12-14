@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #278
+
+### Added
+- `DataExchange.Import.Run` accepts a Foundation `stagingId` as its sole file source. A successful import consumes the caller/company staging row and returns `stagingId` and `stagingConsumed: true`, including when processing reports errors. Failed imports retain staging for retry; the definition selects the parser and the staging file name is the default. Inline and storage responses retain their existing fields.
+- English contract/help describes staging sources, rollback and response fields; catalogue and refusal text is translated into Icelandic. Test codeunit 96289 `DataExch Staging 278 Tests ori` covers CSV/XML parity, validation, retry, ownership markers, processing errors and legacy sources. No new product object IDs.
+
 ## [28.3.5.0] — 2026-12-10
 
 ### Fixed

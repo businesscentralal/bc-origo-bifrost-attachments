@@ -1870,34 +1870,46 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - Method RespondFileReadError - NamedType ReadNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Imports a file from storage or inline content into a Data Exch. entry and parses its fields with a Generic Import or Payroll Import definition.</source>
-          <target>Flytur skrá úr geymslu eða innfellt innihald inn í gagnaskiptafærslu og þáttar reiti hennar með skilgreiningu fyrir almennan innflutning eða launainnflutning.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Flytur skrá úr geymslu eða innfellt innihald inn í gagnaskiptafærslu og þáttar reiti hennar með skilgreiningu fyrir almennan innflutning eða launainnflutning.</note>
+          <source>Imports a file from storage, stagingId or inline content into a Data Exch. entry and parses its fields with a Generic Import or Payroll Import definition.</source>
+          <target>Flytur skrá úr geymslu, stagingId eða innfellt innihald inn í gagnaskiptafærslu og þáttar reiti hennar með skilgreiningu fyrir almennan innflutning eða launainnflutning.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Flytur skrá úr geymslu, stagingId eða innfellt innihald inn í gagnaskiptafærslu og þáttar reiti hennar með skilgreiningu fyrir almennan innflutning eða launainnflutning.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>data exchange import, import file, parse file, generic import</source>
-          <target>innflutningur gagnaskipta, flytja inn skrá, þátta skrá, almennur innflutningur</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=innflutningur gagnaskipta, flytja inn skrá, þátta skrá, almennur innflutningur</note>
+          <source>data exchange import, import file, parse file, generic import, staging blob</source>
+          <target>innflutningur gagnaskipta, flytja inn skrá, þátta skrá, almennur innflutningur, bráðabirgðaskrá</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=innflutningur gagnaskipta, flytja inn skrá, þátta skrá, almennur innflutningur, bráðabirgðaskrá</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 882503026 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads the file from storage (the file stays there), contentBase64 (at most 1 MB), or stagingId (consumed after a successful import), inserts a Data Exch. entry with the file content and runs the definition reader, so the parsed Data Exch. Field rows can be inspected with DataExchange.Entry.Get. With process true the mappings run as well.</source>
+          <target>Les skrána úr geymslu (skráin helst þar), contentBase64 (að hámarki 1 MB) eða stagingId (eytt eftir innflutning sem tekst), stofnar Data Exch. færslu með skráarefninu og keyrir lesara skilgreiningarinnar svo hægt sé að skoða lesnar Data Exch. Field færslur með DataExchange.Entry.Get. Með process true eru varpanir einnig keyrðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les skrána úr geymslu (skráin helst þar), contentBase64 (að hámarki 1 MB) eða stagingId (eytt eftir innflutning sem tekst), stofnar Data Exch. færslu með skráarefninu og keyrir lesara skilgreiningarinnar svo hægt sé að skoða lesnar Data Exch. Field færslur með DataExchange.Entry.Get. Með process true eru varpanir einnig keyrðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method GetOverview - NamedType OverviewLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Imports a file that is already in storage, or small inline content, with a Generic Import or Payroll Import definition. Use Storage.Upload.CommitToDataExchange for a chunked upload.</source>
-          <target>Flytur inn skrá sem er þegar í geymslu, eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Flytur inn skrá sem er þegar í geymslu, eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.</note>
+          <source>Imports a file that is already in storage, a stagingId blob, or small inline content, with a Generic Import or Payroll Import definition. Use Storage.Upload.CommitToDataExchange for a chunked upload.</source>
+          <target>Flytur inn skrá sem er þegar í geymslu, bráðabirgðaskrá með stagingId eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Flytur inn skrá sem er þegar í geymslu, bráðabirgðaskrá með stagingId eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 2197396733 - NamedType 2361965528" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the file either as contentBase64 or as storageCode with path, not both.</source>
-          <target>Sendu skrána annaðhvort sem contentBase64 eða sem storageCode með path, ekki hvort tveggja.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu skrána annaðhvort sem contentBase64 eða sem storageCode með path, ekki hvort tveggja.</note>
+          <source>Send exactly one file source: contentBase64, stagingId, or storageCode with path.</source>
+          <target>Sendu nákvæmlega eina skráaruppsprettu: contentBase64, stagingId eða storageCode með path.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu nákvæmlega eina skráaruppsprettu: contentBase64, stagingId eða storageCode með path.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method ImportFile - NamedType OneSourceErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 2197396733 - NamedType 4142473359" size-unit="char" translate="yes" xml:space="preserve">
-          <source>exactly one source: contentBase64, or storageCode with path</source>
-          <target>nákvæmlega ein uppspretta: contentBase64, eða storageCode með path</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=nákvæmlega ein uppspretta: contentBase64, eða storageCode með path</note>
+          <source>exactly one source: contentBase64, stagingId, or storageCode with path</source>
+          <target>nákvæmlega ein uppspretta: contentBase64, stagingId eða storageCode með path</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=nákvæmlega ein uppspretta: contentBase64, stagingId eða storageCode með path</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method ImportFile - NamedType OneSourceExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 882503026 - Method 2197396733 - NamedType 2360760441" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The staged file does not match the definition file type.</source>
+          <target>Bráðabirgðaskráin samsvarar ekki skráargerð skilgreiningarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bráðabirgðaskráin samsvarar ekki skráargerð skilgreiningarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method ImportFile - NamedType StagingFormatErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 2197396733 - NamedType 2374435183" size-unit="char" translate="yes" xml:space="preserve">
           <source>(missing)</source>
@@ -1906,15 +1918,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method ImportFile - NamedType MissingValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 2197396733 - NamedType 845101464" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send contentBase64 or storageCode with path to select the file to import.</source>
-          <target>Sendu contentBase64 eða storageCode með path til að velja skrána sem á að flytja inn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu contentBase64 eða storageCode með path til að velja skrána sem á að flytja inn.</note>
+          <source>Send contentBase64, stagingId, or storageCode with path to select the file to import.</source>
+          <target>Sendu contentBase64, stagingId eða storageCode með path til að velja skrána sem á að flytja inn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu contentBase64, stagingId eða storageCode með path til að velja skrána sem á að flytja inn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method ImportFile - NamedType MissingSourceErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 882503026 - Method 2197396733 - NamedType 1624932274" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove storageCode and path to import the inline content, or remove contentBase64 to import the stored file.</source>
-          <target>Fjarlægðu storageCode og path til að flytja inn innfellda innihaldið, eða fjarlægðu contentBase64 til að flytja inn skrána úr geymslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu storageCode og path til að flytja inn innfellda innihaldið, eða fjarlægðu contentBase64 til að flytja inn skrána úr geymslu.</note>
+          <source>Keep only contentBase64, only stagingId, or only storageCode with path, then retry.</source>
+          <target>Haltu aðeins contentBase64, aðeins stagingId eða aðeins storageCode með path og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Haltu aðeins contentBase64, aðeins stagingId eða aðeins storageCode með path og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Run Impl ori - Method ImportFile - NamedType OneSourceNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1004477244 - Method 2058993062 - NamedType 1151971474" size-unit="char" translate="yes" xml:space="preserve">
