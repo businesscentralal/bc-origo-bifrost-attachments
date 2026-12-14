@@ -11,7 +11,7 @@ using System.TestLibraries.Utilities;
 /// DataExchange.Entry.List lists only those. Another caller is simulated with the internal caller seam
 /// (Architect ruling 14.12.2026); system paths (the marker cascade of the retention policy) stay owner-free.
 /// </summary>
-codeunit 96289 "DataExch Entry Owner276 ori"
+codeunit 96291 "DataExch Entry Owner276 ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
