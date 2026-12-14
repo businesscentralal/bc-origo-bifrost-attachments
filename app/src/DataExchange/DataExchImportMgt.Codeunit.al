@@ -704,6 +704,48 @@ codeunit 10035141 "DataExch Import Mgt ori"
         EntryLink.Modify(true);
     end;
 
+    /// <summary>
+    /// Owner rule of the DataExchange.Entry.* message types (#276): the caller may act on an entry only when it
+    /// carries the Bifröst marker and the calling user created it. System paths (retention, the marker cascade,
+    /// the import itself) never call this.
+    /// </summary>
+    /// <param name="DataExch">The entry; SystemCreatedBy and Entry No. must be loaded.</param>
+    /// <returns>True when the entry is a Bifröst entry created by the caller.</returns>
+    procedure IsCallerEntry(DataExch: Record "Data Exch."): Boolean
+    var
+        EntryLink: Record "DataExch Entry Link ori";
+    begin
+        if DataExch.SystemCreatedBy <> CallerUserSecurityId() then
+            exit(false);
+        EntryLink.ReadIsolation := IsolationLevel::ReadCommitted;
+        EntryLink.SetRange("Entry No.", DataExch."Entry No.");
+        exit(not EntryLink.IsEmpty());
+    end;
+
+    /// <summary>Limits the entries to those the caller created; List then keeps only the marked ones with IsCallerEntry.</summary>
+    /// <param name="DataExch">The record whose filter is narrowed.</param>
+    procedure FilterCallerEntries(var DataExch: Record "Data Exch.")
+    begin
+        DataExch.SetRange(SystemCreatedBy, CallerUserSecurityId());
+    end;
+
+    local procedure CallerUserSecurityId(): Guid
+    var
+        CallerId: Guid;
+        Handled: Boolean;
+    begin
+        OnBeforeGetCallerUserSecurityId(CallerId, Handled);
+        if Handled then
+            exit(CallerId);
+        exit(UserSecurityId());
+    end;
+
+    /// <summary>Test seam: an AL test runs as one user, so the test app reports another caller here.</summary>
+    [InternalEvent(false)]
+    internal procedure OnBeforeGetCallerUserSecurityId(var CallerId: Guid; var Handled: Boolean)
+    begin
+    end;
+
     /// <summary>Tells whether an incoming document uses the entry.</summary>
     /// <param name="DataExch">The entry.</param>
     /// <returns>True when the entry carries an incoming document that still exists.</returns>

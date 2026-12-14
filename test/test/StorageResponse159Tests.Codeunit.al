@@ -160,6 +160,7 @@ codeunit 96258 "Storage Response159 Tests ori"
         DataExch.Init();
         DataExch."Data Exch. Def Code" := DefCode;
         DataExch.Insert(true);
+        Fixture.MarkEntry(DataExch."Entry No.");
         Request.Add('entryNo', DataExch."Entry No.");
         Response := Dispatch("Message Type ori"::"DataExchange.Entry.Process", Request, LanguageId);
         AssertProblem(Response, 'InvalidParameter', 'entryNo');
@@ -196,6 +197,7 @@ codeunit 96258 "Storage Response159 Tests ori"
         DataExch.Init();
         DataExch."Data Exch. Def Code" := DefCode;
         DataExch.Insert(true);
+        Fixture.MarkEntry(DataExch."Entry No.");
         Request.Add('entryNo', DataExch."Entry No.");
         Response := Dispatch("Message Type ori"::"DataExchange.Entry.Process", Request, LanguageId);
         LibraryAssert.AreEqual('entryNo', Fixture.ReadText(Response, 'parameter'), 'Mapping refusal refers to the selected entry.');
@@ -515,6 +517,7 @@ codeunit 96258 "Storage Response159 Tests ori"
         DataExch.Init();
         DataExch."Data Exch. Def Code" := DefCode;
         DataExch.Insert(true);
+        Fixture.MarkEntry(DataExch."Entry No.");
         Request.Add('entryNo', DataExch."Entry No.");
         Request.Add('mappingLineDef', Mapping."Data Exch. Line Def Code");
         Response := Dispatch("Message Type ori"::"DataExchange.Entry.Process", Request, LanguageId);

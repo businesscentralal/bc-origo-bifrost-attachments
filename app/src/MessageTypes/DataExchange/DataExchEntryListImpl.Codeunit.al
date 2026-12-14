@@ -27,7 +27,7 @@ codeunit 10035162 "DataExch Entry List Impl ori" implements "Msg Interface ori",
     /// <summary>Provides the Description discovery or contract chapter.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Lists processed Data Exch. entries. Optional filters: dataExchDefCode, dateFrom, dateTo, skip, take.', Comment = 'is-IS=Listar afgreiddar gagnaskiptafærslur. Valkvæðar síur: dataExchDefCode, dateFrom, dateTo, skip, take.';
+        DescriptionLbl: Label 'Lists the Bifröst Data Exch. entries created by you. Optional filters: dataExchDefCode, dateFrom, dateTo, skip, take.', Comment = 'is-IS=Listar Bifröst-gagnaskiptafærslur sem þú stofnaðir. Valkvæðar síur: dataExchDefCode, dateFrom, dateTo, skip, take.';
     begin
         exit(DescriptionLbl);
     end;

@@ -26,6 +26,11 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ## [Unreleased] — source [28.3.4.0]
 
+### Changed (#276)
+- `DataExchange.Entry.Get`, `.Process` and `.Delete` act only on a Bifröst entry created by the caller: the `Data Exch.` entry must carry the `DataExch Entry Link ori` marker (set by `DataExchange.Import.Run`, `Storage.Upload.CommitToDataExchange`, `DataExchange.Export.Run` or `DataExchange.PaymentExport.Run`) and its `SystemCreatedBy` must be the calling user. Any other entry, including one Business Central created itself, is answered with each type's existing `RecordNotFound` (same code and text as an unknown entry number), checked right after the entry lookup and before the definition, incoming-document and already-processed checks. There is no admin override. `DataExchange.Entry.List` lists and counts only the caller's marked entries (filter before `count`). This narrowing is intended; the message-contract fields are unchanged. Descriptions (en-US/is-IS), notes, the errors chapter and `Help.DataExchange.Get` state the rule.
+- System paths stay owner-free: the retention policy on Bifrost Data Exchange Entry and the marker `OnDelete` cascade still remove every user's entries; the owner check lives only in the four message-type implementations (`DataExch Import Mgt ori.IsCallerEntry`). `Data.Records.*` and Copy Table can still read `Data Exch.` / `Data Exch. Field` (follow-up on orchestrator#351).
+- Tests: codeunit 96291 `DataExch Entry Owner276 ori` and the manual seam subscriber codeunit 96290 `DataExch Caller Seam276 ori` (internal event `OnBeforeGetCallerUserSecurityId`); tests that insert `Data Exch.` rows directly mark them with `DataExch Fixture ori.MarkEntry`.
+
 ### Changed (CI, #274)
 - `.github/workflows/RuntimePackage.yaml` is synced byte for byte from core `main` at `19d3bfc` (core#1832 / core#1833, blob `085327b7`): a selected BC major below the `app.json` `application` major is skipped with a step-summary line instead of failing the job (an application 29.x app skips bc28). No AL object or message type changes.
 

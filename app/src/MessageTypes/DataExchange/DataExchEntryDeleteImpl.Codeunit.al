@@ -37,7 +37,7 @@ codeunit 10035160 "DataExch Entry Delete Impl ori" implements "Msg Interface ori
     /// <returns>The description in the current language.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Deletes a Data Exch. entry and its parsed fields unless an incoming document uses it.', Comment = 'is-IS=Eyðir gagnaskiptafærslu og þáttuðum reitum hennar nema skjal í innleið noti hana.';
+        DescriptionLbl: Label 'Deletes a Bifröst Data Exch. entry created by you and its parsed fields unless an incoming document uses it.', Comment = 'is-IS=Eyðir Bifröst-gagnaskiptafærslu sem þú stofnaðir og þáttuðum reitum hennar nema skjal í innleið noti hana.';
     begin
         exit(DescriptionLbl);
     end;
@@ -185,7 +185,7 @@ codeunit 10035160 "DataExch Entry Delete Impl ori" implements "Msg Interface ori
     /// <returns>True; the chapter was supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'An entry that an incoming document uses is refused; delete or process the incoming document instead. Entries created by Bifröst are also removed by the retention policy for Bifrost Data Exchange Entry after 30 days by default.', Locked = true;
+        NotesLbl: Label 'An entry that an incoming document uses is refused; delete or process the incoming document instead. Entries created by Bifröst are also removed by the retention policy for Bifrost Data Exchange Entry after 30 days by default, for every user. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -245,8 +245,9 @@ codeunit 10035160 "DataExch Entry Delete Impl ori" implements "Msg Interface ori
         if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch. Field", true) then
             exit;
         DataExch.ReadIsolation := IsolationLevel::UpdLock;
-        DataExch.SetLoadFields("Entry No.", "Data Exch. Def Code", "Incoming Entry No.");
-        if not DataExch.Get(EntryNo) then begin
+        DataExch.SetLoadFields("Entry No.", "Data Exch. Def Code", "Incoming Entry No.", SystemCreatedBy);
+        // Another user's entry and an entry without the Bifröst marker are answered as unknown (#276).
+        if not (DataExch.Get(EntryNo) and ImportMgt.IsCallerEntry(DataExch)) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(EntryNotFoundErr, EntryNo), 'entryNo', Format(EntryNo, 0, 9), EntryExpectedLbl, ChooseEntryLbl);
             exit;
         end;

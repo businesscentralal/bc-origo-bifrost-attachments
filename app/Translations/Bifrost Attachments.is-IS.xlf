@@ -1060,9 +1060,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Delete Impl ori - Method DeleteEntry - NamedType IncomingNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 518419689 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Deletes a Data Exch. entry and its parsed fields unless an incoming document uses it.</source>
-          <target>Eyðir gagnaskiptafærslu og þáttuðum reitum hennar nema skjal í innleið noti hana.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eyðir gagnaskiptafærslu og þáttuðum reitum hennar nema skjal í innleið noti hana.</note>
+          <source>Deletes a Bifröst Data Exch. entry created by you and its parsed fields unless an incoming document uses it.</source>
+          <target>Eyðir Bifröst-gagnaskiptafærslu sem þú stofnaðir og þáttuðum reitum hennar nema skjal í innleið noti hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eyðir Bifröst-gagnaskiptafærslu sem þú stofnaðir og þáttuðum reitum hennar nema skjal í innleið noti hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Delete Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 518419689 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -1078,9 +1078,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Delete Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 625919956 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Returns one Data Exch. entry, with paged fields and optional file content up to 1 MB.</source>
-          <target>Skilar einni gagnaskiptafærslu með síðuskiptum reitum og valkvæðu skráarinnihaldi allt að 1 MB.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skilar einni gagnaskiptafærslu með síðuskiptum reitum og valkvæðu skráarinnihaldi allt að 1 MB.</note>
+          <source>Returns one Bifröst Data Exch. entry created by you, with paged fields and optional file content up to 1 MB.</source>
+          <target>Skilar einni Bifröst-gagnaskiptafærslu sem þú stofnaðir með síðuskiptum reitum og valkvæðu skráarinnihaldi allt að 1 MB.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilar einni Bifröst-gagnaskiptafærslu sem þú stofnaðir með síðuskiptum reitum og valkvæðu skráarinnihaldi allt að 1 MB.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 625919956 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -1096,9 +1096,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Get Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2017599976 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Lists processed Data Exch. entries. Optional filters: dataExchDefCode, dateFrom, dateTo, skip, take.</source>
-          <target>Listar afgreiddar gagnaskiptafærslur. Valkvæðar síur: dataExchDefCode, dateFrom, dateTo, skip, take.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Listar afgreiddar gagnaskiptafærslur. Valkvæðar síur: dataExchDefCode, dateFrom, dateTo, skip, take.</note>
+          <source>Lists the Bifröst Data Exch. entries created by you. Optional filters: dataExchDefCode, dateFrom, dateTo, skip, take.</source>
+          <target>Listar Bifröst-gagnaskiptafærslur sem þú stofnaðir. Valkvæðar síur: dataExchDefCode, dateFrom, dateTo, skip, take.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Listar Bifröst-gagnaskiptafærslur sem þú stofnaðir. Valkvæðar síur: dataExchDefCode, dateFrom, dateTo, skip, take.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry List Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2017599976 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -1114,9 +1114,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry List Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4080870884 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Applies the mappings of the definition to a parsed Data Exch. entry and reports the records written.</source>
-          <target>Beitir vörpunum skilgreiningarinnar á þáttaða gagnaskiptafærslu og greinir frá færslunum sem voru skrifaðar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beitir vörpunum skilgreiningarinnar á þáttaða gagnaskiptafærslu og greinir frá færslunum sem voru skrifaðar.</note>
+          <source>Applies the mappings of the definition to a parsed Bifröst Data Exch. entry created by you and reports the records written.</source>
+          <target>Beitir vörpunum skilgreiningarinnar á þáttaða Bifröst-gagnaskiptafærslu sem þú stofnaðir og greinir frá færslunum sem voru skrifaðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beitir vörpunum skilgreiningarinnar á þáttaða Bifröst-gagnaskiptafærslu sem þú stofnaðir og greinir frá færslunum sem voru skrifaðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4080870884 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">

@@ -455,11 +455,15 @@ codeunit 10035199 "Storage Contract Guide ori"
             'DataExchange.Entry.List':
                 exit('- Read-only. `dateFrom` and `dateTo` filter on when the entry was created, inclusive, as YYYY-MM-DD or an invariant date-time; a start after the end is refused with InvalidParameter.' + Lf() +
                     '- `count` is the number of matching entries before paging; `skip` and `take` page them (`take` defaults to 100 and may not exceed 1000).' + Lf() +
-                    '- The file is never returned here (`hasFileContent` says whether one exists); DataExchange.Entry.Get can return it.');
+                    '- The file is never returned here (`hasFileContent` says whether one exists); DataExchange.Entry.Get can return it.' + Lf() +
+                    '- Only Bifröst entries created by you are listed; entries Business Central created itself and other users'' entries are left out before `count` is taken.' + Lf() +
+                    '- Data.Records.* can still read the Data Exch. and Data Exch. Field tables; this rule covers the DataExchange.Entry.* types only.');
             'DataExchange.Entry.Get':
                 exit('- Read-only. `fields` are paged with `skip` and `take` (`take` defaults to 100 and may not exceed 1000); `includeFields` false leaves them out.' + Lf() +
                     '- `includeFileContent` true adds `contentLength` and `contentBase64`; a file above 1 MB is refused with LimitExceeded.' + Lf() +
-                    '- No mapping is run; DataExchange.Entry.Process writes the fields to the business tables.');
+                    '- No mapping is run; DataExchange.Entry.Process writes the fields to the business tables.' + Lf() +
+                    '- Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.' + Lf() +
+                    '- Data.Records.* can still read the Data Exch. and Data Exch. Field tables; this rule covers the DataExchange.Entry.* types only.');
         end;
         exit('');
     end;
