@@ -18,6 +18,7 @@ codeunit 96213 "Data Exch Discovery Tests"
     TestPermissions = Disabled;
 
     var
+        Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit System.TestLibraries.Utilities."Library Assert";
         DefCodeTok: Label 'BIFT-DE0', Locked = true;
         LineATok: Label 'LINEA', Locked = true;
@@ -573,6 +574,8 @@ codeunit 96213 "Data Exch Discovery Tests"
             if Content <> '' then
                 OutStream.WriteText(Content);
         DataExch.Insert(true);
+        // #276: Entry.Get answers only the caller's Bifröst entries.
+        Fixture.MarkEntry(DataExch."Entry No.");
 
         if not Oversized then begin
             DataExchField.InsertRec(DataExch."Entry No.", 1, 1, 'first', LineATok);

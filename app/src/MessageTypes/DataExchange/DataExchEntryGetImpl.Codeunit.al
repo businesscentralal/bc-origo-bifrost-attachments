@@ -27,7 +27,7 @@ codeunit 10035161 "DataExch Entry Get Impl ori" implements "Msg Interface ori", 
     /// <summary>Provides the Description discovery or contract chapter.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Returns one Data Exch. entry, with paged fields and optional file content up to 1 MB.', Comment = 'is-IS=Skilar einni gagnaskiptafærslu með síðuskiptum reitum og valkvæðu skráarinnihaldi allt að 1 MB.';
+        DescriptionLbl: Label 'Returns one Bifröst Data Exch. entry created by you, with paged fields and optional file content up to 1 MB.', Comment = 'is-IS=Skilar einni Bifröst-gagnaskiptafærslu sem þú stofnaðir með síðuskiptum reitum og valkvæðu skráarinnihaldi allt að 1 MB.';
     begin
         exit(DescriptionLbl);
     end;

@@ -174,6 +174,7 @@ codeunit 96264 "Storage Follow168 Tests ori"
             DataExch."Entry No." := 0;
             DataExch."Data Exch. Def Code" := DefCode;
             DataExch.Insert(true);
+            Fixture.MarkEntry(DataExch."Entry No.");
             Clear(Request);
             Request.Add('entryNo', DataExch."Entry No.");
             BeforeCount := Target.Count();

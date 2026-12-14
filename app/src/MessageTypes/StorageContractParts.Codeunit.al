@@ -538,7 +538,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             'DataExchange.Type.List':
                 exit('Lists Data Exchange Types and their linked import and export definitions. Use the returned codes to choose or configure the definition used by a workflow.');
             'DataExchange.Entry.List':
-                exit('Lists Data Exchange entries visible to the caller. Use an entry number with Entry.Get to inspect it or Entry.Process to run its mappings.');
+                exit('Lists the Bifröst Data Exchange entries created by the caller. Use an entry number with Entry.Get to inspect it or Entry.Process to run its mappings.');
             'DataExchange.Entry.Get':
                 exit('Returns one Data Exchange entry and its parsed data. File content is included only when requested and within the inline limit; no mappings are run.');
         end;
@@ -1330,7 +1330,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, UnusableDefinitionLbl, ChooseRecordLbl));
             end;
             if MessageType in ['DataExchange.Entry.Process', 'DataExchange.Entry.Delete'] then begin
-                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The entry number does not exist.', 'Use DataExchange.Entry.List first.'));
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The entry number does not exist, the entry has no Bifröst marker, or another user created it; all three are answered alike.', 'Use DataExchange.Entry.List first.'));
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The entry belongs to an incoming document, was already processed, or its definition maps to the intermediate table or has no mapping.', 'Follow nextStep; incoming document entries are processed with Incoming.Document.Process.'));
             end;
             if MessageType = 'DataExchange.Entry.Process' then
@@ -1389,7 +1389,7 @@ codeunit 10035183 "Storage Contract Parts ori"
         if MessageType in ['DataExchange.Definition.Get'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The definition code does not exist.', 'Use DataExchange.Definition.List first.'));
         if MessageType in ['DataExchange.Entry.Get'] then
-            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The entry number does not exist.', 'Use DataExchange.Entry.List first.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The entry number does not exist, the entry has no Bifröst marker, or another user created it; all three are answered alike.', 'Use DataExchange.Entry.List first.'));
         if MessageType in ['Storage.File.Get', 'Storage.File.Copy', 'Storage.File.CopyToStaging', 'Storage.File.Delete', 'Storage.Directory.Delete', 'Storage.Attachment.CreateLinked', 'DataExchange.Definition.Import'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ProviderFailureLbl, ProviderNextLbl))
         else

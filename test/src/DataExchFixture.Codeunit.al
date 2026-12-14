@@ -390,6 +390,20 @@ codeunit 96241 "DataExch Fixture ori"
         LibraryAssert.AreNotEqual('', ReadText(ResponseJson, 'nextStep'), 'A refusal names a next step.');
     end;
 
+    /// <summary>Adds the Bifröst marker to a Data Exch. entry a test inserted directly, so the DataExchange.Entry.* owner rule (#276) accepts it.</summary>
+    /// <param name="EntryNo">The entry number.</param>
+    procedure MarkEntry(EntryNo: Integer)
+    var
+        EntryLink: Record "DataExch Entry Link ori";
+    begin
+        if EntryLink.Get(EntryNo) then
+            exit;
+        EntryLink.Init();
+        EntryLink."Entry No." := EntryNo;
+        EntryLink."Message Type" := 'DataExchange.Import.Run';
+        EntryLink.Insert(false);
+    end;
+
     /// <summary>Encodes text as base64 (UTF-8).</summary>
     /// <param name="Content">The text.</param>
     /// <returns>The base64 text.</returns>
