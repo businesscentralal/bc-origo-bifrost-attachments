@@ -4,6 +4,16 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #282
+
+### Added
+- `Storage.File.List` accepts case-insensitive leaf `nameFilter` and optional `maxEntries` (1–10000; no cap when omitted). Entries include a reusable relative `path`, sorted by folded leaf name then exact path. `truncated` reports a response cap or an incomplete provider listing. Directory listing is unchanged.
+- Optional `Storage Listing ori` interface reports connector listing completeness without changing existing connector interfaces. New test codeunits 96290 `Storage List 282 Tests ori`, 96291 `Storage External 282 ori`, 96292 `Storage Chain 282 ori`; test enum value 96290 `External 282`. No new product object IDs.
+
+### Fixed
+- `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` refuse `process: true` under Omit Commit with actionable `PreconditionFailed` before writes. Refused uploads remain Open and retryable. Processing without Omit Commit is unchanged.
+- Contract chapters explain external writes cannot roll back and must run last, and distinguish the whole-file storage read from the 240 MiB single-call/CopyToStaging cap and unmeasured 2 GiB product ceiling. English and Icelandic labels are in sync.
+
 ## [28.3.5.0] — 2026-12-10
 
 ### Added

@@ -297,8 +297,12 @@ codeunit 10035199 "Storage Contract Guide ori"
     /// <param name="Notes">Receives the notes.</param>
     /// <returns>True when the type has notes.</returns>
     procedure GetNotes(MessageType: Text; var Notes: Text): Boolean
+    var
+        Parts: Codeunit "Storage Contract Parts ori";
     begin
         Notes := NotesFor(MessageType);
+        if MessageType = 'Storage.Upload.CommitToDataExchange' then
+            Notes += ' ' + Parts.GetTransactionNotes(MessageType);
         exit(Notes <> '');
     end;
 

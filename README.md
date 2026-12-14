@@ -30,6 +30,19 @@ Data Exchange read requests do not need a storage connection. For example,
 0–1000, and omitted or zero uses 100. Invalid values are reported together with
 `code`, `parameter`, `received`, `expected` and an actionable `nextStep`.
 
+`Storage.File.List` lists one level at the connection base path or optional `path`. Optional
+`nameFilter` uses case-insensitive Business Central leaf-name filters (`*.csv|*.txt`). Each entry
+has a relative `path` usable unchanged by Get, Import, CopyToStaging and Delete. Results sort by
+case-insensitive leaf name, then exact path. `maxEntries` accepts 1–10000; there is **no cap when
+omitted**. `truncated` is true when that cap or the provider page guard leaves entries unreturned.
+
+For per-file transactions, import and perform every Business Central write first, then delete the
+external file last. External writes are not rolled back. `process: true` on Import.Run or
+CommitToDataExchange is refused under Omit Commit; use Orchestrator.CopyMapping.Run or allow commits.
+A refused upload stays Open and retryable. Storage-path imports load the whole file into memory;
+a failed read leaves no entry, and a reader failure rolls back the import. The 2 GiB product ceiling
+is not a measured capacity for this path; single-call content and CopyToStaging keep their 240 MiB cap.
+
 The Data Exchange types run the Business Central Data Exchange Framework without the user interface:
 `DataExchange.Definition.Import` installs a definition from the standard definition XML and
 `DataExchange.Definition.Export` writes it back; `DataExchange.Import.Run` (a stored file or inline

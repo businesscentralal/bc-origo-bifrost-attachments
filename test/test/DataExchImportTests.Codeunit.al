@@ -453,6 +453,8 @@ codeunit 96242 "DataExch Import Tests ori"
 
     local procedure ImportInline(DefCode: Code[20]; Content: Text; Process: Boolean): JsonObject
     var
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
         Request: JsonObject;
     begin
         Request.Add('dataExchDefCode', DefCode);
@@ -460,6 +462,9 @@ codeunit 96242 "DataExch Import Tests ori"
         Request.Add('fileName', 'inline.csv');
         if Process then
             Request.Add('process', true);
+        // process:true deliberately owns its commit; #282 tests caller-owned refusal separately.
+        if Process then
+            exit(Confirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.Import.Run", Request, 0, true));
         exit(Fixture.Dispatch("Message Type ori"::"DataExchange.Import.Run", Request));
     end;
 

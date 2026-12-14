@@ -138,9 +138,12 @@ codeunit 10035180 "Storage File List Impl ori" implements "Msg Interface ori", "
 
     procedure GetNotes(var Notes: Text): Boolean
     var
+        ContractParts: Codeunit "Storage Contract Parts ori";
         Guide: Codeunit "Storage Contract Guide ori";
     begin
-        exit(Guide.GetNotes('Storage.File.List', Notes));
+        Guide.GetNotes('Storage.File.List', Notes);
+        Notes += ' ' + ContractParts.GetTransactionNotes('Storage.File.List');
+        exit(true);
     end;
 
     procedure GetMessageDirection(): Enum "Msg Direction ori"
@@ -156,14 +159,17 @@ codeunit 10035180 "Storage File List Impl ori" implements "Msg Interface ori", "
         Connector: Interface "Storage Connector ori";
         RequestJson: JsonObject;
         Path: Text;
+        NameFilter: Text;
+        MaxEntries: Integer;
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
         RequestJson := Argument.GetRequestJson();
         RequestMgt.ReadSetup(Argument, RequestJson, StorageSetup, Connector);
         Reader.ReadPath(Argument, RequestJson, 'path', false, Path);
+        Reader.ReadFileListOptions(Argument, RequestJson, NameFilter, MaxEntries);
         if Reader.RespondIfErrors(Argument) then
             exit;
-        RequestMgt.ExecuteList(Argument, StorageSetup, Connector, Path, Enum::"Ext. File Storage File Type"::File);
+        RequestMgt.ExecuteFileList(Argument, StorageSetup, Connector, Path, NameFilter, MaxEntries);
     end;
 }

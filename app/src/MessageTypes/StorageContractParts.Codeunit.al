@@ -8,6 +8,12 @@ codeunit 10035183 "Storage Contract Parts ori"
     Access = Internal;
 
     var
+        FileListFilterLbl: Label 'Optional Business Central filter on the leaf name, case-insensitive in every | alternative (for example *.csv or *.csv|*.txt). Omitted or blank means no filter. No matches is Success with empty entries.', Locked = true;
+        FileListCapLbl: Label 'Optional integer from 1 to 10000; no cap when omitted. Applied after filtering and sorting by case-insensitive leaf name, then exact relative path.', Locked = true;
+        FileListTruncatedLbl: Label 'True if maxEntries cut the sorted matches or the connector page guard stopped before the listing ended. False means the matching set is complete.', Locked = true;
+        ExternalLastLbl: Label 'External, not rolled back; run it as the last step after every Business Central write. A delete refusal answers status Error without raising and leaves the file present.', Locked = true;
+        ImportMemoryLbl: Label 'The storage-path read loads the whole file into memory. A failed read raises or returns an error before a Data Exch. entry exists; reader failures roll back the entry. Nothing is silently truncated. 2 GiB is the product ceiling, not a measured size on this path. Single-call content and CopyToStaging retain their 251658240-byte cap.', Locked = true;
+        ProcessTransactionLbl: Label 'process true with Omit Commit is refused with PreconditionFailed before any write; call Orchestrator.CopyMapping.Run or run without Omit Commit. A refused upload stays Open with its chunks for retry. Without Omit Commit, isolated processing commits the imported entry as before.', Locked = true;
         CaptureKindParamLbl: Label 'photo, signature, document or voiceNote.', Locked = true;
         DataExchangeExportIrreversibleLbl: Label 'With storageCode, the export file is written to external storage outside the Business Central transaction and cannot be rolled back with it.', Locked = true;
         DataExchangeUploadIrreversibleLbl: Label 'With keepFileInStorage, the uploaded file is written to external storage outside the Business Central transaction and cannot be rolled back with it.', Locked = true;
@@ -151,9 +157,20 @@ codeunit 10035183 "Storage Contract Parts ori"
                         '{"type":"Storage.Account.List","data":{},"lcid":1033}',
                         '{"status":"Success","data":{"accounts":[]}}'));
             'Storage.File.List':
-                Examples.Add(ContractMgt.Example('Inspect the response with no configured prerequisites',
-                        '{"type":"Storage.File.List","data":{"storageCode":"X160-NOT-CONFIGURED","path":"X160-help"},"lcid":1033}',
-                        '{"status":"Error","code":"RecordNotFound","error":"No storage connection is configured for storageCode \"X160-NOT-CONFIGURED\".","parameter":"storageCode","received":"X160-NOT-CONFIGURED","nextStep":"Call Storage.Account.List to see the configured storage codes.","hint":"For usage details, call the \"Help.Implementation.Get\" message type with subject \"Storage.File.List\". Always read the help before calling a message type."}'));
+                begin
+                    Examples.Add(ContractMgt.Example('List the connection base path without a cap',
+                        '{"type":"Storage.File.List","data":{"storageCode":"FILES"},"lcid":1033}',
+                        '{"status":"Success","data":{"path":"","entries":[{"name":"a.csv","type":"File","parentDirectory":"","path":"a.csv"}],"truncated":false}}'));
+                    Examples.Add(ContractMgt.Example('List one relative directory',
+                        '{"type":"Storage.File.List","data":{"storageCode":"FILES","path":"inbox"},"lcid":1033}',
+                        '{"status":"Success","data":{"path":"inbox","entries":[{"name":"a.csv","type":"File","parentDirectory":"inbox","path":"inbox/a.csv"}],"truncated":false}}'));
+                    Examples.Add(ContractMgt.Example('Filter the base path case-insensitively',
+                        '{"type":"Storage.File.List","data":{"storageCode":"FILES","nameFilter":"*.CSV"},"lcid":1033}',
+                        '{"status":"Success","data":{"path":"","entries":[{"name":"a.csv","type":"File","parentDirectory":"","path":"a.csv"}],"truncated":false}}'));
+                    Examples.Add(ContractMgt.Example('Filter a directory and cap the sorted results',
+                        '{"type":"Storage.File.List","data":{"storageCode":"FILES","path":"inbox","nameFilter":"*.csv|*.txt","maxEntries":1},"lcid":1033}',
+                        '{"status":"Success","data":{"path":"inbox","entries":[{"name":"a.csv","type":"File","parentDirectory":"inbox","path":"inbox/a.csv"}],"truncated":true}}'));
+                end;
             'Storage.File.Get':
                 Examples.Add(ContractMgt.Example('Inspect the response with no configured prerequisites',
                         '{"type":"Storage.File.Get","data":{"storageCode":"X160-NOT-CONFIGURED","path":"X160-help/example.txt"},"lcid":1033}',
@@ -545,6 +562,22 @@ codeunit 10035183 "Storage Contract Parts ori"
         exit('');
     end;
 
+    /// <summary>Returns the additional file-import and listing transaction notes.</summary>
+    /// <param name="MessageType">The contract message type.</param>
+    /// <returns>The story #282 notes for the selected contract.</returns>
+    procedure GetTransactionNotes(MessageType: Text): Text
+    begin
+        case MessageType of
+            'Storage.File.List':
+                exit(FileListFilterLbl + ' ' + FileListCapLbl + ' ' + FileListTruncatedLbl);
+            'DataExchange.Import.Run':
+                exit(ImportMemoryLbl + ' ' + ProcessTransactionLbl);
+            'Storage.Upload.CommitToDataExchange':
+                exit(ProcessTransactionLbl);
+        end;
+        exit('');
+    end;
+
     /// <summary>Builds the envelope shared by storage requests.</summary>
     procedure GetEnvelope(DataRequired: Boolean) Envelope: JsonObject
     var
@@ -650,7 +683,13 @@ codeunit 10035183 "Storage Contract Parts ori"
             'Storage.Upload.CommitToDataExchange', 'DataExchange.Entry.Process', 'DataExchange.Entry.Delete', 'DataExchange.Definition.Delete', 'DataExchange.Definition.Import', 'DataExchange.PaymentExport.Run']) then
             Parameters.Add(ContractMgt.Parameter('storageCode', 'string', true, 'The configured storage connection code. Resolve it with Storage.Account.List.'));
         case MessageType of
-            'Storage.File.List', 'Storage.Directory.List':
+            'Storage.File.List':
+                begin
+                    Parameters.Add(ContractMgt.Parameter('path', 'string', false, 'The directory path relative to the connection base path. Omit for the base path; one level only.'));
+                    Parameters.Add(ContractMgt.Parameter('nameFilter', 'string', false, FileListFilterLbl));
+                    Parameters.Add(ContractMgt.Parameter('maxEntries', 'integer', false, FileListCapLbl));
+                end;
+            'Storage.Directory.List':
                 Parameters.Add(ContractMgt.Parameter('path', 'string', false, 'The directory path relative to the connection base path.'));
             'Storage.File.Get', 'Storage.File.Delete', 'Storage.File.Exists', 'Storage.Directory.Create', 'Storage.Directory.Delete', 'Storage.Directory.Exists':
                 Parameters.Add(ContractMgt.Parameter('path', 'string', true, 'The file or directory path relative to the connection base path.'));
@@ -972,7 +1011,14 @@ codeunit 10035183 "Storage Contract Parts ori"
             'Storage.Account.List':
                 Fields.Add(WithChildren(ContractMgt.ResponseField('accounts', 'array', 'Configured storage connections without secrets. Each description is the text stored on the connection, returned unchanged in every language, including app-seeded values; it is not translated.'),
                     'code:string:The storageCode to send with the other storage calls.|description:string:The stored description of the connection.|connector:string:The name of the Business Central external file storage connector.|basePath:string:The folder every relative path starts in.|enabled:boolean:Whether calls may use the connection.'));
-            'Storage.File.List', 'Storage.Directory.List':
+            'Storage.File.List':
+                begin
+                    Fields.Add(ContractMgt.ResponseField('path', 'string', 'The requested directory relative to the base path; empty at the root.'));
+                    Fields.Add(WithChildren(ContractMgt.ResponseField('entries', 'array', FileListCapLbl),
+                        'name:string:The leaf file name.|type:string:File.|parentDirectory:string:The relative parent directory.|path:string:The relative path usable unchanged with Get, Import, CopyToStaging and Delete.'));
+                    Fields.Add(ContractMgt.ResponseField('truncated', 'boolean', FileListTruncatedLbl));
+                end;
+            'Storage.Directory.List':
                 begin
                     Fields.Add(ContractMgt.ResponseField('path', 'string', 'The requested directory path.'));
                     Fields.Add(WithChildren(ContractMgt.ResponseField('entries', 'array', 'The files or directories found at the path.'),
@@ -1309,6 +1355,8 @@ codeunit 10035183 "Storage Contract Parts ori"
         ImportBoundaryLbl: Label 'Business Central errors caught while reading the source before writes include parameter and nextStep. Unexpected reader or database errors after writes retain the Foundation BusinessCentralError response; the failed import is rolled back with no entry.', Locked = true;
         ImportBoundaryNextLbl: Label 'Check the source and definition before retrying. Post-write errors may lack parameter and nextStep until Foundation supports rollback-safe error context.', Locked = true;
     begin
+        if MessageType in ['DataExchange.Import.Run', 'Storage.Upload.CommitToDataExchange'] then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ProcessTransactionLbl, ProcessTransactionLbl));
         if MessageType = 'DataExchange.Definition.Delete' then begin
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, DefinitionDeleteDisabledLbl, DefinitionDeleteDisabledNextLbl));
             exit;
@@ -1619,6 +1667,16 @@ codeunit 10035183 "Storage Contract Parts ori"
                 Effect.Add('effect', 'read');
                 Effect.Add('changes', 'Reads only; nothing is changed.');
             end;
+        end;
+        if MessageType in ['Storage.File.Create', 'Storage.File.Copy', 'Storage.File.Move', 'Storage.File.Delete',
+            'Storage.Directory.Create', 'Storage.Directory.Delete', 'Storage.Upload.Commit', 'Storage.Attachment.Offload',
+            'Storage.Upload.CommitToDataExchange'] then begin
+            Effect.Get('changes', Changes);
+            Effect.Replace('changes', Changes.AsValue().AsText() + ' ' + ExternalLastLbl);
+        end;
+        if MessageType in ['DataExchange.Import.Run', 'Storage.Upload.CommitToDataExchange'] then begin
+            Effect.Get('changes', Changes);
+            Effect.Replace('changes', Changes.AsValue().AsText() + ' ' + GetTransactionNotes(MessageType));
         end;
         if SupportsStorageOverwrite(MessageType) then begin
             Effect.Get('changes', Changes);

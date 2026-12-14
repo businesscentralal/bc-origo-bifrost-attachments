@@ -63,6 +63,8 @@ codeunit 96279 "Storage UAT210 Tests ori"
     var
         Entry: Record "Data Exch.";
         LineDef: Record "Data Exch. Line Def";
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
         Request: JsonObject;
         Response: JsonObject;
         DefCode: Code[20];
@@ -82,7 +84,11 @@ codeunit 96279 "Storage UAT210 Tests ori"
         Request.Add('process', ProcessDuringImport);
         PriorLanguage := GlobalLanguage();
         GlobalLanguage(LanguageId);
-        Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Import.Run", Request);
+        // Isolated processing requires a caller that explicitly allows commits (#282).
+        if ProcessDuringImport then
+            Response := Confirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.Import.Run", Request, 0, true)
+        else
+            Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Import.Run", Request);
         LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'Import with unmapped root. ' + Format(Response));
         EntryNo := Fixture.ReadInt(Fixture.Data(Response), 'entryNo');
         if not ProcessDuringImport then begin

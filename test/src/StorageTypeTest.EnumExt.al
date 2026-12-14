@@ -14,4 +14,10 @@ enumextension 96200 "Storage Type Test" extends "Storage Type ori"
         Caption = 'Mock', Locked = true;
         Implementation = "Storage Connector ori" = "Storage Mock Impl";
     }
+    /// <summary>Non-transactional external-delete test connector for story #282.</summary>
+    value(96290; "External 282")
+    {
+        Caption = 'External 282', Locked = true;
+        Implementation = "Storage Connector ori" = "Storage External 282 ori";
+    }
 }

@@ -386,6 +386,8 @@ codeunit 10035197 "Storage Upload Mgt ori"
         Reader.ReadBoolean(Argument, RequestJson, 'keepFileInStorage', false, KeepFile);
         if Reader.RespondIfErrors(Argument) then
             exit(false);
+        if ImportMgt.RefuseProcessWithOmitCommit(Argument, Process) then
+            exit(false);
         ImportMgt.CheckImportDefinition(Argument, DefCode, 'dataExchDefCode');
         if Reader.RespondIfErrors(Argument) then
             exit(false);

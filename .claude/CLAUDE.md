@@ -256,3 +256,5 @@ Key rules always in effect:
 #278 (14.12.2026, Reginn worker-6): test codeunit **96289** `DataExch Staging 278 Tests ori`; no new product objects. 96288 belongs to #277/PR #279.
 
 Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Storage Upload 277 Tests ori`, checked against main and the open PR list (none). This is a codeunit; permission set 96288 remains #238.
+
+#282 (14.12.2026, worker-8): interface `Storage Listing ori` (no numeric object ID); test codeunits **96290–96292** (`Storage List 282 Tests ori`, `Storage External 282 ori`, `Storage Chain 282 ori`); test storage enum value **96290** `External 282`. No cap when maxEntries is omitted.
