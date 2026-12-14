@@ -8,7 +8,7 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ### Added
 - `Storage.File.List` accepts case-insensitive leaf `nameFilter` and optional `maxEntries` (1–10000; no cap when omitted). Entries include a reusable relative `path`, sorted by folded leaf name then exact path. `truncated` reports a response cap or an incomplete provider listing. Directory listing is unchanged.
-- Optional `Storage Listing ori` interface reports connector listing completeness without changing existing connector interfaces. New test codeunits 96290 `Storage List 282 Tests ori`, 96291 `Storage External 282 ori`, 96292 `Storage Chain 282 ori`; test enum value 96290 `External 282`. No new product object IDs.
+- Optional `Storage Listing ori` interface reports connector listing completeness without changing existing connector interfaces. New test codeunits 96293 `Storage List 282 Tests ori`, 96294 `Storage External 282 ori`, 96292 `Storage Chain 282 ori`; test enum value 96290 `External 282`. No new product object IDs.
 
 ### Fixed
 - `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` refuse `process: true` under Omit Commit with actionable `PreconditionFailed` before writes. Refused uploads remain Open and retryable. Processing without Omit Commit is unchanged.

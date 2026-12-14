@@ -5,7 +5,7 @@ using System.ExternalFileStorage;
 using System.Utilities;
 
 /// <summary>Non-transactional provider for #282. In-memory file deletion survives a BC rollback; product Mock is unchanged.</summary>
-codeunit 96291 "Storage External 282 ori" implements "Storage Connector ori", "Storage Listing ori"
+codeunit 96294 "Storage External 282 ori" implements "Storage Connector ori", "Storage Listing ori"
 {
     SingleInstance = true;
 

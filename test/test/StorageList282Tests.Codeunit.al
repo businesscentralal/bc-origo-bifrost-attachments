@@ -8,7 +8,7 @@ using System.TestLibraries.Utilities;
 using System.Text;
 
 /// <summary>Story #282: public-dispatcher list, external delete and Omit Commit contracts.</summary>
-codeunit 96290 "Storage List 282 Tests ori"
+codeunit 96293 "Storage List 282 Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
