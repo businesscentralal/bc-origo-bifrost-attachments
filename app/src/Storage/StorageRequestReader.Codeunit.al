@@ -204,6 +204,39 @@ codeunit 10035194 "Storage Request Reader ori"
         exit(false);
     end;
 
+    /// <summary>Reads a nonnegative size without narrowing it to an Integer before the caller checks its limit.</summary>
+    /// <param name="Argument">The message argument that collects the problems.</param>
+    /// <param name="RequestJson">The request JSON.</param>
+    /// <param name="ParameterName">The JSON property to read.</param>
+    /// <param name="Value">In: the default. Out: the value read.</param>
+    /// <returns>True when the optional value is usable.</returns>
+    internal procedure ReadNonNegativeBigInteger(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; ParameterName: Text; var Value: BigInteger): Boolean
+    var
+        Token: JsonToken;
+        RawText: Text;
+        Parsed: BigInteger;
+    begin
+        if not RequestJson.Get(ParameterName, Token) then
+            exit(true);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
+        RawText := TokenText(Token);
+        if RawText = '' then
+            exit(true);
+        if Token.IsValue() and IsDigitRun(RawText) then
+            if Evaluate(Parsed, RawText, 9) then begin
+                if Parsed < 0 then begin
+                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NegativeValueErr, ParameterName, RawText), ParameterName, RawText, NonNegativeExpectedLbl, '');
+                    exit(false);
+                end;
+                Value := Parsed;
+                exit(true);
+            end;
+        AddFormatError(Argument, ParameterName, RawText, IntegerTypeLbl, IntegerExpectedLbl, SendIntegerFormatLbl);
+        exit(false);
+    end;
+
     /// <summary>Reads a GUID such as an <c>uploadId</c> or a <c>systemId</c>.</summary>
     /// <param name="Argument">The message argument that collects the problems.</param>
     /// <param name="RequestJson">The request JSON.</param>
