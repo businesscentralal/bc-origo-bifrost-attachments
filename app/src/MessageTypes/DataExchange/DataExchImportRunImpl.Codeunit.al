@@ -32,7 +32,7 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
     /// <summary>Describes the current operation.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Imports a file from storage or inline content into a Data Exch. entry and parses its fields with a Generic Import or Payroll Import definition.', Comment = 'is-IS=Flytur skrá úr geymslu eða innfellt innihald inn í gagnaskiptafærslu og þáttar reiti hennar með skilgreiningu fyrir almennan innflutning eða launainnflutning.';
+        DescriptionLbl: Label 'Imports a file from storage, stagingId or inline content into a Data Exch. entry and parses its fields with a Generic Import or Payroll Import definition.', Comment = 'is-IS=Flytur skrá úr geymslu, stagingId eða innfellt innihald inn í gagnaskiptafærslu og þáttar reiti hennar með skilgreiningu fyrir almennan innflutning eða launainnflutning.';
     begin
         exit(DescriptionLbl);
     end;
@@ -40,7 +40,7 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
     /// <summary>Returns localized discovery terms.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'data exchange import, import file, parse file, generic import', Comment = 'is-IS=innflutningur gagnaskipta, flytja inn skrá, þátta skrá, almennur innflutningur';
+        KeywordsLbl: Label 'data exchange import, import file, parse file, generic import, staging blob', Comment = 'is-IS=innflutningur gagnaskipta, flytja inn skrá, þátta skrá, almennur innflutningur, bráðabirgðaskrá';
     begin
         exit(KeywordsLbl);
     end;
@@ -48,7 +48,7 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
     /// <summary>Explains when to select this message type.</summary>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Imports a file that is already in storage, or small inline content, with a Generic Import or Payroll Import definition. Use Storage.Upload.CommitToDataExchange for a chunked upload.', Comment = 'is-IS=Flytur inn skrá sem er þegar í geymslu, eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.';
+        SelectionLbl: Label 'Imports a file that is already in storage, a stagingId blob, or small inline content, with a Generic Import or Payroll Import definition. Use Storage.Upload.CommitToDataExchange for a chunked upload.', Comment = 'is-IS=Flytur inn skrá sem er þegar í geymslu, bráðabirgðaskrá með stagingId eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.';
     begin
         exit(SelectionLbl);
     end;
@@ -147,7 +147,7 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
     /// <summary>Summarizes the operation.</summary>
     procedure GetOverview(var Overview: Text): Boolean
     var
-        OverviewLbl: Label 'Reads the file from storage (the file stays there) or from contentBase64 (at most 1 MB), inserts a Data Exch. entry with the file content and runs the definition reader, so the parsed Data Exch. Field rows can be inspected with DataExchange.Entry.Get. With process true the mappings run as well.', Locked = true;
+        OverviewLbl: Label 'Reads the file from storage (the file stays there), contentBase64 (at most 1 MB), or stagingId (consumed after a successful import), inserts a Data Exch. entry with the file content and runs the definition reader, so the parsed Data Exch. Field rows can be inspected with DataExchange.Entry.Get. With process true the mappings run as well.', Comment = 'is-IS=Les skrána úr geymslu (skráin helst þar), contentBase64 (að hámarki 1 MB) eða stagingId (eytt eftir innflutning sem tekst), stofnar Data Exch. færslu með skráarefninu og keyrir lesara skilgreiningarinnar svo hægt sé að skoða lesnar Data Exch. Field færslur með DataExchange.Entry.Get. Með process true eru varpanir einnig keyrðar.';
     begin
         Overview := OverviewLbl;
         exit(true);
@@ -156,7 +156,7 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
     /// <summary>Explains operation restrictions.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. Bank Statement Import definitions are refused; import bank statements with Finance.BankReconciliation.Create. Export definitions are refused. A file the reader cannot read answers an error and leaves no entry. With process true the import is committed first, so a processing error is reported in processResult.errors and the entry stays for DataExchange.Entry.Process. A successful call answers status Success with the import result in data.', Locked = true;
+        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. Bank Statement Import definitions are refused; import bank statements with Finance.BankReconciliation.Create. Export definitions are refused. A file the reader cannot read answers an error and leaves no entry. With process true the import is committed first, so a processing error is reported in processResult.errors and the entry stays for DataExchange.Entry.Process. A staging source belongs to the caller and company. Its content type does not choose the parser: the definition file type does. Every failed import keeps the staging row for retry; processing errors after a successful import consume it. A successful call answers status Success with the import result in data.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -202,30 +202,48 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
         Path: Text;
         FileName: Text;
         InlineSource: Boolean;
+        StorageSource: Boolean;
+        StagingSource: Boolean;
+        StagingId: Guid;
+        StagingFileName: Text;
+        SourceCount: Integer;
         Process: Boolean;
         EmptyGuid: Guid;
-        OneSourceErr: Label 'Send the file either as contentBase64 or as storageCode with path, not both.', Comment = 'is-IS=Sendu skrána annaðhvort sem contentBase64 eða sem storageCode með path, ekki hvort tveggja.';
-        OneSourceExpectedLbl: Label 'exactly one source: contentBase64, or storageCode with path', Comment = 'is-IS=nákvæmlega ein uppspretta: contentBase64, eða storageCode með path';
+        OneSourceErr: Label 'Send exactly one file source: contentBase64, stagingId, or storageCode with path.', Comment = 'is-IS=Sendu nákvæmlega eina skráaruppsprettu: contentBase64, stagingId eða storageCode með path.';
+        OneSourceExpectedLbl: Label 'exactly one source: contentBase64, stagingId, or storageCode with path', Comment = 'is-IS=nákvæmlega ein uppspretta: contentBase64, stagingId eða storageCode með path';
+        StagingFormatErr: Label 'The staged file does not match the definition file type.', Comment = 'is-IS=Bráðabirgðaskráin samsvarar ekki skráargerð skilgreiningarinnar.';
         MissingValueLbl: Label '(missing)', Comment = 'is-IS=(vantar)';
-        MissingSourceErr: Label 'Send contentBase64 or storageCode with path to select the file to import.', Comment = 'is-IS=Sendu contentBase64 eða storageCode með path til að velja skrána sem á að flytja inn.';
-        OneSourceNextStepLbl: Label 'Remove storageCode and path to import the inline content, or remove contentBase64 to import the stored file.', Comment = 'is-IS=Fjarlægðu storageCode og path til að flytja inn innfellda innihaldið, eða fjarlægðu contentBase64 til að flytja inn skrána úr geymslu.';
+        MissingSourceErr: Label 'Send contentBase64, stagingId, or storageCode with path to select the file to import.', Comment = 'is-IS=Sendu contentBase64, stagingId eða storageCode með path til að velja skrána sem á að flytja inn.';
+        OneSourceNextStepLbl: Label 'Keep only contentBase64, only stagingId, or only storageCode with path, then retry.', Comment = 'is-IS=Haltu aðeins contentBase64, aðeins stagingId eða aðeins storageCode með path og reyndu aftur.';
     begin
         RequestJson := Argument.GetRequestJson();
         Reader.ReadMutationCode(Argument, RequestJson, 'dataExchDefCode', DefCode);
         InlineSource := RequestJson.Contains('contentBase64');
-        if InlineSource then begin
-            if Reader.ReadBase64Content(Argument, RequestJson, 'contentBase64', true, TempBlob) then
-                ImportMgt.CheckInlineSize(Argument, 'contentBase64', TempBlob.Length());
-            if RequestJson.Contains('storageCode') or RequestJson.Contains('path') then
-                Argument.AddError("Bifrost Error Code ori"::InvalidParameter, OneSourceErr, 'contentBase64', '', OneSourceExpectedLbl, OneSourceNextStepLbl);
-        end else
-            if not RequestJson.Contains('storageCode') and not RequestJson.Contains('path') then
+        StagingSource := RequestJson.Contains('stagingId');
+        StorageSource := RequestJson.Contains('storageCode') or RequestJson.Contains('path');
+        if InlineSource then
+            SourceCount += 1;
+        if StagingSource then
+            SourceCount += 1;
+        if StorageSource then
+            SourceCount += 1;
+        if SourceCount > 1 then
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, OneSourceErr, 'contentBase64', '', OneSourceExpectedLbl, OneSourceNextStepLbl)
+        else
+            if SourceCount = 0 then
                 Argument.AddError("Bifrost Error Code ori"::MissingParameter, MissingSourceErr, 'contentBase64', MissingValueLbl, OneSourceExpectedLbl, MissingSourceErr)
-            else begin
-            Reader.ReadMutationCode(Argument, RequestJson, 'storageCode', StorageCode);
-            if Reader.ReadMutationText(Argument, RequestJson, 'path', true, 2048, Path) then
-                Reader.CheckPath(Argument, 'path', Path);
-        end;
+            else
+                if InlineSource then begin
+                    if Reader.ReadBase64Content(Argument, RequestJson, 'contentBase64', true, TempBlob) then
+                        ImportMgt.CheckInlineSize(Argument, 'contentBase64', TempBlob.Length());
+                end else
+                    if StagingSource then
+                        Reader.ReadGuid(Argument, RequestJson, 'stagingId', true, StagingId)
+                    else begin
+                        Reader.ReadMutationCode(Argument, RequestJson, 'storageCode', StorageCode);
+                        if Reader.ReadMutationText(Argument, RequestJson, 'path', true, 2048, Path) then
+                            Reader.CheckPath(Argument, 'path', Path);
+                    end;
         if Reader.ReadMutationText(Argument, RequestJson, 'fileName', false, MaxStrLen(DataExch."File Name"), FileName) then
             if FileName <> '' then
                 Reader.CheckFileName(Argument, FileName);
@@ -235,7 +253,7 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
         ImportMgt.CheckImportDefinition(Argument, DefCode, 'dataExchDefCode');
         if Reader.RespondIfErrors(Argument) then
             exit;
-        if not InlineSource then
+        if StorageSource then
             if RequestMgt.ResolveSetup(Argument, StorageCode, 'storageCode', StorageSetup, Connector) then
                 Reader.CheckStoragePath(Argument, StorageSetup, 'path', Path, false);
         if Reader.RespondIfErrors(Argument) then
@@ -248,21 +266,31 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
         if Reader.RespondIfErrors(Argument) then
             exit;
         // The stored file is only read; it stays in storage unchanged.
-        if not InlineSource then
+        if StorageSource then
             if not RequestMgt.TryReadStorageFile(StorageSetup, Connector, Path, TempBlob) then begin
                 ImportMgt.RespondFileReadError(Argument, Path);
                 exit;
             end;
+        // Take is part of the import transaction, before ProcessIsolated can commit.
+        if StagingSource then
+            if not RequestMgt.TakeStaging(Argument, StagingId, TempBlob, StagingFileName) then
+                exit;
+        if (FileName = '') and StagingSource then
+            FileName := StagingFileName;
         if FileName = '' then
-            if InlineSource then
+            if not StorageSource then
                 FileName := DefaultFileName(DefCode)
             else
                 FileName := RequestMgt.LeafName(Path);
 
-        if InlineSource then
-            ImportMgt.CheckFileFormat(Argument, DefCode, TempBlob, 'contentBase64', FileName)
-        else
-            ImportMgt.CheckFileFormat(Argument, DefCode, TempBlob, 'path', FileName);
+        if StagingSource then begin
+            if not ImportMgt.CheckFileFormat(Argument, DefCode, TempBlob, 'stagingId', FileName) then
+                Argument.RaiseCollectedErrors("Bifrost Error Code ori"::InvalidParameterFormat, StagingFormatErr);
+        end else
+            if InlineSource then
+                ImportMgt.CheckFileFormat(Argument, DefCode, TempBlob, 'contentBase64', FileName)
+            else
+                ImportMgt.CheckFileFormat(Argument, DefCode, TempBlob, 'path', FileName);
         if Reader.RespondIfErrors(Argument) then
             exit;
 
@@ -271,9 +299,13 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
 
         // All successful operations return their payload in the common Success/data envelope.
         ImportMgt.AddImportResult(DataExch, ResponseJson);
-        if not InlineSource then begin
+        if StorageSource then begin
             ResponseJson.Add('storageCode', StorageCode);
             ResponseJson.Add('path', Path);
+        end;
+        if StagingSource then begin
+            ResponseJson.Add('stagingId', Format(StagingId, 0, 4));
+            ResponseJson.Add('stagingConsumed', true);
         end;
         if Process then begin
             ResponseJson.Add('processed', ImportMgt.ProcessIsolated(DataExch."Entry No.", ProcessResult));

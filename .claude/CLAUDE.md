@@ -253,4 +253,6 @@ Key rules always in effect:
 
 #238 (11.12.2026, worker-37): message-type ordinal **10035178** `Storage.Attachment.ListForRecord` (next free ordinal 10035179); enum **10035138** `Storage Capture Kind ori`, table **10035140** `Storage Attach. Meta ori`, codeunit **10035206** `Storage Att. ListForRecord ori`. Test codeunit **96287** `Storage ListForRecord 238 ori`; test permission sets **96287-96291** (`Storage238 List/NoDA/Test/NoUsr/Deny ori`). Conformance 96211 counts 44 types (34 app ordinals).
 
+#278 (14.12.2026, Reginn worker-6): test codeunit **96289** `DataExch Staging 278 Tests ori`; no new product objects. 96288 belongs to #277/PR #279.
+
 Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Storage Upload 277 Tests ori`, checked against main and the open PR list (none). This is a codeunit; permission set 96288 remains #238.

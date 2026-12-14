@@ -76,7 +76,7 @@ codeunit 96211 "Storage Msg Conformance Tests"
         // Story #157, AC01 | Time: independent | Risk: compiled XLF must match source.
         // [GIVEN] Exact Icelandic selection text for all eight reported catalogue entries.
         Expected.Add(Enum::"Message Type ori"::"Help.DataExchange.Get".AsInteger(), 'Skilar leiðbeiningum um gagnaskipti; notaðu tiltekna gagnaskiptategund til að skoða skilgreiningar eða færslur.');
-        Expected.Add(Enum::"Message Type ori"::"DataExchange.Import.Run".AsInteger(), 'Flytur inn skrá sem er þegar í geymslu, eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.');
+        Expected.Add(Enum::"Message Type ori"::"DataExchange.Import.Run".AsInteger(), 'Flytur inn skrá sem er þegar í geymslu, bráðabirgðaskrá með stagingId eða lítið innfellt innihald, með skilgreiningu fyrir almennan innflutning eða launainnflutning. Notaðu Storage.Upload.CommitToDataExchange fyrir upphleðslu í bútum.');
         Expected.Add(Enum::"Message Type ori"::"Storage.Upload.CommitToDataExchange".AsInteger(), 'Breytir fullbúinni upphleðslu í bútum í þáttaða gagnaskiptafærslu samkvæmt skilgreiningu fyrir almennan innflutning eða launainnflutning, í stað skrár í geymslu eða viðhengis.');
         Expected.Add(Enum::"Message Type ori"::"DataExchange.Entry.Process".AsInteger(), 'Skrifar þáttaða reiti innfluttrar færslu í viðskiptatöflur samkvæmt vörpunum skilgreiningarinnar, sem annað skref á eftir DataExchange.Import.Run eða Storage.Upload.CommitToDataExchange.');
         Expected.Add(Enum::"Message Type ori"::"DataExchange.Entry.Delete".AsInteger(), 'Fjarlægir eina innflutta eða útflutta gagnaskiptafærslu og reiti hennar; skilgreiningin og viðskiptafærslurnar sem voru skrifaðar úr færslunni haldast.');
@@ -257,7 +257,11 @@ codeunit 96211 "Storage Msg Conformance Tests"
                 Offenders += IcelandicArrayOffenders(Ordinal, 'examples', ChapterArray);
             Clear(Text1);
             if Contract.GetOverview(Text1) then
-                Offenders += IcelandicTextOffenders(Ordinal, 'overview', Text1);
+                if Ordinal = Enum::"Message Type ori"::"DataExchange.Import.Run".AsInteger() then
+                    // Gunnar 14.12.2026, #278 ruling 7693338781: this overview is catalogue text and must be translated.
+                    LibraryAssert.IsTrue(Text1.StartsWith('Les skrána') and Text1.Contains('stagingId'), 'The import catalogue overview is Icelandic and explains staging.')
+                else
+                    Offenders += IcelandicTextOffenders(Ordinal, 'overview', Text1);
             Clear(Text1);
             if Contract.GetNotes(Text1) then
                 Offenders += IcelandicTextOffenders(Ordinal, 'notes', Text1);
