@@ -412,10 +412,11 @@ codeunit 10035199 "Storage Contract Guide ori"
                     '- `storageCode` is optional. A session without it can end in Storage.Upload.CommitToRecord, Storage.Upload.CommitToDataExchange or Storage.Upload.CommitToStaging; Storage.Upload.Commit refuses it with PreconditionFailed.' + Lf() +
                     '- With a `storageCode` the destination is `path`, else `folderPath` and `fileName`, else the folder `bifrost-uploads` and `fileName`. It is fixed when the session begins and returned as `path`; without a `storageCode`, `path` is empty.' + Lf() +
                     '- `fileName` is a name only: a folder or relative segment is refused with InvalidParameter.' + Lf() +
-                    '- When `declaredSize` is above 0, a commit is refused unless the received size equals it.' + Lf() +
+                    '- Send at most 2,147,483,647 bytes per file. A larger `declaredSize` is refused with LimitExceeded before a session is created. Split larger files into separate uploads. When `declaredSize` is above 0, a commit is refused unless the received size equals it.' + Lf() +
                     '- A session belongs to the user who began it; any other user gets RecordNotFound for its `uploadId`.');
             'Storage.Upload.Append':
-                exit('- Chunks are joined in ascending `sequence` order, whatever order they arrive in. The numbers must be contiguous or the commit is refused.' + Lf() +
+                exit('- Send at most 251,658,240 bytes (240 MiB) per chunk and 2,147,483,647 bytes per file. An append over either limit is refused with LimitExceeded and leaves the session unchanged. A replacement counts only its new content. Split larger files into separate uploads; abort an unwanted session with Storage.Upload.Abort.' + Lf() +
+                    '- Chunks are joined in ascending `sequence` order, whatever order they arrive in. The numbers must be contiguous or the commit is refused.' + Lf() +
                     '- Sending a `sequence` again replaces that chunk.' + Lf() +
                     '- One chunk carries at most 251,658,240 bytes (240 MiB) decoded; `maxChunkBytes` in the Begin answer repeats the limit.' + Lf() +
                     '- Only an open session accepts chunks. The chunks are kept in the Business Central database until the session is committed or aborted.');
