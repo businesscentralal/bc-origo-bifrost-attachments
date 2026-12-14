@@ -78,3 +78,28 @@ No source test rewrites identity fields, provisions membership/credentials, acti
 | Publication, infrastructure and explicit release | Existing respective owners | Their recorded release; source preparation releases none of these holds |
 
 Runtime result 13.10.2026: branch `fix/attachments-open-issues-20261013`, app and test compiled with CodeCop, UICop and AppSourceCop at 0 errors and 0 warnings (AL compiler from the VS Code AL extension 18.1), published to bc28-w1 (W1, BC 28) and run with `Run-BifrostTests.ps1`: 19 codeunits, 267 tests, 267 passed, 0 failed; codeunit 96218 `Storage 79 Perm Tests ori` ran 28 of 28. These are AL role simulations under `TestPermissions = Restrictive` with Library - Lower Permissions. The rows marked as access blockers (two real SaaS identities, licensed connector/provider roles, legacy takeover denial with real permissions) still need an operator and are not covered by this run.
+
+## Issue 286: local BC 29 baseline diagnosis (14 December 2026)
+
+| Input or check | Worker-6 result |
+|---|---|
+| Owned environment | `w129-16`, BC 29, CRONUS International Ltd. |
+| Installed Foundation / Foundation Tests | `28.0.26.0` / `28.0.26.0`; retained throughout |
+| Microsoft application and seven test-library packages | `29.0.54011.55407` |
+| Own Attachments / Tests | `28.3.5.0`, main `35cf2c5cf0fd10bcf3b9cf70f598fe41e8503e57` plus the restrictive fixture correction below |
+| Earlier green CI comparison | Run `49339832772`, candidate `8db3408dbc70aca6fff19a9a537fa6cf8cd76b74`; configured BC `28.5.54151.55751`, pinned Foundation `28.0.22.896` from source `9c79c86da18d9540cdd31edafdf1babc9e07e633` |
+| Original source denial, individually | 1 passed / 0 failed / 0 skipped under each runner 130450 and 130451 |
+| Original target denial, individually | 1 passed / 0 failed / 0 skipped under each runner 130450 and 130451 |
+| Complete original codeunits | 96218: 40/0/0; 96287: 33/0/0, runner 130450 |
+| After restrictive fixture correction | Complete 96218 and 96287: 73 passed / 0 failed / 0 skipped, runner 130450 |
+| Additional shared-fixture suites | None: no shared fixture, helper or permission set changed |
+
+The temporary diagnostic in existing codeunit 96218 measured Customer read/write after the exact test set, API role, Attach role, WhoAmI dispatch and Source prerequisite. Every stage returned **No/No**; the Source union retained Document Attachment read/write **Yes/Yes**. After initialization an actual Customer `Get` was refused. A preceding granted-native test did not change that result. These probes deliberately reported observations through diagnostic errors; they are not passing regression counts and were removed before the final build. A function filter containing `|` selected zero tests and supplies no verification evidence.
+
+The API permission source at pinned Foundation 28.0.22.896 and the local 28.0.26.0 symbol differs only by the latter's execute grant for `ChgLog Changed Records ori`. Both include LOGIN; neither directly grants Customer read. This comparison does **not** establish that changing Foundation would correct the historical failure. No dependency, product grant or production refusal was changed.
+
+For a `tableName` request, `Storage Attachment Mgt ori.ReadRecordAddress` carries that parameter into the host-read refusal. If host read succeeds, `ListForRecord` subsequently checks Document Attachment read through `Storage Request Reader ori.RespondIfTablePermissionDenied`, whose refusal parameter is `tableId`. This explains the distinct producer in the product path. The original failed response's `received` table identifier and effective permission contributor were not supplied, so the historical executed stage and unexpected Customer-read grant remain unproved. The two failures reported on worker-8 remain disclosed; passing worker-6 results do not relabel them PASS.
+
+The accepted phase-1 default authorizes an evidence-supported codeunit-wide Restrictive change. Codeunit 96287 now declares `TestPermissions = Restrictive`; `Scenario_AC18_TargetDenied` also asserts effective Customer-read denial before dispatch. Its named permission-set union, original PermissionDenied/`tableName` assertion and other assertions remain intact. Setup and observer readback still restore the runner through the existing helper. No new object IDs, permission broadening, public-contract change, UI change or public-docs impact.
+
+Issue 286 remains open until the historical grant/refusal diagnosis is evidenced or its acceptance is explicitly revised. Licence-path: NOT_RUN (standing ruling). UI/screenshots: n/a (test fixture only).
