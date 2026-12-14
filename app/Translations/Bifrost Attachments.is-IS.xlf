@@ -3801,6 +3801,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = received value, is-IS=Færibreytan "target" hefur gildið "%1", sem er ekki viðhengjamarkmið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType UnknownTargetErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 987128476 - NamedType 2179588414" size-unit="char" translate="yes" xml:space="preserve">
+          <source>at most %1 bytes per file</source>
+          <target>í mesta lagi %1 bæti í hverri skrá</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum bytes, is-IS=í mesta lagi %1 bæti í hverri skrá</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType UploadLimitExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 987128476 - NamedType 3177297211" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Split the file into files within the limit and upload each in a separate session. Use Storage.Upload.Abort to discard an open session.</source>
+          <target>Skiptu skránni í skrár innan hámarksins og hladdu hverri upp í sérstakri lotu. Notaðu Storage.Upload.Abort til að hætta við opna lotu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skiptu skránni í skrár innan hámarksins og hladdu hverri upp í sérstakri lotu. Notaðu Storage.Upload.Abort til að hætta við opna lotu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType UploadLimitNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 987128476 - NamedType 3190941639" size-unit="char" translate="yes" xml:space="preserve">
           <source>No upload session was found for uploadId "%1".</source>
           <target>Engin upphleðslulota fannst fyrir uploadId "%1".</target>
@@ -3812,6 +3824,12 @@
           <target>Byrjaðu nýja upphleðslu með Storage.Upload.Begin. Aðeins notandinn sem byrjaði lotuna getur notað hana.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Byrjaðu nýja upphleðslu með Storage.Upload.Begin. Aðeins notandinn sem byrjaði lotuna getur notað hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType UploadNotFoundNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 987128476 - NamedType 3048119569" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The total upload size (%1 bytes) exceeds the maximum of %2 bytes.</source>
+          <target>Heildarstærð upphleðslu (%1 bæti) er yfir hámarkinu %2 bæti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = total bytes, %2 = maximum bytes, is-IS=Heildarstærð upphleðslu (%1 bæti) er yfir hámarkinu %2 bæti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType UploadTooLargeErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 987128476 - Method 4153419635 - NamedType 1161341603" size-unit="char" translate="yes" xml:space="preserve">
           <source>a file readable by the selected Data Exchange definition</source>

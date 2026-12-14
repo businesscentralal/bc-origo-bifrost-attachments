@@ -706,7 +706,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('fileName', 'string', true, 'The leaf file name.'));
                     Parameters.Add(ContractMgt.Parameter('path', 'string', false, 'The full destination path.'));
                     Parameters.Add(ContractMgt.Parameter('folderPath', 'string', false, 'The destination folder.'));
-                    Parameters.Add(ContractMgt.Parameter('declaredSize', 'integer', false, 'The expected total size in bytes.'));
+                    Parameters.Add(ContractMgt.Parameter('declaredSize', 'integer', false, 'The expected total size in bytes, from 0 to 2,147,483,647. A larger value is refused with LimitExceeded.'));
                 end;
             'Storage.Upload.Append':
                 begin
@@ -1366,6 +1366,8 @@ codeunit 10035183 "Storage Contract Parts ori"
         end;
         if MessageType = 'Storage.File.CopyToStaging' then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, 'The file is larger than the 251,658,240 bytes (240 MiB) that one staging row accepts from this message type. Nothing was staged.', 'Choose a smaller file.'));
+        if MessageType in ['Storage.Upload.Begin', 'Storage.Upload.Append'] then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, 'The declared or resulting total upload size exceeds 2,147,483,647 bytes. No session or chunk is stored by the refused call.', 'Split the file into files within the limit and upload each in a separate session. Use Storage.Upload.Abort to discard an open session.'));
         if MessageType in ['Storage.File.Create', 'Storage.Upload.Append'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'The contentBase64 value is not valid base64.', 'Send valid base64 content.'));
         if MessageType in ['Storage.File.Delete', 'Storage.Directory.Delete'] then
