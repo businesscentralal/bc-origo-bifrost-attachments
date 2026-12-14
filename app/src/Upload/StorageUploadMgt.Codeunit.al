@@ -44,6 +44,32 @@ codeunit 10035197 "Storage Upload Mgt ori"
         NoStorageCodeNextStepLbl: Label 'Use Storage.Upload.CommitToRecord to attach the file to a record, or begin a new session with a storageCode.', Comment = 'is-IS=Notaðu Storage.Upload.CommitToRecord til að hengja skrána við færslu eða byrjaðu nýja lotu með storageCode.';
         UnknownTargetErr: Label 'Parameter "target" has value "%1", which is not an attachment target.', Comment = '%1 = received value, is-IS=Færibreytan "target" hefur gildið "%1", sem er ekki viðhengjamarkmið.';
         TargetExpectedLbl: Label 'DocumentAttachment or IncomingDocument', Comment = 'is-IS=DocumentAttachment eða IncomingDocument';
+        UploadTooLargeErr: Label 'The total upload size (%1 bytes) exceeds the maximum of %2 bytes.', Comment = '%1 = total bytes, %2 = maximum bytes, is-IS=Heildarstærð upphleðslu (%1 bæti) er yfir hámarkinu %2 bæti.';
+        UploadLimitExpectedLbl: Label 'at most %1 bytes per file', Comment = '%1 = maximum bytes, is-IS=í mesta lagi %1 bæti í hverri skrá';
+        UploadLimitNextStepLbl: Label 'Split the file into files within the limit and upload each in a separate session. Use Storage.Upload.Abort to discard an open session.', Comment = 'is-IS=Skiptu skránni í skrár innan hámarksins og hladdu hverri upp í sérstakri lotu. Notaðu Storage.Upload.Abort til að hætta við opna lotu.';
+
+    /// <summary>Returns the maximum total bytes accepted by one upload session.</summary>
+    /// <returns>The largest size that the released Integer size fields can hold.</returns>
+    internal procedure MaxUploadBytes(): Integer
+    begin
+        exit(2147483647);
+    end;
+
+    /// <summary>Collects a refusal before a declared or cumulative upload size is narrowed or stored.</summary>
+    /// <param name="Argument">The message argument that collects the problem.</param>
+    /// <param name="ParameterName">The request parameter responsible for the size.</param>
+    /// <param name="UploadBytes">The declared or resulting total size, calculated as BigInteger.</param>
+    /// <returns>True when the total is within the limit.</returns>
+    internal procedure CheckUploadSize(var Argument: Record "Message Argument ori"; ParameterName: Text; UploadBytes: BigInteger): Boolean
+    begin
+        if UploadBytes <= MaxUploadBytes() then
+            exit(true);
+        Argument.AddError("Bifrost Error Code ori"::LimitExceeded,
+            StrSubstNo(UploadTooLargeErr, Format(UploadBytes, 0, 9), Format(MaxUploadBytes(), 0, 9)),
+            ParameterName, Format(UploadBytes, 0, 9), StrSubstNo(UploadLimitExpectedLbl, Format(MaxUploadBytes(), 0, 9)), UploadLimitNextStepLbl);
+        exit(false);
+    end;
+
     /// <summary>Opens a chunked upload session and returns its <c>uploadId</c>.</summary>
     /// <param name="Argument">The message argument carrying <c>fileName</c> and optional <c>storageCode</c>/<c>path</c>/<c>folderPath</c>/<c>declaredSize</c>; receives the error response.</param>
     /// <param name="ResultData">Out: the success payload describing the new session.</param>
@@ -60,7 +86,7 @@ codeunit 10035197 "Storage Upload Mgt ori"
         FileName: Text;
         Path: Text;
         FolderPath: Text;
-        DeclaredSize: Integer;
+        DeclaredSize: BigInteger;
         UploadId: Guid;
     begin
         RequestJson := Argument.GetRequestJson();
@@ -73,7 +99,8 @@ codeunit 10035197 "Storage Upload Mgt ori"
             Reader.CheckFileName(Argument, FileName);
         Reader.ReadPath(Argument, RequestJson, 'path', false, Path);
         Reader.ReadPath(Argument, RequestJson, 'folderPath', false, FolderPath);
-        Reader.ReadNonNegativeInteger(Argument, RequestJson, 'declaredSize', false, DeclaredSize);
+        if Reader.ReadNonNegativeBigInteger(Argument, RequestJson, 'declaredSize', DeclaredSize) then
+            CheckUploadSize(Argument, 'declaredSize', DeclaredSize);
         if (StorageCode <> '') and (FileName <> '') then begin
             Path := ResolveTargetPath(Path, FolderPath, FileName);
             Reader.CheckStoragePath(Argument, StorageSetup, 'path', Path, false);
@@ -113,6 +140,8 @@ codeunit 10035197 "Storage Upload Mgt ori"
         RequestJson: JsonObject;
         UploadId: Guid;
         SequenceNo: Integer;
+        ReceivedSize: BigInteger;
+        ReplacingChunk: Boolean;
     begin
         RequestJson := Argument.GetRequestJson();
         Reader.ReadGuid(Argument, RequestJson, 'uploadId', true, UploadId);
@@ -123,7 +152,16 @@ codeunit 10035197 "Storage Upload Mgt ori"
         if not FindOpenSession(Argument, UploadId, Session) then
             exit(false);
 
-        if Chunk.Get(UploadId, SequenceNo) then begin
+        ReceivedSize := Session."Received Size";
+        ReplacingChunk := Chunk.Get(UploadId, SequenceNo);
+        if ReplacingChunk then
+            ReceivedSize -= Chunk.Size;
+        ReceivedSize += TempBlob.Length();
+        CheckUploadSize(Argument, 'contentBase64', ReceivedSize);
+        if Reader.RespondIfErrors(Argument) then
+            exit(false);
+
+        if ReplacingChunk then begin
             Session."Received Size" -= Chunk.Size;
             Session."Chunk Count" -= 1;
             Chunk.Delete(true);

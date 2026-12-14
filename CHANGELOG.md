@@ -7,6 +7,7 @@ Business Central release versioning (`major.minor.build.revision`).
 ## [28.3.5.0] — 2026-12-10
 
 ### Fixed
+- #277: Chunk uploads refuse declared or cumulative totals above 2,147,483,647 bytes with localized `LimitExceeded` and cleanup guidance before storing a session/chunk. Replacements count only their new bytes. Integer table fields are unchanged. Help and contracts state the 240 MiB chunk and total file limits as arithmetic limits, not measured capacity; no row limit is introduced. New test codeunit 96288 `Storage Upload 277 Tests ori`; no new product objects or message types.
 - #271: CI no longer hangs on Alpaca v2.11's replayed readiness log when Test reuses Default's container: an identity-checked live app-info response skips the log wait. Otherwise Test fails after 10 minutes (5 without a new log line), and Default after 20 minutes (10 without a new log line), with a clear diagnostic. Ports Iceland #394 with mocked fixture coverage. No new object IDs; no AL or docs impact.
 
 ## [Unreleased] — source [28.3.4.0]
