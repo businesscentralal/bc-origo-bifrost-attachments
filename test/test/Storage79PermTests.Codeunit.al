@@ -1375,6 +1375,7 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         DataExchType: Record "Data Exchange Type";
         DataExch: Record "Data Exch.";
         DataExchField: Record "Data Exch. Field";
+        DataExchFixture: Codeunit "DataExch Fixture ori";
         ContentOutStream: OutStream;
     begin
         DataExch.SetRange("Data Exch. Def Code", DefinitionCode);
@@ -1425,6 +1426,7 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         DataExch."File Content".CreateOutStream(ContentOutStream, TextEncoding::UTF8);
         ContentOutStream.WriteText('X79 data exchange bytes');
         DataExch.Insert(false);
+        DataExchFixture.MarkEntry(DataExch."Entry No.");
         DataExchField.Init();
         DataExchField."Data Exch. No." := DataExch."Entry No.";
         DataExchField."Line No." := 1;

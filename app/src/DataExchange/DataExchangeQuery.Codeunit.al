@@ -212,6 +212,7 @@ codeunit 10035138 "Data Exchange Query ori"
     procedure ListEntries(var Argument: Record "Message Argument ori")
     var
         DataExch: Record "Data Exch.";
+        ImportMgt: Codeunit "DataExch Import Mgt ori";
         RequestJson: JsonObject;
         DataObject: JsonObject;
         Rows: JsonArray;
@@ -234,7 +235,9 @@ codeunit 10035138 "Data Exchange Query ori"
         if RespondIfErrors(Argument) then
             exit;
         DataExch.ReadIsolation := IsolationLevel::ReadCommitted;
-        DataExch.SetLoadFields("Entry No.", "File Name", "File Content", "Data Exch. Def Code", "Data Exch. Line Def Code", "Incoming Entry No.", "Related Record", SystemCreatedAt);
+        DataExch.SetLoadFields("Entry No.", "File Name", "File Content", "Data Exch. Def Code", "Data Exch. Line Def Code", "Incoming Entry No.", "Related Record", SystemCreatedAt, SystemCreatedBy);
+        // Only the caller's own Bifröst entries are listed (#276); the filter runs before the count.
+        ImportMgt.FilterCallerEntries(DataExch);
         if DefCode <> '' then
             DataExch.SetRange("Data Exch. Def Code", DefCode);
         if HasFrom and HasTo then
@@ -246,6 +249,12 @@ codeunit 10035138 "Data Exchange Query ori"
                 if HasTo then
                     DataExch.SetFilter(SystemCreatedAt, '..%1', DateTo);
 
+        if DataExch.FindSet() then
+            repeat
+                if ImportMgt.IsCallerEntry(DataExch) then
+                    DataExch.Mark(true);
+            until DataExch.Next() = 0;
+        DataExch.MarkedOnly(true);
         TotalCount := DataExch.Count();
         if (Skip < TotalCount) and DataExch.FindSet() then begin
             if Skip > 0 then
@@ -272,6 +281,7 @@ codeunit 10035138 "Data Exchange Query ori"
     procedure GetEntry(var Argument: Record "Message Argument ori")
     var
         DataExch: Record "Data Exch.";
+        ImportMgt: Codeunit "DataExch Import Mgt ori";
         RequestJson: JsonObject;
         DataObject: JsonObject;
         IncludeFields: Boolean;
@@ -290,8 +300,9 @@ codeunit 10035138 "Data Exchange Query ori"
             exit;
 
         DataExch.ReadIsolation := IsolationLevel::ReadCommitted;
-        DataExch.SetLoadFields("Entry No.", "File Name", "File Content", "Data Exch. Def Code", "Data Exch. Line Def Code", "Incoming Entry No.", "Related Record", SystemCreatedAt);
-        if not DataExch.Get(EntryNo) then begin
+        DataExch.SetLoadFields("Entry No.", "File Name", "File Content", "Data Exch. Def Code", "Data Exch. Line Def Code", "Incoming Entry No.", "Related Record", SystemCreatedAt, SystemCreatedBy);
+        // Another user's entry and an entry without the Bifröst marker are answered as unknown (#276).
+        if not (DataExch.Get(EntryNo) and ImportMgt.IsCallerEntry(DataExch)) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(UnknownEntryErr, EntryNo), 'entryNo', Format(EntryNo, 0, 9), PositiveIntegerLbl, ChooseEntryLbl);
             exit;
         end;

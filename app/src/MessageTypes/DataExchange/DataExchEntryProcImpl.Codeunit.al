@@ -37,7 +37,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
     /// <returns>The description in the current language.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Applies the mappings of the definition to a parsed Data Exch. entry and reports the records written.', Comment = 'is-IS=Beitir vörpunum skilgreiningarinnar á þáttaða gagnaskiptafærslu og greinir frá færslunum sem voru skrifaðar.';
+        DescriptionLbl: Label 'Applies the mappings of the definition to a parsed Bifröst Data Exch. entry created by you and reports the records written.', Comment = 'is-IS=Beitir vörpunum skilgreiningarinnar á þáttaða Bifröst-gagnaskiptafærslu sem þú stofnaðir og greinir frá færslunum sem voru skrifaðar.';
     begin
         exit(DescriptionLbl);
     end;
@@ -185,7 +185,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
     /// <returns>True; the chapter was supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. An entry is processed once. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too.', Locked = true;
+        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. An entry is processed once. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -255,7 +255,8 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
         if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch.", false) then
             exit;
         DataExch.ReadIsolation := IsolationLevel::UpdLock;
-        if not DataExch.Get(EntryNo) then begin
+        // Another user's entry and an entry without the Bifröst marker are answered as unknown (#276).
+        if not (DataExch.Get(EntryNo) and ImportMgt.IsCallerEntry(DataExch)) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(EntryNotFoundErr, EntryNo), 'entryNo', Format(EntryNo, 0, 9), EntryExpectedLbl, ChooseEntryLbl);
             exit;
         end;
