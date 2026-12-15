@@ -4,7 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
-## [Unreleased] — #282
+## [Unreleased] — #289, #282
+
+### Changed - #289: Attachments setup under Setup in the Bifröst page menu bar
+- Page extension `Bifrost Ext. ori` (10035136) adds `actionref(AttachmentsSetup_Promoted)` for the existing `AttachmentsSetup` action to Foundation's `Category_Setup` group (core#1878). No action renamed or removed; caption, visibility and permissions unchanged. No new app object IDs.
+- Tests (test app): codeunit 96295 `Storage Setup Menu 289 ori` (TestPage permission cases Full, Read, page-only, run with lowered permissions, same result before and after) and permission set 96296 `Att289 Plumbing ori`.
+- Foundation dependency floor raised to 28.0.26.0 in `app/app.json` and `test/app.json` (first release with core#1878). Merge only after Foundation 28.0.26 is released; CI pins move then.
 
 ### Added
 - `Storage.File.List` accepts case-insensitive leaf `nameFilter` and optional `maxEntries` (1–10000; no cap when omitted). Entries include a reusable relative `path`, sorted by folded leaf name then exact path. `truncated` reports a response cap or an incomplete provider listing. Directory listing is unchanged.
