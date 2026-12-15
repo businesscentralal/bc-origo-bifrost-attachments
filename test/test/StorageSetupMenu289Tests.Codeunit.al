@@ -1,0 +1,81 @@
+namespace Origo.Bifrost.Attachments.Test;
+
+using Origo.Bifrost;
+using Origo.Bifrost.Attachments;
+
+/// <summary>
+/// Story #289: the permission cases of the Attachments setup action on the Bifröst page. The tests run with lowered
+/// permissions (not SUPER) and give the same result before and after the setup actionref is added to the menu bar.
+/// A TestPage cannot read a promoted actionref, so the action it points to is tested.
+/// </summary>
+codeunit 96295 "Storage Setup Menu 289 ori"
+{
+    Subtype = Test;
+    TestPermissions = Disabled;
+
+    var
+        LibraryAssert: Codeunit System.TestLibraries.Utilities."Library Assert";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+
+    /// <summary>The Full role (Foundation's BIFROST Full ori, extended by this app) sees and opens the setup.</summary>
+    [Test]
+    procedure SetupAction_FullPermissions_VisibleEnabledAndOpens()
+    var
+        Bifrost: TestPage "Bifrost ori";
+        AttachmentsSetup: TestPage "Attachments Setup ori";
+    begin
+        // Story #289, AC2 | Time: independent of Today/WorkDate | Risk: permissions
+        LowerTo('BIFROST Full ori');
+        Bifrost.OpenView();
+        LibraryAssert.IsTrue(Bifrost.AttachmentsSetup.Visible(), 'Full: the setup action must be visible.');
+        LibraryAssert.IsTrue(Bifrost.AttachmentsSetup.Enabled(), 'Full: the setup action must be enabled.');
+        AttachmentsSetup.Trap();
+        Bifrost.AttachmentsSetup.Invoke();
+        LibraryAssert.AreEqual('Bifrost Attachments Setup', AttachmentsSetup.Caption(), 'Full: the setup page must open.');
+        AttachmentsSetup.Close();
+        Bifrost.Close();
+        LowerPermissions.StopLoggingNAVPermissions();
+    end;
+
+    /// <summary>The Read role opens the Bifröst page; the setup action is not on it.</summary>
+    [Test]
+    procedure SetupAction_ReadPermissions_NotAvailable()
+    begin
+        // Story #289, AC2 | Time: independent of Today/WorkDate | Risk: permissions
+        LowerTo('BIFROST Read ori');
+        VerifyNotAvailable();
+        LowerPermissions.StopLoggingNAVPermissions();
+    end;
+
+    /// <summary>A set that opens the Bifröst page but not the setup page: the setup action is not available.</summary>
+    [Test]
+    procedure SetupAction_PageOnlyPermissions_NotAvailable()
+    begin
+        // Story #289, AC2 | Time: independent of Today/WorkDate | Risk: permissions
+        LowerTo('');
+        VerifyNotAvailable();
+        LowerPermissions.StopLoggingNAVPermissions();
+    end;
+
+    local procedure LowerTo(RoleId: Code[20])
+    begin
+        Commit();
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('Att289 Plumbing ori');
+        if RoleId <> '' then
+            LowerPermissions.AddPermissionSet(RoleId);
+        LibraryAssert.IsTrue(LowerPermissions.HasChangedPermissions(), 'Permission enforcement must be active.');
+    end;
+
+    local procedure VerifyNotAvailable()
+    var
+        Bifrost: TestPage "Bifrost ori";
+        Available: Boolean;
+    begin
+        Bifrost.OpenView();
+        // The client removes an action whose page the user may not run, so the TestPage cannot find it.
+        asserterror Available := Bifrost.AttachmentsSetup.Visible();
+        LibraryAssert.ExpectedError('is not found on the page');
+        Bifrost.Close();
+    end;
+}
