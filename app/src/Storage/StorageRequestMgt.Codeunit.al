@@ -289,6 +289,133 @@ codeunit 10035193 "Storage Request Mgt ori"
         RespondSuccess(Argument, DataObject);
     end;
 
+    /// <summary>Lists matching leaf names in deterministic order and applies an explicit cap only after sorting.</summary>
+    /// <param name="Argument">The response argument.</param>
+    /// <param name="StorageSetup">The resolved connection.</param>
+    /// <param name="Connector">The selected connector.</param>
+    /// <param name="Path">The relative directory.</param>
+    /// <param name="NameFilter">The validated upper-case filter; blank selects every name.</param>
+    /// <param name="MaxEntries">Zero means no cap when omitted.</param>
+    procedure ExecuteFileList(var Argument: Record "Message Argument ori"; StorageSetup: Record "Storage Setup ori"; Connector: Interface "Storage Connector ori"; Path: Text; NameFilter: Text; MaxEntries: Integer)
+    var
+        TempContent: Record "File Account Content" temporary;
+        TempMatch: Record "File Account Content" temporary;
+        Listing: Interface "Storage Listing ori";
+        Paths: List of [Text];
+        RelativePath: Text;
+        Name: Text;
+        Entries: JsonArray;
+        Entry: JsonObject;
+        ResultData: JsonObject;
+        EntryIndex: Integer;
+        EntryCount: Integer;
+        Truncated: Boolean;
+    begin
+        if not CheckOperationPath(Argument, StorageSetup, 'path', Path, true) then
+            exit;
+        if not TryList(StorageSetup, Connector, Path, Enum::"Ext. File Storage File Type"::File, TempContent) then begin
+            Argument.RespondWithLastError();
+            exit;
+        end;
+        if Connector is "Storage Listing ori" then begin
+            Listing := Connector as "Storage Listing ori";
+            Truncated := Listing.ListingTruncated();
+        end;
+        if TempContent.FindSet() then
+            repeat
+                Name := LeafName(ConvertStr(TempContent.Name, '\', '/').TrimEnd('/'));
+                TempMatch.Reset();
+                TempMatch.DeleteAll();
+                TempMatch.Init();
+                TempMatch.Name := CopyStr(UpperCase(Name), 1, MaxStrLen(TempMatch.Name));
+                TempMatch.Insert();
+                TempMatch.SetFilter(Name, NameFilter);
+                if not TempMatch.IsEmpty() then begin
+                    RelativePath := Name;
+                    if Path <> '' then
+                        RelativePath := Path + '/' + Name;
+                    Paths.Add(RelativePath);
+                end;
+            until TempContent.Next() = 0;
+        SortPaths(Paths, 1, Paths.Count());
+        EntryCount := Paths.Count();
+        if (MaxEntries > 0) and (EntryCount > MaxEntries) then begin
+            EntryCount := MaxEntries;
+            Truncated := true;
+        end;
+        for EntryIndex := 1 to EntryCount do begin
+            RelativePath := Paths.Get(EntryIndex);
+            Clear(Entry);
+            Entry.Add('name', LeafName(RelativePath));
+            Entry.Add('type', 'File');
+            Entry.Add('parentDirectory', Path);
+            Entry.Add('path', RelativePath);
+            Entries.Add(Entry);
+        end;
+        ResultData.Add('path', Path);
+        ResultData.Add('entries', Entries);
+        ResultData.Add('truncated', Truncated);
+        RespondSuccess(Argument, ResultData);
+    end;
+
+    local procedure SortPaths(var Paths: List of [Text]; First: Integer; Last: Integer)
+    var
+        Left: Integer;
+        Right: Integer;
+        Pivot: Text;
+        Swap: Text;
+    begin
+        if First >= Last then
+            exit;
+        Left := First;
+        Right := Last;
+        Pivot := Paths.Get(First + ((Last - First) div 2));
+        repeat
+            while ComparePaths(Paths.Get(Left), Pivot) < 0 do
+                Left += 1;
+            while ComparePaths(Paths.Get(Right), Pivot) > 0 do
+                Right -= 1;
+            if Left <= Right then begin
+                Swap := Paths.Get(Left);
+                Paths.Set(Left, Paths.Get(Right));
+                Paths.Set(Right, Swap);
+                Left += 1;
+                Right -= 1;
+            end;
+        until Left > Right;
+        if First < Right then
+            SortPaths(Paths, First, Right);
+        if Left < Last then
+            SortPaths(Paths, Left, Last);
+    end;
+
+    local procedure ComparePaths(First: Text; Second: Text): Integer
+    var
+        Compared: Integer;
+    begin
+        Compared := CompareOrdinal(UpperCase(LeafName(First)), UpperCase(LeafName(Second)));
+        if Compared <> 0 then
+            exit(Compared);
+        exit(CompareOrdinal(First, Second));
+    end;
+
+    local procedure CompareOrdinal(First: Text; Second: Text): Integer
+    var
+        CharacterIndex: Integer;
+    begin
+        for CharacterIndex := 1 to StrLen(First) do begin
+            if CharacterIndex > StrLen(Second) then
+                exit(1);
+            if First[CharacterIndex] < Second[CharacterIndex] then
+                exit(-1);
+            if First[CharacterIndex] > Second[CharacterIndex] then
+                exit(1);
+        end;
+        if StrLen(First) < StrLen(Second) then
+            exit(-1);
+        exit(0);
+    end;
+
     /// <summary>Downloads a file and responds with its base64 content.</summary>
     /// <param name="Argument">The Bifrost argument that receives the response.</param>
     /// <param name="StorageSetup">The resolved storage setup row.</param>

@@ -297,8 +297,12 @@ codeunit 10035199 "Storage Contract Guide ori"
     /// <param name="Notes">Receives the notes.</param>
     /// <returns>True when the type has notes.</returns>
     procedure GetNotes(MessageType: Text; var Notes: Text): Boolean
+    var
+        Parts: Codeunit "Storage Contract Parts ori";
     begin
         Notes := NotesFor(MessageType);
+        if MessageType = 'Storage.Upload.CommitToDataExchange' then
+            Notes += ' ' + Parts.GetTransactionNotes(MessageType);
         exit(Notes <> '');
     end;
 
@@ -508,7 +512,7 @@ codeunit 10035199 "Storage Contract Guide ori"
         Guid := '3f2504e0-4f89-11d3-9a0c-0305e82c3301';
         case MessageType of
             'Storage.File.List':
-                Pair(MessageType, '"storageCode":"ARCHIVE","path":"invoices/2026"', '{"path":"invoices/2026","entries":[{"name":"INV-001.pdf","type":"File","parentDirectory":"invoices/2026"}]}', RequestText, ResponseText);
+                Pair(MessageType, '"storageCode":"ARCHIVE","path":"invoices/2026"', '{"path":"invoices/2026","entries":[{"name":"INV-001.pdf","type":"File","parentDirectory":"invoices/2026","path":"invoices/2026/INV-001.pdf"}],"truncated":false}', RequestText, ResponseText);
             'Storage.File.Get':
                 Pair(MessageType, '"storageCode":"ARCHIVE","path":"invoices/2026/note.txt"', '{"path":"invoices/2026/note.txt","contentLength":5,"contentBase64":"aGVsbG8="}', RequestText, ResponseText);
             'Storage.File.Exists':

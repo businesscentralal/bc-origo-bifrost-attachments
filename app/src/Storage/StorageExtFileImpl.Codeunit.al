@@ -12,10 +12,11 @@ using System.Utilities;
 /// <c>Ext. File Storage Connector</c> are all reached through the same facade. The
 /// connector apps own authentication and secrets.
 /// </summary>
-codeunit 10035192 "Storage Ext File Impl ori" implements "Storage Connector ori"
+codeunit 10035192 "Storage Ext File Impl ori" implements "Storage Connector ori", "Storage Listing ori"
 {
     Access = Internal;
     var
+        LastListingTruncated: Boolean;
         InvalidPathErr: Label 'The storage path is invalid. Nothing was changed.', Comment = 'is-IS=Geymsluslóðin er ógild. Engu var breytt.';
         NoAccountErr: Label 'Storage connection ''%1'' has no file account selected.', Comment = '%1 = storage code||is-IS=Geymslutengingin „%1“ hefur engan skráareikning valinn.';
 
@@ -45,6 +46,7 @@ codeunit 10035192 "Storage Ext File Impl ori" implements "Storage Connector ori"
         FullPath: Text;
         PageGuard: Integer;
     begin
+        LastListingTruncated := false;
         TempFileAccountContent.Reset();
         TempFileAccountContent.DeleteAll();
         Initialize(StorageSetup, ExternalFileStorage);
@@ -64,6 +66,14 @@ codeunit 10035192 "Storage Ext File Impl ori" implements "Storage Connector ori"
                     if TempFileAccountContent.Insert() then;
                 until TempBatch.Next() = 0;
         until FilePaginationData.IsEndOfListing() or (PageGuard >= MaxListPages());
+        LastListingTruncated := not FilePaginationData.IsEndOfListing();
+    end;
+
+    /// <summary>Reports whether the page guard stopped the most recent listing.</summary>
+    /// <returns>True when the provider still had pages at the guard.</returns>
+    procedure ListingTruncated(): Boolean
+    begin
+        exit(LastListingTruncated);
     end;
 
     /// <summary>Reads a provider file into the supplied temporary blob and raises the provider error when retrieval fails.</summary>

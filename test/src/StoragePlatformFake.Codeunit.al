@@ -11,7 +11,22 @@ codeunit 96239 "Storage Platform Fake ori" implements "External File Storage Con
 
     var
         FoldedPaths: Boolean;
+        IncompleteListing: Boolean;
+        ListingCalls: Integer;
         FailExistenceCheck: Boolean;
+
+    /// <summary>Simulates a provider that never reaches the end of its listing.</summary>
+    procedure SetIncompleteListing(Value: Boolean)
+    begin
+        IncompleteListing := Value;
+        ListingCalls := 0;
+    end;
+
+    /// <summary>Returns the number of provider listing calls.</summary>
+    procedure GetListingCalls(): Integer
+    begin
+        exit(ListingCalls);
+    end;
 
     /// <summary>Configures an opaque connector-owned comparison rule for generic alias safety tests.</summary>
     /// <param name="NewFoldedPaths">True to fold case and percent escapes inside this test connector.</param>
@@ -216,7 +231,8 @@ codeunit 96239 "Storage Platform Fake ori" implements "External File Storage Con
                 TempFileAccountContent."Parent Directory" := CopyStr(Path, 1, MaxStrLen(TempFileAccountContent."Parent Directory"));
                 TempFileAccountContent.Modify();
             until TempFileAccountContent.Next() = 0;
-        FilePaginationData.SetEndOfListing(true);
+        ListingCalls += 1;
+        FilePaginationData.SetEndOfListing(not IncompleteListing);
     end;
 
     local procedure AccountSetup(AccountId: Guid) StorageSetup: Record "Storage Setup ori"

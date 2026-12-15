@@ -1851,6 +1851,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = definition, %2 = line, %3 = table id, %4 = codeunit id, %5 = reason||is-IS=Ekki er hægt að vinna skilgreiningu %1, línu %2, vörpun í töflu %3 með kóðaeiningu %4: %5</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - Method FindProcessBlocker - NamedType BadMappingErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2058621091 - Method 2449895111 - NamedType 3553618805" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Processing cannot run with Omit Commit because it commits the import transaction.</source>
+          <target>Ekki er hægt að vinna gögn með Omit Commit því vinnslan staðfestir innflutningsfærsluna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að vinna gögn með Omit Commit því vinnslan staðfestir innflutningsfærsluna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - Method RefuseProcessWithOmitCommit - NamedType OmitCommitErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2058621091 - Method 2449895111 - NamedType 13697307" size-unit="char" translate="yes" xml:space="preserve">
+          <source>call Orchestrator.CopyMapping.Run or run without Omit Commit</source>
+          <target>kallaðu á Orchestrator.CopyMapping.Run eða keyrðu án Omit Commit</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=kallaðu á Orchestrator.CopyMapping.Run eða keyrðu án Omit Commit</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - Method RefuseProcessWithOmitCommit - NamedType OmitCommitNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2058621091 - Method 4008332335 - NamedType 1340493656" size-unit="char" translate="yes" xml:space="preserve">
           <source>Business Central could not read the file from storage.</source>
           <target>Business Central gat ekki lesið skrána úr geymslu.</target>
@@ -3530,6 +3542,30 @@
           <target>Færibreytan "%1" hefur óörugga eða tvíræða slóð "%2". Notaðu heiti aðskilin með skástrikum án afstæðra hluta, tómra innri hluta, stýristafa eða bakskástrika.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = rejected path, is-IS=Færibreytan "%1" hefur óörugga eða tvíræða slóð "%2". Notaðu heiti aðskilin með skástrikum án afstæðra hluta, tómra innri hluta, stýristafa eða bakskástrika.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Request Reader ori - NamedType UnsafePathErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 617437907 - Method 1893404450 - NamedType 880984256" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter "nameFilter" is not a valid Business Central name filter.</source>
+          <target>Færibreytan "nameFilter" er ekki gild nafnasía í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan "nameFilter" er ekki gild nafnasía í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Request Reader ori - Method ReadFileListOptions - NamedType InvalidFilterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 617437907 - Method 1893404450 - NamedType 1154986913" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a valid leaf-name filter, such as *.csv or *.csv|*.txt, or omit nameFilter.</source>
+          <target>Sendu gilda síu á skráarheiti, til dæmis *.csv eða *.csv|*.txt, eða slepptu nameFilter.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu gilda síu á skráarheiti, til dæmis *.csv eða *.csv|*.txt, eða slepptu nameFilter.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Request Reader ori - Method ReadFileListOptions - NamedType FilterNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 617437907 - Method 1893404450 - NamedType 1732593314" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter "maxEntries" must be an integer from 1 to 10000.</source>
+          <target>Færibreytan "maxEntries" verður að vera heiltala frá 1 til 10000.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan "maxEntries" verður að vera heiltala frá 1 til 10000.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Request Reader ori - Method ReadFileListOptions - NamedType InvalidCapErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 617437907 - Method 1893404450 - NamedType 1144801143" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send maxEntries as an integer from 1 to 10000, or omit it for no cap.</source>
+          <target>Sendu maxEntries sem heiltölu frá 1 til 10000 eða slepptu henni til að hafa ekkert hámark.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu maxEntries sem heiltölu frá 1 til 10000 eða slepptu henni til að hafa ekkert hámark.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Request Reader ori - Method ReadFileListOptions - NamedType CapNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 617437907 - Method 2293094298 - NamedType 2191620097" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter "%1" must use its canonical Business Central code.</source>

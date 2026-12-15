@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Attachments;
 
 using Origo.Bifrost;
+using System.ExternalFileStorage;
 using System.Text;
 using System.Utilities;
 
@@ -57,6 +58,53 @@ codeunit 10035194 "Storage Request Reader ori"
         TableWriteDeniedErr: Label 'You do not have permission to change table %1.', Comment = '%1 = table id, is-IS=Þú hefur ekki heimild til að breyta töflu %1.';
         TablePermissionExpectedLbl: Label 'permission to use table %1', Comment = '%1 = table id, is-IS=heimild til að nota töflu %1';
         TablePermissionNextStepLbl: Label 'Ask an administrator to grant access to table %1, then send the request again.', Comment = '%1 = table id, is-IS=Biddu kerfisstjóra um aðgang að töflu %1 og sendu beiðnina svo aftur.';
+
+    /// <summary>Reads optional file-list options, collecting invalid filters and caps before provider access.</summary>
+    /// <param name="Argument">The argument collecting errors.</param>
+    /// <param name="RequestJson">The caller payload.</param>
+    /// <param name="NameFilter">Out: the normalized case-insensitive leaf-name filter.</param>
+    /// <param name="MaxEntries">Out: zero for no cap when omitted, otherwise 1 through 10000.</param>
+    procedure ReadFileListOptions(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var NameFilter: Text; var MaxEntries: Integer)
+    var
+        Token: JsonToken;
+        RawValue: Text;
+        InvalidFilterErr: Label 'Parameter "nameFilter" is not a valid Business Central name filter.', Comment = 'is-IS=Færibreytan "nameFilter" er ekki gild nafnasía í Business Central.';
+        FilterNextStepLbl: Label 'Send a valid leaf-name filter, such as *.csv or *.csv|*.txt, or omit nameFilter.', Comment = 'is-IS=Sendu gilda síu á skráarheiti, til dæmis *.csv eða *.csv|*.txt, eða slepptu nameFilter.';
+        InvalidCapErr: Label 'Parameter "maxEntries" must be an integer from 1 to 10000.', Comment = 'is-IS=Færibreytan "maxEntries" verður að vera heiltala frá 1 til 10000.';
+        CapNextStepLbl: Label 'Send maxEntries as an integer from 1 to 10000, or omit it for no cap.', Comment = 'is-IS=Sendu maxEntries sem heiltölu frá 1 til 10000 eða slepptu henni til að hafa ekkert hámark.';
+    begin
+        Clear(NameFilter);
+        Clear(MaxEntries);
+        if ReadText(Argument, RequestJson, 'nameFilter', false, NameFilter) then begin
+            if NameFilter.Trim() = '' then
+                Clear(NameFilter);
+            NameFilter := UpperCase(NameFilter);
+            if not TryNameFilter(NameFilter) then
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameter, InvalidFilterErr, 'nameFilter', NameFilter, FilterNextStepLbl, FilterNextStepLbl);
+        end;
+        if not RequestJson.Get('maxEntries', Token) then
+            exit;
+        // Inspect JSON syntax: strings, null, booleans, fractions and exponents are not integer tokens.
+        Token.WriteTo(RawValue);
+        if (RawValue = '') or (DelChr(RawValue, '=', '0123456789') <> '') then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, InvalidCapErr, 'maxEntries', RawValue, '1..10000', CapNextStepLbl);
+            exit;
+        end;
+        if not Evaluate(MaxEntries, RawValue, 9) then
+            MaxEntries := 0;
+        if (MaxEntries < 1) or (MaxEntries > 10000) then
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, InvalidCapErr, 'maxEntries', RawValue, '1..10000', CapNextStepLbl);
+    end;
+
+    [TryFunction]
+    local procedure TryNameFilter(NameFilter: Text)
+    var
+        TempContent: Record "File Account Content" temporary;
+    begin
+        TempContent.SetFilter(Name, NameFilter);
+        // Force filter evaluation as well as parsing, without consulting a connector.
+        if TempContent.IsEmpty() then;
+    end;
 
     /// <summary>
     /// Reads a text value. Absent, JSON null and an empty string count as not given: a required

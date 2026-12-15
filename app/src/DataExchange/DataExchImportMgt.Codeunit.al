@@ -50,6 +50,21 @@ codeunit 10035141 "DataExch Import Mgt ori"
         RecordIdsCappedWarningLbl: Label 'Table %1 received %2 new records; recordIds lists the first %3.', Comment = '%1 = table id, %2 = record count, %3 = cap||is-IS=Tafla %1 fékk %2 nýjar færslur; recordIds sýnir fyrstu %3.';
         ProcessFailedNextStepLbl: Label 'Read the parsed fields with DataExchange.Entry.Get, correct the file or the definition, and process the entry again with DataExchange.Entry.Process.', Comment = 'is-IS=Lestu þáttuðu reitina með DataExchange.Entry.Get, leiðréttu skrána eða skilgreininguna og vinndu færsluna aftur með DataExchange.Entry.Process.';
 
+    /// <summary>Refuses isolated processing while the caller owns an uncommitted transaction, before import writes.</summary>
+    /// <param name="Argument">The argument receiving an actionable refusal.</param>
+    /// <param name="Process">Whether the caller requested processing.</param>
+    /// <returns>True if processing would commit inside the caller transaction.</returns>
+    procedure RefuseProcessWithOmitCommit(var Argument: Record "Message Argument ori"; Process: Boolean): Boolean
+    var
+        OmitCommitErr: Label 'Processing cannot run with Omit Commit because it commits the import transaction.', Comment = 'is-IS=Ekki er hægt að vinna gögn með Omit Commit því vinnslan staðfestir innflutningsfærsluna.';
+        OmitCommitNextStepLbl: Label 'call Orchestrator.CopyMapping.Run or run without Omit Commit', Comment = 'is-IS=kallaðu á Orchestrator.CopyMapping.Run eða keyrðu án Omit Commit';
+    begin
+        if not (Process and Argument."Omit Commit") then
+            exit(false);
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, OmitCommitErr, 'process', 'true', 'false', OmitCommitNextStepLbl);
+        exit(true);
+    end;
+
     /// <summary>Checks that a definition exists and can import a file, and collects every problem on the argument.</summary>
     /// <param name="Argument">The message argument that collects the problems.</param>
     /// <param name="DefCode">The definition code.</param>
