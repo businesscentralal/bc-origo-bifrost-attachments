@@ -17,7 +17,7 @@ using System.Utilities;
 codeunit 96287 "Storage ListForRecord 238 ori"
 {
     Subtype = Test;
-    TestPermissions = Disabled;
+    TestPermissions = Restrictive;
 
     var
         Fixture: Codeunit "DataExch Fixture ori";
@@ -389,12 +389,14 @@ codeunit 96287 "Storage ListForRecord 238 ori"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure Scenario_AC18_TargetDenied()
     var
+        Customer: Record Customer;
         Response: JsonObject;
         CustomerNo: Code[20];
     begin
         CustomerNo := Initialize();
         Attach(CustomerNo, 'deny238.png', 'photo', '', '');
         LowerTo('BIFROST Attach ori', '');
+        LibraryAssert.IsFalse(Customer.ReadPermission(), 'The restrictive actor must lack Customer read before dispatch.');
         Response := List(CustomerNo, '', -1, -1);
         LowerPermissions.StopLoggingNAVPermissions();
         Fixture.AssertRefusal(Response, 'PermissionDenied', 'tableName');
