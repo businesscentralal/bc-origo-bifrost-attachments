@@ -79,8 +79,6 @@ codeunit 96297 "Storage Help Guard 294 Tests"
         SavedLanguageId: Integer;
         ResponseBefore: Text;
         ResponseAfter: Text;
-        WritesBefore: Integer;
-        DeletesBefore: Integer;
     begin
         // [GIVEN] A fresh unlicensed temporary argument with a sentinel response and content type
         SavedLanguageId := GlobalLanguage();
@@ -93,8 +91,8 @@ codeunit 96297 "Storage Help Guard 294 Tests"
         TempArgument."Content Type" := 'application/x-sentinel';
         TempArgument.Modify();
         TempArgument.GetResponseJson().WriteTo(ResponseBefore);
-        WritesBefore := MockState.GetWriteCalls();
-        DeletesBefore := MockState.GetDeleteCalls();
+        MockState.Reset();
+        LibraryAssert.AreEqual(0, MockState.GetWriteCalls() + MockState.GetDeleteCalls() + MockState.GetListCalls(), 'mock counters start at zero');
 
         // [WHEN] The Impl is called directly
         asserterror HelpImpl.ExecuteBifrostTask(TempArgument);
@@ -105,7 +103,8 @@ codeunit 96297 "Storage Help Guard 294 Tests"
         TempArgument.GetResponseJson().WriteTo(ResponseAfter);
         LibraryAssert.AreEqual(ResponseBefore, ResponseAfter, 'response is unchanged');
         LibraryAssert.AreEqual('application/x-sentinel', TempArgument."Content Type", 'content type is unchanged');
-        LibraryAssert.AreEqual(WritesBefore, MockState.GetWriteCalls(), 'no storage write');
-        LibraryAssert.AreEqual(DeletesBefore, MockState.GetDeleteCalls(), 'no storage delete');
+        LibraryAssert.AreEqual(0, MockState.GetWriteCalls(), 'no storage write');
+        LibraryAssert.AreEqual(0, MockState.GetDeleteCalls(), 'no storage delete');
+        LibraryAssert.AreEqual(0, MockState.GetListCalls(), 'no storage list');
     end;
 }
