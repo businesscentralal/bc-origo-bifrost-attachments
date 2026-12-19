@@ -141,6 +141,7 @@ codeunit 10035182 "Storage Help Get Impl ori" implements "Msg Interface ori", "M
         RequestMgt: Codeunit "Storage Request Mgt ori";
         DataObject: JsonObject;
     begin
+        Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         DataObject.Add('format', 'markdown');
         DataObject.Add('markdown', BuildGuide());

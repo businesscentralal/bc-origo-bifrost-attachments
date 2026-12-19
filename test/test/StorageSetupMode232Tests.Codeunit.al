@@ -122,22 +122,27 @@ codeunit 96282 "Storage Setup Mode 232 Tests"
 
     local procedure AssertSetupModeHelp(LanguageId: Integer; ExpectedHeading: Text; ExpectedLogging: Text)
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        HelpImpl: Codeunit "Storage Help Get Impl ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseTime: Duration;
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        MessageVersion: Enum "Message Version ori";
+        Response: JsonObject;
         DataToken: JsonToken;
+        ResponseText: Text;
         Markdown: Text;
-        PreviousLanguage: Integer;
     begin
         // [SCENARIO] AC05 Both supported languages explain setup mode through the help response.
-        PreviousLanguage := GlobalLanguage();
-        GlobalLanguage(LanguageId);
-        TempArgument.Init();
-        TempArgument."Type" := TempArgument."Type"::"Help.Storage.Get";
-        TempArgument.Insert();
-        HelpImpl.ExecuteBifrostTask(TempArgument);
-        GlobalLanguage(PreviousLanguage);
-        LibraryAssert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Help succeeds.');
-        TempArgument.GetResponseJson().Get('data', DataToken);
+        // The licensed path is used: Dispatcher.EnqueueAndProcess carries the requested language explicitly (#294).
+        RequestContent.AddText('{}');
+        Dispatcher.EnqueueAndProcess(Enum::"Message Type ori"::"Help.Storage.Get", MessageVersion, '', '', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        LibraryAssert.IsTrue(Response.ReadFrom(ResponseText), 'Foundation must return a JSON response.');
+        LibraryAssert.AreEqual('Success', ReadText(Response, 'status'), 'Help succeeds.');
+        Response.Get('data', DataToken);
         Markdown := ReadText(DataToken.AsObject(), 'markdown');
         LibraryAssert.IsTrue(Markdown.Contains(ExpectedHeading), 'The setup heading follows the requested language.');
         LibraryAssert.IsTrue(Markdown.Contains(ExpectedLogging), 'The setup guidance explains write logging in the requested language.');
