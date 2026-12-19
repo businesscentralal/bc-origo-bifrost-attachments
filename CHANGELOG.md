@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #293
+
+### Fixed
+- `Help.DataExchange.Get` calls `Argument.AssertIsLicensed()` first, so a direct call to codeunit 10035165 `DataExch Help Get Impl ori` that did not come through `Message Task ori` is refused (audit bifrost-support#86). New test codeunit 96295 `DataExch Help Guard 293 Tests`.
+
 ## [Unreleased] — #282
 
 ### Added
