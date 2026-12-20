@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #294
+
+### Fixed
+- `Help.Storage.Get` calls `Argument.AssertIsLicensed()` first, so a direct call to codeunit 10035182 `Storage Help Get Impl ori` that did not come through `Message Task ori` is refused (audit bifrost-support#86). New test codeunit 96297 `Storage Help Guard 294 Tests`; the two setup-mode help tests in 96282 now go through `Dispatcher ori`.
+
+## [Unreleased] — #282
 ## [Unreleased] — #289, #282
 
 ### Changed - #289: Attachments setup under Setup in the Bifröst page menu bar
