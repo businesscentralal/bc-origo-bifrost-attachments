@@ -165,7 +165,7 @@ codeunit 96298 "DataExch Export Staged299 ori"
         LibraryAssert.AreEqual(StagedRows, StagingCount(), 'Nothing staged.');
     end;
 
-    /// <summary>The Data Exchange permission set is enough to stage an export.</summary>
+    /// <summary>The Data Exchange role stages an export with source read permission, without source write permission.</summary>
     [Test]
     procedure Permission_DataExchRole_StagesExport()
     var
@@ -182,7 +182,16 @@ codeunit 96298 "DataExch Export Staged299 ori"
         LowerPermissions.AddPermissionSet('BIFROST API ori');
         LowerPermissions.AddPermissionSet('BIFROST DataExch ori');
         LowerPermissions.AddPermissionSet('Storage79 DxRows ori');
+        LibraryAssert.IsFalse(Customer.ReadPermission(), 'Source read is not included in the Data Exchange role.');
         LibraryAssert.IsFalse(Customer.WritePermission(), 'Restricted permissions are active.');
+
+        Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+        LibraryAssert.AreEqual('Error', Fixture.ReadText(Response, 'status'), 'Source read is required.');
+        LibraryAssert.AreEqual('PermissionDenied', Fixture.ReadText(Response, 'code'), 'Missing source read is denied.');
+
+        LowerPermissions.AddPermissionSet('Storage79 Target ori');
+        LibraryAssert.IsTrue(Customer.ReadPermission(), 'The export can read its source records.');
+        LibraryAssert.IsFalse(Customer.WritePermission(), 'Source write remains denied.');
 
         Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
 
