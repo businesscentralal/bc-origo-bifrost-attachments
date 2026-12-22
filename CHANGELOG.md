@@ -4,6 +4,10 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #299
+
+### Added
+- `DataExchange.Export.Run` accepts `output: "staged"`: the file goes unencoded to the caller's own Foundation staging (no size cap of its own) and the answer adds `staged`, `stagingId`, `contentType` and `byteSize`. Optional `contentType` (at most 100 characters) wins over the default from the file type of the definition. `output: staged` is refused before any write together with `storageCode`, `path`, `folderPath` or `inline: true`. Requests without `output` are unchanged. The staged file is created last without a commit, so a failed call leaves no staged file and no `Data Exch.` entry (a third-party codeunit that commits by itself is outside this guarantee). Test codeunit 96298 `DataExch Export Staged299 ori`. No new product object IDs.
 ## [Unreleased] — #297
 
 ### Changed

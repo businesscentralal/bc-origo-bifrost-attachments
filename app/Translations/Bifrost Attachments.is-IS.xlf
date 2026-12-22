@@ -1575,11 +1575,53 @@
           <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með kóðaeiningu eða XMLport til lestrar og skriftar</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType WriterExpectedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1430119161 - NamedType 3981123413" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output staged cannot be combined with %1. Nothing was written.</source>
+          <target>output staged er ekki hægt að nota með %1. Ekkert var skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=output staged er ekki hægt að nota með %1. Ekkert var skrifað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method AddStagedExclusiveError - NamedType StagedExclusiveErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1430119161 - NamedType 3520759550" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output staged without storageCode, path, folderPath or inline true</source>
+          <target>output staged án storageCode, path, folderPath og inline true</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output staged án storageCode, path, folderPath og inline true</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method AddStagedExclusiveError - NamedType StagedExclusiveExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1430119161 - NamedType 3232322811" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove %1, or remove output.</source>
+          <target>Fjarlægðu %1 eða fjarlægðu output.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Fjarlægðu %1 eða fjarlægðu output.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method AddStagedExclusiveError - NamedType StagedExclusiveNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 3106354608 - NamedType 1648229763" size-unit="char" translate="yes" xml:space="preserve">
           <source>The export destination "%1" is not available.</source>
           <target>Áfangastaður útflutnings "%1" er ekki tiltækur.</target>
           <note from="Developer" annotates="general" priority="2">%1 = storage path||is-IS=Áfangastaður útflutnings "%1" er ekki tiltækur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CompletePath - NamedType DestinationErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 2876981522" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send output "staged", or leave output out.</source>
+          <target>Sendu output "staged" eða slepptu output.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu output "staged" eða slepptu output.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType MissingOutputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 3077028654" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output must be a JSON string.</source>
+          <target>output verður að vera JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output verður að vera JSON-strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType OutputNotStringErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 866086422" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output must be staged.</source>
+          <target>output verður að vera staged.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output verður að vera staged.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType UnknownOutputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 2296972100" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send output as "staged", or remove it and use storageCode or inline.</source>
+          <target>Sendu output sem "staged" eða fjarlægðu það og notaðu storageCode eða inline.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu output sem "staged" eða fjarlægðu það og notaðu storageCode eða inline.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType OutputNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 4199409272 - NamedType 2240294918" size-unit="char" translate="yes" xml:space="preserve">
           <source>Definition %1 uses XMLport %2, which requires an interactive Business Central client.</source>
@@ -1600,15 +1642,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method RunGenericExport - NamedType HeadlessWriterNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Exports records with a Generic Export definition and writes the file to storage or returns it inline.</source>
-          <target>Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu eða skilar henni innfellt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu eða skilar henni innfellt.</note>
+          <source>Exports records with a Generic Export definition and writes the file to storage, stages it or returns it inline.</source>
+          <target>Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu, vistar hana tímabundið eða skilar henni innfellt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu, vistar hana tímabundið eða skilar henni innfellt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Run Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>data exchange export, export records to file, export csv, generic export, export to storage</source>
-          <target>útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu</note>
+          <source>data exchange export, export records to file, export csv, generic export, export to storage, export to staging</source>
+          <target>útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Run Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">

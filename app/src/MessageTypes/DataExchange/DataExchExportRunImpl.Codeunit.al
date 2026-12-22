@@ -39,7 +39,7 @@ codeunit 10035164 "DataExch Export Run Impl ori" implements "Msg Interface ori",
     /// <returns>The description in the current language.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Exports records with a Generic Export definition and writes the file to storage or returns it inline.', Comment = 'is-IS=Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu eða skilar henni innfellt.';
+        DescriptionLbl: Label 'Exports records with a Generic Export definition and writes the file to storage, stages it or returns it inline.', Comment = 'is-IS=Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu, vistar hana tímabundið eða skilar henni innfellt.';
     begin
         exit(DescriptionLbl);
     end;
@@ -48,7 +48,7 @@ codeunit 10035164 "DataExch Export Run Impl ori" implements "Msg Interface ori",
     /// <returns>Comma-separated keywords in the current language.</returns>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'data exchange export, export records to file, export csv, generic export, export to storage', Comment = 'is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu';
+        KeywordsLbl: Label 'data exchange export, export records to file, export csv, generic export, export to storage, export to staging', Comment = 'is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu';
     begin
         exit(KeywordsLbl);
     end;
@@ -176,7 +176,7 @@ codeunit 10035164 "DataExch Export Run Impl ori" implements "Msg Interface ori",
     /// <returns>True; the chapter was supplied.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     var
-        OverviewLbl: Label 'Selects the records of the mapping source table with tableView or recordIds, runs the standard export steps of the definition (Export Mapping and the writer) and writes the file to storage (storageCode with path or folderPath) and/or returns it inline (at most 1 MB). The Data Exch. entry keeps the file.', Locked = true;
+        OverviewLbl: Label 'Selects the records of the mapping source table with tableView or recordIds, runs the standard export steps of the definition (Export Mapping and the writer) and writes the file to storage (storageCode with path or folderPath) and/or returns it inline (at most 1 MB), or with output staged puts it in your own staging and returns stagingId. The Data Exch. entry keeps the file.', Locked = true;
     begin
         Overview := OverviewLbl;
         exit(true);
@@ -187,7 +187,7 @@ codeunit 10035164 "DataExch Export Run Impl ori" implements "Msg Interface ori",
     /// <returns>True; the chapter was supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Only Generic Export definitions are accepted; import definitions are refused and payment definitions point to DataExchange.PaymentExport.Run. tableId or tableName must be the mapping table. The external data handling step of the definition is replaced by the delivery. The standard CSV and fixed-width XMLport writers require an interactive client; background calls refuse with PreconditionFailed before writes. Use a background-safe writing codeunit or the Business Central export page. A file over 1 MB with inline true, or a failed storage write, rolls the whole export back.', Locked = true;
+        NotesLbl: Label 'Only Generic Export definitions are accepted; import definitions are refused and payment definitions point to DataExchange.PaymentExport.Run. tableId or tableName must be the mapping table. The external data handling step of the definition is replaced by the delivery. The standard CSV and fixed-width XMLport writers require an interactive client; background calls refuse with PreconditionFailed before writes. Use a background-safe writing codeunit or the Business Central export page. A file over 1 MB with inline true, or a failed storage write, rolls the whole export back. A failed call leaves no staged file and no Data Exch. entry; a third-party codeunit of the definition that commits by itself is outside this guarantee. Example: {"dataExchDefCode":"CUSTEXPORT","tableId":18,"output":"staged"} answers {"entryNo":13,"fileName":"customers.csv","recordCount":3,"contentLength":120,"staged":true,"stagingId":"<stagingId>","contentType":"text/csv","byteSize":120}.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
