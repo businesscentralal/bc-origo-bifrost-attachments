@@ -222,7 +222,6 @@ codeunit 10035140 "DataExch Export Mgt ori"
     var
         Reader: Codeunit "Storage Request Reader ori";
         Token: JsonToken;
-        OtherDelivery: Text;
         Written: Text;
         OutputValue: Text;
         Inline: Boolean;
@@ -231,9 +230,6 @@ codeunit 10035140 "DataExch Export Mgt ori"
         UnknownOutputErr: Label 'output must be staged.', Comment = 'is-IS=output verður að vera staged.';
         OutputExpectedLbl: Label 'staged', Locked = true;
         OutputNextStepLbl: Label 'Send output as "staged", or remove it and use storageCode or inline.', Comment = 'is-IS=Sendu output sem "staged" eða fjarlægðu það og notaðu storageCode eða inline.';
-        StagedExclusiveErr: Label 'output staged cannot be combined with %1. Nothing was written.', Comment = '%1 = parameter name||is-IS=output staged er ekki hægt að nota með %1. Ekkert var skrifað.';
-        StagedExclusiveExpectedLbl: Label 'output staged without storageCode, path, folderPath or inline true', Comment = 'is-IS=output staged án storageCode, path, folderPath og inline true';
-        StagedExclusiveNextStepLbl: Label 'Remove %1, or remove output.', Comment = '%1 = parameter name||is-IS=Fjarlægðu %1 eða fjarlægðu output.';
     begin
         RequestJson.Get('output', Token);
         Token.WriteTo(Written);
@@ -250,13 +246,25 @@ codeunit 10035140 "DataExch Export Mgt ori"
                     if LowerCase(OutputValue) <> 'staged' then
                         Argument.AddError("Bifrost Error Code ori"::InvalidParameter, UnknownOutputErr, 'output', CopyStr(OutputValue, 1, 50), OutputExpectedLbl, OutputNextStepLbl);
             end;
-        foreach OtherDelivery in 'storageCode,path,folderPath'.Split(',') do
-            if RequestJson.Contains(OtherDelivery) then
-                Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(StagedExclusiveErr, OtherDelivery), OtherDelivery, '', StagedExclusiveExpectedLbl, StrSubstNo(StagedExclusiveNextStepLbl, OtherDelivery));
+        if RequestJson.Contains('storageCode') then
+            AddStagedExclusiveError(Argument, 'storageCode', '');
+        if RequestJson.Contains('path') then
+            AddStagedExclusiveError(Argument, 'path', '');
+        if RequestJson.Contains('folderPath') then
+            AddStagedExclusiveError(Argument, 'folderPath', '');
         if Reader.ReadBoolean(Argument, RequestJson, 'inline', false, Inline) then
             if Inline then
-                Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(StagedExclusiveErr, 'inline'), 'inline', 'true', StagedExclusiveExpectedLbl, StrSubstNo(StagedExclusiveNextStepLbl, 'inline'));
+                AddStagedExclusiveError(Argument, 'inline', 'true');
         Reader.ReadMutationText(Argument, RequestJson, 'contentType', false, 100, ContentType);
+    end;
+
+    local procedure AddStagedExclusiveError(var Argument: Record "Message Argument ori"; ParameterName: Text; Received: Text)
+    var
+        StagedExclusiveErr: Label 'output staged cannot be combined with %1. Nothing was written.', Comment = '%1 = parameter name||is-IS=output staged er ekki hægt að nota með %1. Ekkert var skrifað.';
+        StagedExclusiveExpectedLbl: Label 'output staged without storageCode, path, folderPath or inline true', Comment = 'is-IS=output staged án storageCode, path, folderPath og inline true';
+        StagedExclusiveNextStepLbl: Label 'Remove %1, or remove output.', Comment = '%1 = parameter name||is-IS=Fjarlægðu %1 eða fjarlægðu output.';
+    begin
+        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(StagedExclusiveErr, ParameterName), ParameterName, Received, StagedExclusiveExpectedLbl, StrSubstNo(StagedExclusiveNextStepLbl, ParameterName));
     end;
 
     local procedure StageFile(var TempBlob: Codeunit "Temp Blob"; FileName: Text; ContentType: Text; DataExchDef: Record "Data Exch. Def"; var ResponseJson: JsonObject)
