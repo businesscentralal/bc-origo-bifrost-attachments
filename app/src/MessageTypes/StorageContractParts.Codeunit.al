@@ -859,6 +859,8 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('recordIds', 'array', false, ExportRecordIdsLbl));
                     Parameters.Add(ContractMgt.Parameter('lineDef', 'string', false, ExportLineDefLbl));
                     AddDeliveryParameters(Parameters, MessageType = 'DataExchange.Definition.Export');
+                    Parameters.Add(ContractMgt.Parameter('output', 'string', false, 'Only value: staged (not case-sensitive). The file goes to your own Foundation staging instead of storage or inline, with no size cap of its own; never combined with storageCode, path, folderPath or inline true.'));
+                    Parameters.Add(ContractMgt.Parameter('contentType', 'string', false, 'With output staged: the content type of the staged file, at most 100 characters. Default from the file type of the definition: application/xml, application/json, text/csv for Variable Text, otherwise application/octet-stream. Ignored without output.'));
                 end;
 
         end;
@@ -1204,6 +1206,10 @@ codeunit 10035183 "Storage Contract Parts ori"
                     if MessageType = 'DataExchange.Export.Run' then begin
                         Fields.Add(ContractMgt.ResponseField('recordCount', 'integer', 'Number of exported source records.'));
                         AddDeliveryFields(Fields, MessageType = 'DataExchange.Definition.Export');
+                        Fields.Add(ContractMgt.ResponseField('staged', 'boolean', 'output staged: true.'));
+                        Fields.Add(ContractMgt.ResponseField('stagingId', 'string', 'output staged: the staging row of the file, for the next call by the same user in the same company.'));
+                        Fields.Add(ContractMgt.ResponseField('contentType', 'string', 'output staged: the stored content type.'));
+                        Fields.Add(ContractMgt.ResponseField('byteSize', 'integer', 'output staged: the size of the staged file in bytes.'));
                     end else begin
                         Fields.Add(ContractMgt.ResponseField('lineCount', 'integer', ImportResultLbl));
                         Fields.Add(ContractMgt.ResponseField('fieldCount', 'integer', ImportResultLbl));
@@ -1392,6 +1398,11 @@ codeunit 10035183 "Storage Contract Parts ori"
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, InlineLimitLbl, OmitInlineLbl));
             if MessageType in ['DataExchange.Import.Run', 'DataExchange.Export.Run', 'DataExchange.Definition.Import', 'DataExchange.Definition.Export', 'DataExchange.PaymentExport.Run'] then
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, 'Inline content or an inline file is larger than 1 MB.', 'Use storageCode with path, or a chunked upload.'));
+        end;
+        if MessageType = 'DataExchange.Export.Run' then begin
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'output is not staged, output staged is combined with storageCode, path, folderPath or inline true. Nothing was written.', 'Follow nextStep.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'output is sent empty or null.', 'Send output staged, or leave output out.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'output or contentType is not a JSON string, or contentType is longer than 100 characters.', 'Send a string of at most 100 characters.'));
         end;
         if MessageType = 'DataExchange.Import.Run' then begin
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The stagingId is unknown, used, or belongs to another user or company. All use the same staging refusal.', 'Stage the file again and use the returned stagingId.'));
