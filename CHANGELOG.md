@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #297
+
+### Changed
+- `Attachments Registration ori` calls the five-parameter `App Registry ori.AddApp` with `HttpRequired` = false. There is no `HttpClient` in `app/src`; storage goes through External File Storage, and the Microsoft connector apps own the HTTP. The Foundation dependency floor is 28.0.26.0 in the product and test apps. Codeunit 96208 `Storage App Registry Tests` asserts `Http Required` is false under GlobalLanguage 1033 and 1039. No new object IDs. Build-input pins stay on the published Foundation 28.0.22 release until 28.0.26 is published.
+
 ## [Unreleased] — #294
 
 ### Fixed

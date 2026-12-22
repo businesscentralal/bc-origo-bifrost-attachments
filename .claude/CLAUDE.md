@@ -64,7 +64,7 @@ Default branch: main
 Migration branch: feature/bifrost-hnitbjorg-migration
 
 ## Dependencies
-- Bifrost Foundation, id `7505e808-6e52-4b96-a328-82573391297a`, publisher Origo, version **28.0.22.0** in `app/app.json` and `test/app.json`. CI probes release 28.0.22 (build 28.0.22.896) with its package pins; the BC application floor remains 28.0.0.0.
+- Bifrost Foundation, id `7505e808-6e52-4b96-a328-82573391297a`, publisher Origo, version **28.0.26.0** in `app/app.json` and `test/app.json`. CI still probes release 28.0.22 (build 28.0.22.896) until the published 28.0.26 release exists; the BC application floor remains 28.0.0.0.
 
 At runtime the tenant must also have at least one Business Central external file storage
 connector app installed and configured (Azure Blob Storage, Azure File Share or SharePoint).
@@ -193,8 +193,8 @@ Key rules always in effect:
 - **Setup notifications live on Bifröst Foundation's `Setup ori` page only** - never on this app's
   setup page, never on any other page of this app, and their only action is "Start setup wizard".
   This app makes itself known to Foundation through `Attachments Registration ori` (10035191),
-  which subscribes to `App Registry ori.OnRegisterApps` and calls `AddApp` with the app id, the
-  app name and `Page::"Attachments Setup ori"`. The subscriber parameter must be named `Apps` -
+  which subscribes to `App Registry ori.OnRegisterApps` and calls the five-parameter `AddApp` with the app id, the
+  app name, `Page::"Attachments Setup ori"` and `HttpRequired` = false. The subscriber parameter must be named `Apps` -
   the compiler matches it to the publisher's parameter name (AL0282), so the CodeCop `Temp`
   prefix cannot be applied here. Notifications that are not about setup (business warnings) are
   unaffected by this rule.
