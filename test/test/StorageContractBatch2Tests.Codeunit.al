@@ -248,11 +248,13 @@ codeunit 96216 "Storage Contract Batch2 Tests"
         AssertParameterSchema('DataExchange.Definition.Export', 'storageCode', 'string', false, 6);
         AssertParameterSchema('DataExchange.Definition.Export', 'inline', 'boolean', false, 6);
         AssertParameterSchema('DataExchange.Definition.Export', 'overwrite', 'boolean', false, 6);
-        AssertParameterSchema('DataExchange.Export.Run', 'dataExchDefCode', 'string', true, 12);
-        AssertParameterSchema('DataExchange.Export.Run', 'fileName', 'string', false, 12);
-        AssertParameterSchema('DataExchange.Export.Run', 'storageCode', 'string', false, 12);
-        AssertParameterSchema('DataExchange.Export.Run', 'recordIds', 'array', false, 12);
-        AssertParameterSchema('DataExchange.Export.Run', 'overwrite', 'boolean', false, 12);
+        AssertParameterSchema('DataExchange.Export.Run', 'dataExchDefCode', 'string', true, 14);
+        AssertParameterSchema('DataExchange.Export.Run', 'fileName', 'string', false, 14);
+        AssertParameterSchema('DataExchange.Export.Run', 'storageCode', 'string', false, 14);
+        AssertParameterSchema('DataExchange.Export.Run', 'recordIds', 'array', false, 14);
+        AssertParameterSchema('DataExchange.Export.Run', 'overwrite', 'boolean', false, 14);
+        AssertParameterSchema('DataExchange.Export.Run', 'output', 'string', false, 14);
+        AssertParameterSchema('DataExchange.Export.Run', 'contentType', 'string', false, 14);
         AssertParameterAbsent('DataExchange.Type.Set', 'storageCode');
     end;
 

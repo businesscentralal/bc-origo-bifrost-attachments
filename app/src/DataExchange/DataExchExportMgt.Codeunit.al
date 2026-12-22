@@ -121,6 +121,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
         RecordCount: Integer;
         HasStorage: Boolean;
         Inline: Boolean;
+        Staged: Boolean;
+        ContentType: Text;
         EmptyGuid: Guid;
         InteractiveWriterErr: Label 'Definition %1 uses XMLport %2, which requires an interactive Business Central client.', Comment = '%1 = definition code, %2 = writer id||is-IS=Skilgreining %1 notar XMLport %2 sem krefst gagnvirks Business Central biðlara.';
         HeadlessWriterLbl: Label 'a writer that supports background execution', Comment = 'is-IS=skriftaraðgerð sem styður keyrslu í bakgrunni';
@@ -145,7 +147,13 @@ codeunit 10035140 "DataExch Export Mgt ori"
             CheckExportDefinition(Argument, DefCode, DataExchDef);
         if (FileName = '') and (DataExchDef.Code <> '') then
             FileName := DefaultExportFileName(DataExchDef);
-        ReadDelivery(Argument, RequestJson, FileName, StorageSetup, Connector, Path, HasStorage, Inline, FolderPath);
+        Staged := RequestJson.Contains('output');
+        if Staged then begin
+            // An interface must be initialized before it is passed on, even when no storage is used.
+            Connector := StorageSetup."Storage Type";
+            ReadStagedDelivery(Argument, RequestJson, ContentType);
+        end else
+            ReadDelivery(Argument, RequestJson, FileName, StorageSetup, Connector, Path, HasStorage, Inline, FolderPath);
         if Reader.RespondIfErrors(Argument) then
             exit;
         if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch.", true) then
@@ -201,8 +209,93 @@ codeunit 10035140 "DataExch Export Mgt ori"
         ResponseJson.Add('fileName', FileName);
         ResponseJson.Add('dataExchDefCode', DefCode);
         ResponseJson.Add('recordCount', RecordCount);
-        Deliver(Argument, TempBlob, StorageSetup, Connector, Path, HasStorage, Inline, true, ResponseJson);
+        if Staged then
+            // The staged file is created last, without a commit: a later error rolls it back with the entry.
+            StageFile(TempBlob, FileName, ContentType, DataExchDef, ResponseJson)
+        else
+            Deliver(Argument, TempBlob, StorageSetup, Connector, Path, HasStorage, Inline, true, ResponseJson);
         RequestMgt.RespondSuccess(Argument, ResponseJson);
+    end;
+
+    // output "staged" is exclusive: no storage delivery and no inline content. Problems are collected.
+    local procedure ReadStagedDelivery(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var ContentType: Text)
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        Token: JsonToken;
+        Written: Text;
+        OutputValue: Text;
+        Inline: Boolean;
+        MissingOutputErr: Label 'Send output "staged", or leave output out.', Comment = 'is-IS=Sendu output "staged" eða slepptu output.';
+        OutputNotStringErr: Label 'output must be a JSON string.', Comment = 'is-IS=output verður að vera JSON-strengur.';
+        UnknownOutputErr: Label 'output must be staged.', Comment = 'is-IS=output verður að vera staged.';
+        OutputExpectedLbl: Label 'staged', Locked = true;
+        OutputNextStepLbl: Label 'Send output as "staged", or remove it and use storageCode or inline.', Comment = 'is-IS=Sendu output sem "staged" eða fjarlægðu það og notaðu storageCode eða inline.';
+    begin
+        RequestJson.Get('output', Token);
+        Token.WriteTo(Written);
+        if Written = 'null' then
+            Argument.AddError("Bifrost Error Code ori"::MissingParameter, MissingOutputErr, 'output', Written, OutputExpectedLbl, OutputNextStepLbl)
+        else
+            if not Written.StartsWith('"') then
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, OutputNotStringErr, 'output', Written, OutputExpectedLbl, OutputNextStepLbl)
+            else begin
+                OutputValue := Token.AsValue().AsText();
+                if OutputValue = '' then
+                    Argument.AddError("Bifrost Error Code ori"::MissingParameter, MissingOutputErr, 'output', Written, OutputExpectedLbl, OutputNextStepLbl)
+                else
+                    if LowerCase(OutputValue) <> 'staged' then
+                        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, UnknownOutputErr, 'output', CopyStr(OutputValue, 1, 50), OutputExpectedLbl, OutputNextStepLbl);
+            end;
+        if RequestJson.Contains('storageCode') then
+            AddStagedExclusiveError(Argument, 'storageCode', '');
+        if RequestJson.Contains('path') then
+            AddStagedExclusiveError(Argument, 'path', '');
+        if RequestJson.Contains('folderPath') then
+            AddStagedExclusiveError(Argument, 'folderPath', '');
+        if Reader.ReadBoolean(Argument, RequestJson, 'inline', false, Inline) then
+            if Inline then
+                AddStagedExclusiveError(Argument, 'inline', 'true');
+        Reader.ReadMutationText(Argument, RequestJson, 'contentType', false, 100, ContentType);
+    end;
+
+    local procedure AddStagedExclusiveError(var Argument: Record "Message Argument ori"; ParameterName: Text; Received: Text)
+    var
+        StagedExclusiveErr: Label 'output staged cannot be combined with %1. Nothing was written.', Comment = '%1 = parameter name||is-IS=output staged er ekki hægt að nota með %1. Ekkert var skrifað.';
+        StagedExclusiveExpectedLbl: Label 'output staged without storageCode, path, folderPath or inline true', Comment = 'is-IS=output staged án storageCode, path, folderPath og inline true';
+        StagedExclusiveNextStepLbl: Label 'Remove %1, or remove output.', Comment = '%1 = parameter name||is-IS=Fjarlægðu %1 eða fjarlægðu output.';
+    begin
+        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(StagedExclusiveErr, ParameterName), ParameterName, Received, StagedExclusiveExpectedLbl, StrSubstNo(StagedExclusiveNextStepLbl, ParameterName));
+    end;
+
+    local procedure StageFile(var TempBlob: Codeunit "Temp Blob"; FileName: Text; ContentType: Text; DataExchDef: Record "Data Exch. Def"; var ResponseJson: JsonObject)
+    var
+        Staging: Codeunit "Blob Staging ori";
+        ContentInStream: InStream;
+        StagingId: Guid;
+    begin
+        if ContentType = '' then
+            ContentType := DefaultContentType(DataExchDef);
+        TempBlob.CreateInStream(ContentInStream);
+        StagingId := Staging.Create(ContentInStream, FileName, ContentType, 'DataExchange.Export.Run');
+        ResponseJson.Add('contentLength', TempBlob.Length());
+        ResponseJson.Add('staged', true);
+        ResponseJson.Add('stagingId', LowerCase(Format(StagingId, 0, 4)));
+        ResponseJson.Add('contentType', ContentType);
+        ResponseJson.Add('byteSize', TempBlob.Length());
+    end;
+
+    // No charset is claimed, because the writer of the definition decides the encoding.
+    local procedure DefaultContentType(DataExchDef: Record "Data Exch. Def"): Text
+    begin
+        case DataExchDef."File Type" of
+            DataExchDef."File Type"::Xml:
+                exit('application/xml');
+            DataExchDef."File Type"::Json:
+                exit('application/json');
+            DataExchDef."File Type"::"Variable Text":
+                exit('text/csv');
+        end;
+        exit('application/octet-stream');
     end;
 
     /// <summary>
