@@ -81,7 +81,8 @@ codeunit 96298 "DataExch Export Staged299 ori"
         LibraryAssert.AreEqual(Fixture.ReadText(Data, 'stagingId'), LowerCase(Fixture.ReadText(Data, 'stagingId')), 'Lowercase id.');
         LibraryAssert.AreEqual(36, StrLen(Fixture.ReadText(Data, 'stagingId')), 'GUID without braces.');
         Evaluate(StagingId, Fixture.ReadText(Data, 'stagingId'));
-        LibraryAssert.IsTrue(Staging.Read(StagingId, TempBlob, ContentType, FileName), 'The caller reads the staged file.');
+        LibraryAssert.IsTrue(Staging.Take(StagingId, TempBlob, ContentType, FileName), 'The caller consumes the staged file.');
+        LibraryAssert.IsFalse(Staging.Exists(StagingId), 'The consumed file is cleaned up.');
         LibraryAssert.AreEqual('text/csv', ContentType, 'Stored content type.');
         LibraryAssert.AreEqual('s299.csv', FileName, 'Stored file name.');
         LibraryAssert.AreEqual(Fixture.ReadInt(Data, 'byteSize'), TempBlob.Length(), 'byteSize.');
@@ -289,7 +290,8 @@ codeunit 96298 "DataExch Export Staged299 ori"
         StagingId: Guid;
     begin
         Evaluate(StagingId, Fixture.ReadText(Fixture.Data(Response), 'stagingId'));
-        LibraryAssert.IsTrue(Staging.Read(StagingId, TempBlob), 'Staged file.');
+        LibraryAssert.IsTrue(Staging.Take(StagingId, TempBlob), 'Staged file.');
+        LibraryAssert.IsFalse(Staging.Exists(StagingId), 'The consumed file is cleaned up.');
         TempBlob.CreateInStream(ContentInStream);
         exit(Base64Convert.ToBase64(ContentInStream));
     end;
