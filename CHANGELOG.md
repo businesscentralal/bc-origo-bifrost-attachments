@@ -4,6 +4,17 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #303
+
+### Added
+- `DataExchange.Export.Run` accepts optional `lineFilters`, an array of `{"lineDef": "...", "tableView": "..."}`: a filter for each other line definition that writing codeunit 1283 `Export Generic XML` writes, so the header of an XML file is the selected record. Every problem names parameter `lineFilters` and is refused before any write; other writers refuse the parameter with `PreconditionFailed`. The filters are kept in table 1233 `Data Exch. Table Filter` during the export only, so a call with `lineFilters` needs write permission to that table. Requests without `lineFilters` to other writers are unchanged. New test codeunit 96299 `DataExch Line Filter 303 ori` and test permission set 96292 `Att303 TblFilter ori`. No new product object IDs.
+
+### Changed
+- `DataExchange.Export.Run` with writing codeunit 1283 refuses, instead of answering Success with the wrong record: a header or footer line definition on another table that gives more than one record (`PreconditionFailed` on `lineFilters`), and a missing read permission on the table of any line definition of the file (`PermissionDenied` on `tableId`).
+
+### Fixed
+- A header line definition on the source table takes the first record of the selection; it took the first record of the whole table.
+
 ## [Unreleased] — #299
 
 ### Added
