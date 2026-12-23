@@ -1671,22 +1671,34 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bættu við lið með sama tableView fyrir hverja línuskilgreiningu á töflunni, eða fjarlægðu liði þeirra.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType SharedTableNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2255013365 - NamedType 2367325720" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition with File Type Json where every line definition has a mapping and every column its own place in the file</source>
+          <target>skilgreining með skráargerðinni (File Type) Json þar sem hver línuskilgreining hefur vörpun og hver dálkur sinn stað í skránni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með skráargerðinni (File Type) Json þar sem hver línuskilgreining hefur vörpun og hver dálkur sinn stað í skránni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckJsonDefinition - NamedType JsonExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2255013365 - NamedType 3222152153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct what the error names in the Data Exchange definition (File Type, mapping, or Path and Name of the column), then retry. DataExchange.Definition.Get shows the definition.</source>
+          <target>Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, vörpun, eða Path og Name dálksins) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, vörpun, eða Path og Name dálksins) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckJsonDefinition - NamedType JsonNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 1190365125 - NamedType 74640187" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The writer of definition %1 does not support lineFilters. Only writing codeunit 1283 Export Generic XML does.</source>
-          <target>Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeining 1283, Export Generic XML, gerir það.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeining 1283, Export Generic XML, gerir það.</note>
+          <source>The writer of definition %1 does not support lineFilters. Only writing codeunits 1283 Export Generic XML and 10035207 DataExch Json Writer do.</source>
+          <target>Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283, Export Generic XML, og 10035207, DataExch Json Writer, gera það.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283, Export Generic XML, og 10035207, DataExch Json Writer, gera það.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineFilters - NamedType WriterFiltersErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 1190365125 - NamedType 4032033844" size-unit="char" translate="yes" xml:space="preserve">
-          <source>a definition with Reading/Writing Codeunit 1283</source>
-          <target>skilgreining með Reading/Writing Codeunit 1283</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með Reading/Writing Codeunit 1283</note>
+          <source>a definition with Reading/Writing Codeunit 1283 or 10035207</source>
+          <target>skilgreining með Reading/Writing Codeunit 1283 eða 10035207</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með Reading/Writing Codeunit 1283 eða 10035207</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineFilters - NamedType WriterFiltersExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 1190365125 - NamedType 380388869" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Remove lineFilters, or use a definition written by codeunit 1283.</source>
-          <target>Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283 skrifar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283 skrifar.</note>
+          <source>Remove lineFilters, or use a definition written by codeunit 1283 or 10035207.</source>
+          <target>Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283 eða 10035207 skrifar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283 eða 10035207 skrifar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineFilters - NamedType WriterFiltersNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 557648608" size-unit="char" translate="yes" xml:space="preserve">
@@ -1791,6 +1803,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Flyttu skilgreininguna út af Business Central síðu eða stilltu skriftaraðgerð sem opnar ekki glugga í biðlara.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method RunGenericExport - NamedType HeadlessWriterNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1570227590 - NamedType 3322829036" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set Reading/Writing Codeunit of the definition to 10035207 DataExch Json Writer, then retry.</source>
+          <target>Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035207, DataExch Json Writer, og reyndu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035207, DataExch Json Writer, og reyndu svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method WriterNextStep - NamedType JsonWriterNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Exports records with a Generic Export definition and writes the file to storage, stages it or returns it inline.</source>
           <target>Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu, vistar hana tímabundið eða skilar henni innfellt.</target>
@@ -1798,9 +1816,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Run Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>data exchange export, export records to file, export csv, generic export, export to storage, export to staging</source>
-          <target>útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu</note>
+          <source>data exchange export, export records to file, export csv, generic export, export to storage, export to staging, export json</source>
+          <target>útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu, flytja út json</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu, flytja út json</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Run Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
@@ -2150,6 +2168,54 @@
           <target>Stofnaðu skjalið í innleið fyrst og vinndu það síðan.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu skjalið í innleið fyrst og vinndu það síðan.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Inc Doc Proc ori - Method ProcessIncomingDocument - NamedType SelectDocumentLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 701191565" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %2 of line definition %1 has neither a Path nor a Name, so its JSON property has no name.</source>
+          <target>Dálkur %2 í línuskilgreiningu %1 hefur hvorki Path né Name og því hefur JSON-eigindi hans ekkert heiti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no.||is-IS=Dálkur %2 í línuskilgreiningu %1 hefur hvorki Path né Name og því hefur JSON-eigindi hans ekkert heiti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType NoNameErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 1518974771" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Path of column %2 of line definition %1 contains [ or @, which JSON cannot express.</source>
+          <target>Path fyrir dálk %2 í línuskilgreiningu %1 inniheldur [ eða @ sem ekki er hægt að tákna í JSON.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no.||is-IS=Path fyrir dálk %2 í línuskilgreiningu %1 inniheldur [ eða @ sem ekki er hægt að tákna í JSON.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType PathSyntaxErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 3455466041" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %2 of line definition %1 has another parent path than the columns before it. All columns of one list need the same parent path.</source>
+          <target>Dálkur %2 í línuskilgreiningu %1 er með aðra yfirslóð en dálkarnir á undan. Allir dálkar í sama lista þurfa að hafa sömu yfirslóð.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no.||is-IS=Dálkur %2 í línuskilgreiningu %1 er með aðra yfirslóð en dálkarnir á undan. Allir dálkar í sama lista þurfa að hafa sömu yfirslóð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType MixedParentsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 2067801888" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %2 of line definition %1 writes %3, but that name is already used in the same place of the JSON file.</source>
+          <target>Dálkur %2 í línuskilgreiningu %1 skrifar %3 en það heiti er þegar notað á sama stað í JSON-skránni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = property name||is-IS=Dálkur %2 í línuskilgreiningu %1 skrifar %3 en það heiti er þegar notað á sama stað í JSON-skránni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType SamePlaceErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 1944621071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 writes the list %2, but that name is already used in the same place of the JSON file.</source>
+          <target>Línuskilgreining %1 skrifar listann %2 en það heiti er þegar notað á sama stað í JSON-skránni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = list name||is-IS=Línuskilgreining %1 skrifar listann %2 en það heiti er þegar notað á sama stað í JSON-skránni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType SameListErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 3020778255 - NamedType 376432109" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has File Type %2, but writing codeunit 10035207 DataExch Json Writer writes only File Type Json.</source>
+          <target>Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035207, DataExch Json Writer, skrifar aðeins skráargerðina Json.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code, %2 = file type||is-IS=Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035207, DataExch Json Writer, skrifar aðeins skráargerðina Json.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method FindProblems - NamedType FileTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 3020778255 - NamedType 3143917194" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 has no mapping to a table, so the JSON file cannot be written.</source>
+          <target>Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa JSON-skrána.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa JSON-skrána.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method FindProblems - NamedType NoLineMappingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 2758172785 - NamedType 3316903850" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of column %2 (%3) of line definition %1 cannot be read as %4.</source>
+          <target>Ekki er hægt að lesa gildi dálks %2 (%3) í línuskilgreiningu %1 sem %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = column name, %4 = data type||is-IS=Ekki er hægt að lesa gildi dálks %2 (%3) í línuskilgreiningu %1 sem %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method RaiseUnreadable - NamedType UnreadableErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2129390298 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Exports a payment journal batch to a bank payment file and delivers it to storage or inline.</source>

@@ -48,6 +48,7 @@ permissionset 10035136 "BIFROST DataExch ori"
         codeunit "DataExch Import Mgt ori" = X,
         codeunit "DataExch Import Run Impl ori" = X,
         codeunit "DataExch Inc Doc Proc ori" = X,
+        codeunit "DataExch Json Writer ori" = X,
         codeunit "DataExch Pay Capture ori" = X,
         codeunit "DataExch Pay Export Impl ori" = X,
         codeunit "DataExch Process Worker ori" = X,
