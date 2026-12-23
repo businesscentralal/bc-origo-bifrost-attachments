@@ -4,6 +4,17 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #302
+
+### Added
+- Writing codeunit 10035207 `DataExch Json Writer ori`: a Generic Export definition with File Type Json can produce a JSON file with `DataExchange.Export.Run`. The Path of a column gives the property, the list and the nested objects; numbers, Booleans and dates do not depend on the language; the file is UTF-8 without a byte order mark.
+- `DataExchange.Export.Run` refuses a definition the JSON writer cannot write with `PreconditionFailed` on `dataExchDefCode` before any write: another File Type, a column without a name, a Path containing `[` or `@`, columns of one list with different parent paths, one name used twice in the same place, and a further line definition without a mapping. A Decimal or Boolean value that cannot be read fails with `BusinessCentralError` and rolls back.
+- New test codeunit 96273 `DataExch Json Writer 302 ori` and test permission set 96293 `Att302 CompInfo ori`.
+
+### Changed
+- `lineFilters` and the header checks of #303 also apply to codeunit 10035207; the refusal for other writers names both codeunits.
+- The refusal of a Json definition without a writer names codeunit 10035207 in `nextStep`.
+
 ## [Unreleased] — #303
 
 ### Added

@@ -178,7 +178,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
             Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TableMismatchErr, TableId, DefCode, DataExchMapping."Table ID"), TableParameter, Format(TableId, 0, 9),
                 StrSubstNo(TableMismatchExpectedLbl, DataExchMapping."Table ID"), TableMismatchNextStepLbl);
         if (DataExchDef."Reading/Writing Codeunit" = 0) and (DataExchDef."Reading/Writing XMLport" = 0) then
-            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoWriterErr, DefCode), 'dataExchDefCode', DefCode, WriterExpectedLbl, CompleteDefinitionLbl);
+            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoWriterErr, DefCode), 'dataExchDefCode', DefCode, WriterExpectedLbl, WriterNextStep(DataExchDef));
+        CheckJsonDefinition(Argument, DataExchDef, DataExchMapping);
         // With lineFilters the writer check of CheckLineFilters answers for every unsupported writer.
         if (not HasLineFilters) and (not GuiAllowed()) and (DataExchDef."Reading/Writing Codeunit" = 0) and
            (DataExchDef."Reading/Writing XMLport" in [Xmlport::"Export Generic CSV", Xmlport::"Export Generic Fixed Width"])
@@ -227,6 +228,30 @@ codeunit 10035140 "DataExch Export Mgt ori"
         else
             Deliver(Argument, TempBlob, StorageSetup, Connector, Path, HasStorage, Inline, true, ResponseJson);
         RequestMgt.RespondSuccess(Argument, ResponseJson);
+    end;
+
+    // Every problem of the definition is collected, so the caller can correct them in one round.
+    local procedure CheckJsonDefinition(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; MainMapping: Record "Data Exch. Mapping")
+    var
+        JsonWriter: Codeunit "DataExch Json Writer ori";
+        Problem: Text;
+        JsonExpectedLbl: Label 'a definition with File Type Json where every line definition has a mapping and every column its own place in the file', Comment = 'is-IS=skilgreining með skráargerðinni (File Type) Json þar sem hver línuskilgreining hefur vörpun og hver dálkur sinn stað í skránni';
+        JsonNextStepLbl: Label 'Correct what the error names in the Data Exchange definition (File Type, mapping, or Path and Name of the column), then retry. DataExchange.Definition.Get shows the definition.', Comment = 'is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, vörpun, eða Path og Name dálksins) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.';
+    begin
+        // Without a mapping the line that is run is unknown; FindExportMapping has refused the call.
+        if (DataExchDef."Reading/Writing Codeunit" <> Codeunit::"DataExch Json Writer ori") or (MainMapping."Table ID" = 0) then
+            exit;
+        foreach Problem in JsonWriter.FindProblems(DataExchDef, MainMapping."Data Exch. Line Def Code") do
+            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problem, 'dataExchDefCode', DataExchDef.Code, JsonExpectedLbl, JsonNextStepLbl);
+    end;
+
+    local procedure WriterNextStep(DataExchDef: Record "Data Exch. Def"): Text
+    var
+        JsonWriterNextStepLbl: Label 'Set Reading/Writing Codeunit of the definition to 10035207 DataExch Json Writer, then retry.', Comment = 'is-IS=Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035207, DataExch Json Writer, og reyndu svo aftur.';
+    begin
+        if DataExchDef."File Type" = DataExchDef."File Type"::Json then
+            exit(JsonWriterNextStepLbl);
+        exit(CompleteDefinitionLbl);
     end;
 
     // Reads the shape of lineFilters. JSON null counts as omitted; every problem names lineFilters.
@@ -302,7 +327,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
     end;
 
     /// <summary>
-    /// Checks the line definitions that Export Generic XML writes besides the one that is run ("further
+    /// Checks the line definitions that Export Generic XML and the JSON writer write besides the one that is run ("further
     /// lines"): the writer, the lineFilters items, the permissions, the views and the records. It runs
     /// before any write.
     /// </summary>
@@ -321,12 +346,12 @@ codeunit 10035140 "DataExch Export Mgt ori"
         LineCode: Code[20];
         AppliedView: Text;
         Index: Integer;
-        WriterFiltersErr: Label 'The writer of definition %1 does not support lineFilters. Only writing codeunit 1283 Export Generic XML does.', Comment = '%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeining 1283, Export Generic XML, gerir það.';
-        WriterFiltersExpectedLbl: Label 'a definition with Reading/Writing Codeunit 1283', Comment = 'is-IS=skilgreining með Reading/Writing Codeunit 1283';
-        WriterFiltersNextStepLbl: Label 'Remove lineFilters, or use a definition written by codeunit 1283.', Comment = 'is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283 skrifar.';
+        WriterFiltersErr: Label 'The writer of definition %1 does not support lineFilters. Only writing codeunits 1283 Export Generic XML and 10035207 DataExch Json Writer do.', Comment = '%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283, Export Generic XML, og 10035207, DataExch Json Writer, gera það.';
+        WriterFiltersExpectedLbl: Label 'a definition with Reading/Writing Codeunit 1283 or 10035207', Comment = 'is-IS=skilgreining með Reading/Writing Codeunit 1283 eða 10035207';
+        WriterFiltersNextStepLbl: Label 'Remove lineFilters, or use a definition written by codeunit 1283 or 10035207.', Comment = 'is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283 eða 10035207 skrifar.';
     begin
         Clear(TableFilters);
-        if DataExchDef."Reading/Writing Codeunit" <> Codeunit::"Export Generic XML" then begin
+        if not (DataExchDef."Reading/Writing Codeunit" in [Codeunit::"Export Generic XML", Codeunit::"DataExch Json Writer ori"]) then begin
             if not HasLineFilters then
                 exit(true);
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(WriterFiltersErr, DataExchDef.Code), 'lineFilters', Format(DataExchDef."Reading/Writing Codeunit", 0, 9), WriterFiltersExpectedLbl, WriterFiltersNextStepLbl);
@@ -339,6 +364,10 @@ codeunit 10035140 "DataExch Export Mgt ori"
         // Every permission is checked before a further table is read or counted.
         foreach LineCode in FurtherLines.Keys() do
             if Reader.RespondIfTablePermissionDenied(Argument, FurtherLines.Get(LineCode), false) then
+                exit(false);
+        // The JSON writer looks up the filter of every further line in table 1233.
+        if (DataExchDef."Reading/Writing Codeunit" = Codeunit::"DataExch Json Writer ori") and (FurtherLines.Count() > 0) then
+            if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch. Table Filter", false) then
                 exit(false);
         if HasLineFilters then
             if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch. Table Filter", true) then

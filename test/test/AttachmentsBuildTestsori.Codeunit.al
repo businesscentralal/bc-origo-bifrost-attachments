@@ -54,7 +54,7 @@ codeunit 96274 "Attachments Build Tests ori"
         LibraryAssert.AreEqual('export data exchange definition, dump definition', Actual.Get(2), 'Exact English discovery text 2.');
         LibraryAssert.AreEqual('Use for the definition header by default, XML with inline true, or an XML file with storageCode and path. Both XML destinations may be requested.', Actual.Get(3), 'Exact English discovery text 3.');
         LibraryAssert.AreEqual('Exports records with a Generic Export definition and writes the file to storage, stages it or returns it inline.', Actual.Get(4), 'Exact English discovery text 4.');
-        LibraryAssert.AreEqual('data exchange export, export records to file, export csv, generic export, export to storage, export to staging', Actual.Get(5), 'Exact English discovery text 5.');
+        LibraryAssert.AreEqual('data exchange export, export records to file, export csv, generic export, export to storage, export to staging, export json', Actual.Get(5), 'Exact English discovery text 5.');
         LibraryAssert.AreEqual(ExportRunSelectionTok, Actual.Get(6), 'Exact English discovery text 6.');
         LibraryAssert.AreEqual('Creates or updates a Data Exchange Type and requires an import definition.', Actual.Get(7), 'Exact English discovery text 7.');
         LibraryAssert.AreEqual('data exchange type, incoming document type, set definition', Actual.Get(8), 'Exact English discovery text 8.');
@@ -99,7 +99,7 @@ codeunit 96274 "Attachments Build Tests ori"
         LibraryAssert.AreEqual('flytja út skilgreiningu gagnaskipta, afrita skilgreiningu', Actual.Get(2), 'Exact Icelandic discovery text 2.');
         LibraryAssert.AreEqual('Notaðu fyrir haus skilgreiningar sjálfgefið, XML með inline true eða XML-skrá með storageCode og path. Biðja má um báða áfangastaði XML.', Actual.Get(3), 'Exact Icelandic discovery text 3.');
         LibraryAssert.AreEqual('Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu, vistar hana tímabundið eða skilar henni innfellt.', Actual.Get(4), 'Exact Icelandic discovery text 4.');
-        LibraryAssert.AreEqual('útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu', Actual.Get(5), 'Exact Icelandic discovery text 5.');
+        LibraryAssert.AreEqual('útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu, flytja út json', Actual.Get(5), 'Exact Icelandic discovery text 5.');
         // #157: caller-facing selection text must translate; only public help chapters stay English.
         LibraryAssert.AreEqual('Keyrir skilgreiningu fyrir almennan útflutning á töflusýn eða lista af SystemId-auðkennum færslna og afhendir skrána; notaðu DataExchange.PaymentExport.Run fyrir greiðsluskrár.', Actual.Get(6), 'Exact Icelandic discovery text 6.');
         LibraryAssert.AreEqual('Stofnar eða uppfærir gerð gagnaskipta og krefst innflutningsskilgreiningar.', Actual.Get(7), 'Exact Icelandic discovery text 7.');

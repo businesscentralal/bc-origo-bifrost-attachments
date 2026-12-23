@@ -386,7 +386,7 @@ object carries the mandatory ` ori` affix.
 
 `DataExchange.Export.Run` accepts Generic Export definitions only (import definitions are refused, payment definitions point to `DataExchange.PaymentExport.Run`), `tableId`/`tableName` must be the mapping table, and the `tableView` is validated by Foundation like `Data.Records.Get`.
 
-A definition written by codeunit 1283 `Export Generic XML` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
+A definition written by codeunit 1283 `Export Generic XML` or 10035207 `DataExch Json Writer` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
 
 ```json
 {"dataExchDefCode":"INV-XML","lineDef":"DETAIL","tableId":113,"tableView":"WHERE(Document No.=FILTER(103035))","lineFilters":[{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}],"output":"staged"}
@@ -398,6 +398,22 @@ A definition written by codeunit 1283 `Export Generic XML` can have more line de
 - The caller needs read permission to the table of every line definition and, with `lineFilters`, write permission to table 1233 `Data Exch. Table Filter`.
 - The standard mapping codeunit 1269 applies the filter; another mapping codeunit must read "Table Filters" itself. Other writers refuse `lineFilters`.
 - Export several documents with one call each.
+
+#### JSON files
+
+For a JSON file, set File Type Json and Reading/Writing Codeunit 10035207 `DataExch Json Writer` on the Generic Export definition. A Header line definition on Company Information with the column `/Export/CompanyName`, and a Detail line definition on Cust. Ledger Entry with the columns `/Export/Row/CustomerNo` and `/Export/Row/RemainingAmount`, give:
+
+```json
+{"Export":{"CompanyName":"CRONUS","Row":[{"CustomerNo":"10000","RemainingAmount":366.15}]}}
+```
+
+- Names come from the column's Path, split on `/` with empty parts dropped. The last part is the property name. A Path without a name (blank, `/` or `//`) uses the column Name.
+- A Header or Footer line definition writes its first line as properties; the parts before the name are nested objects. The line definition that is run and every further Detail line definition write a list: the part before the name is the list, earlier parts are nested objects, and without one the line definition code names the list.
+- Decimal gives a JSON number and Boolean gives `true` or `false`, both read in format 9, so a Data Format or transformation rule on such a column must give format 9 text. Text, Date and DateTime give a string as mapped. A Text column on a number, date or option field follows the session language.
+- An empty value is `""` for Text and `null` for the other types, where a value of only spaces counts as empty. With Export If Not Blank the property is left out.
+- The file is always UTF-8 without a byte order mark. File Encoding, Data Line Tag and Namespace are ignored.
+- Refused before any write with `PreconditionFailed` on `dataExchDefCode`: another File Type, a column with neither Path nor Name, a Path containing `[` or `@`, columns of one list with different parent paths, one name used twice in the same place, and another line definition without a mapping.
+- With more than one line definition the caller also needs read permission to table 1233 `Data Exch. Table Filter`. A further line definition that selects no records fails the call.
 
 `DataExchange.Definition.Delete` is disabled (#211, Gunnar's decision 05.11.2026): `IsEnabled` is false and every call is refused with `PreconditionFailed` (parameter `type`) in 1033 and 1039 without deleting anything; delete Data Exchange definitions in Business Central. The enum value is kept, so there is no breaking change. `DataExchange.Definition.Import` refuses an existing code unless `overwrite` is true.
 
