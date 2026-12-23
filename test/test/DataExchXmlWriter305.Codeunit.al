@@ -252,8 +252,12 @@ codeunit 96271 "DataExch Xml Writer 305 ori"
         DataExchDef.Modify();
         AssertRefused(Request, LineFiltersTok, HeaderCode, HeaderCode);
 
+        // JSON needs a place of its own for every name.
         ColumnDef.SetRange("Data Exch. Def Code", DataExchDef.Code);
+        ColumnDef.SetRange("Data Exch. Line Def Code", LinesCode);
         ColumnDef.ModifyAll(Path, '');
+        SetPath(DataExchDef.Code, RootCode, 1, '/Root');
+        SetPath(DataExchDef.Code, RootCode, 2, '/Company');
         DataExchDef."File Type" := DataExchDef."File Type"::Json;
         DataExchDef."Reading/Writing Codeunit" := Codeunit::"DataExch Json Writer ori";
         DataExchDef.Modify();
@@ -742,10 +746,15 @@ codeunit 96271 "DataExch Xml Writer 305 ori"
     var
         Target: Record "DataExch Test Target ori";
     begin
+        SetLineCodes();
+        Target.DeleteAll();
+    end;
+
+    local procedure SetLineCodes()
+    begin
         RootCode := 'AROOT';
         HeaderCode := 'HEADER';
         LinesCode := 'LINES';
-        Target.DeleteAll();
     end;
 
     // Two customers as headers; R1 and R3 belong to the first one, R2 to the second.
@@ -1042,7 +1051,8 @@ codeunit 96271 "DataExch Xml Writer 305 ori"
         FieldMapping: Record "Data Exch. Field Mapping";
         DefCode: Code[20];
     begin
-        Initialize();
+        // The restrictive test starts without rights to the test target.
+        SetLineCodes();
         CompanyInformation.Get();
         CompanyInformation.Name := 'Test 305';
         CompanyInformation.Modify();
