@@ -54,8 +54,10 @@ codeunit 10035207 "DataExch Json Writer ori"
             until DataExchLineDef.Next() = 0;
     end;
 
-    // The first mapping is the one that is run; table 0 counts as no mapping.
-    local procedure HasMapping(DataExchLineDef: Record "Data Exch. Line Def"): Boolean
+    /// <summary>Tells whether a line definition has a mapping to a table. Shared with the CSV writer.</summary>
+    /// <param name="DataExchLineDef">The line definition.</param>
+    /// <returns>True when its first mapping, the one that is run, names a table; table 0 counts as no mapping.</returns>
+    procedure HasMapping(DataExchLineDef: Record "Data Exch. Line Def"): Boolean
     var
         DataExchMapping: Record "Data Exch. Mapping";
     begin
@@ -212,10 +214,24 @@ codeunit 10035207 "DataExch Json Writer ori"
         DataExch.Modify(true);
     end;
 
-    // Maps the line definition in its own entry, as codeunit 1283 does, and deletes the entry afterwards.
     local procedure WriteFurtherLine(var DataExch: Record "Data Exch."; DataExchLineDef: Record "Data Exch. Line Def"; IsList: Boolean; Root: JsonObject)
     var
         LineDataExch: Record "Data Exch.";
+    begin
+        MapFurtherLine(DataExch, DataExchLineDef, LineDataExch);
+        WriteFields(LineDataExch, IsList, Root);
+        LineDataExch.Delete(true);
+    end;
+
+    /// <summary>
+    /// Maps a line definition that is not run in its own entry, as codeunit 1283 does. Shared with the CSV writer.
+    /// The caller writes the fields of the entry and then deletes it with <c>Delete(true)</c>.
+    /// </summary>
+    /// <param name="DataExch">The entry of the export; gives the table filters.</param>
+    /// <param name="DataExchLineDef">The line definition to map; it has a mapping.</param>
+    /// <param name="LineDataExch">Returns the inserted entry with the mapped fields.</param>
+    procedure MapFurtherLine(var DataExch: Record "Data Exch."; DataExchLineDef: Record "Data Exch. Line Def"; var LineDataExch: Record "Data Exch.")
+    var
         DataExchMapping: Record "Data Exch. Mapping";
     begin
         DataExchMapping.ReadIsolation := IsolationLevel::ReadCommitted;
@@ -224,6 +240,7 @@ codeunit 10035207 "DataExch Json Writer ori"
         DataExchMapping.SetRange("Data Exch. Line Def Code", DataExchLineDef.Code);
         DataExchMapping.FindFirst();
 
+        Clear(LineDataExch);
         LineDataExch.Init();
         LineDataExch."Data Exch. Def Code" := DataExchLineDef."Data Exch. Def Code";
         LineDataExch."Data Exch. Line Def Code" := DataExchLineDef.Code;
@@ -237,8 +254,6 @@ codeunit 10035207 "DataExch Json Writer ori"
             Codeunit.Run(Codeunit::"Export Mapping", LineDataExch);
         if DataExchMapping."Post-Mapping Codeunit" > 0 then
             Codeunit.Run(DataExchMapping."Post-Mapping Codeunit", LineDataExch);
-        WriteFields(LineDataExch, IsList, Root);
-        LineDataExch.Delete(true);
     end;
 
     // The filter of the table in table 1233 wins; a line on the table that is run takes the main selection.

@@ -265,3 +265,5 @@ Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Stor
 #303 (22.12.2026, Óinn worker-36): test codeunit **96299** `DataExch Line Filter 303 ori`; test permission set **96292** `Att303 TblFilter ori` (codeunit 96292 belongs to #282). No new product objects.
 
 #302 (23.12.2026, Nár worker-26): codeunit **10035207** `DataExch Json Writer ori` (next free codeunit 10035208); test codeunit **96273** `DataExch Json Writer 302 ori`; test permission set **96293** `Att302 CompInfo ori` (codeunit 96293 belongs to #282).
+
+#304 (23.12.2026, Óinn worker-36): codeunit **10035208** `DataExch Csv Writer ori` (next free codeunit 10035209); test codeunit **96272** `DataExch Csv Writer 304 ori`. It maps further lines with `MapFurtherLine` of 10035207.
