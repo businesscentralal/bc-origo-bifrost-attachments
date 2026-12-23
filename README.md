@@ -386,7 +386,7 @@ object carries the mandatory ` ori` affix.
 
 `DataExchange.Export.Run` accepts Generic Export definitions only (import definitions are refused, payment definitions point to `DataExchange.PaymentExport.Run`), `tableId`/`tableName` must be the mapping table, and the `tableView` is validated by Foundation like `Data.Records.Get`.
 
-A definition written by codeunit 1283 `Export Generic XML`, 10035207 `DataExch Json Writer` or 10035208 `DataExch Csv Writer` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
+A definition written by codeunit 1283 `Export Generic XML`, 10035207 `DataExch Json Writer`, 10035208 `DataExch Csv Writer` or 10035209 `DataExch Xml Writer` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
 
 ```json
 {"dataExchDefCode":"INV-XML","lineDef":"DETAIL","tableId":113,"tableView":"WHERE(Document No.=FILTER(103035))","lineFilters":[{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}],"output":"staged"}
@@ -397,7 +397,37 @@ A definition written by codeunit 1283 `Export Generic XML`, 10035207 `DataExch J
 - Line definitions on the same table share one filter: name all of them with the same `tableView`, or none.
 - The caller needs read permission to the table of every line definition and, with `lineFilters`, write permission to table 1233 `Data Exch. Table Filter`.
 - The standard mapping codeunit 1269 applies the filter; another mapping codeunit must read "Table Filters" itself. Other writers refuse `lineFilters`.
-- Export several documents with one call each.
+- Export several documents with one call each, or as [one XML file with several headers](#xml-files-with-several-headers).
+
+#### XML files with several headers
+
+Codeunit 1283 writes one header per file. For several headers, each with only its own lines, set File Type Xml and Reading/Writing Codeunit 10035209 `DataExch Xml Writer`:
+
+| Line definition | Parent Code | Data Line Tag | Columns (Path) | Field mapping |
+|---|---|---|---|---|
+| `ROOT` (Header) | | | `/Invoices`, `/Invoices/Company` | Company Information |
+| `HEADER` (Header) | | `/Invoices` | `/Invoice/No` | table 112, field 3 `No.` |
+| `LINES` (Detail) | `HEADER` | `/Invoices/Invoice` | blank Path (the key), `/Line/ItemNo` | table 113, field 3 `Document No.` with Target Table ID 112 and Target Field ID 3; field 6 `No.` |
+
+```json
+{"dataExchDefCode":"INVOICES-XML","lineDef":"LINES","tableId":113,"tableView":"WHERE(Document No.=FILTER(103034|103035))","lineFilters":[{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103034|103035))"}],"output":"staged"}
+```
+
+```xml
+<Invoices><Company>CRONUS</Company><Invoice><No>103034</No><Line><ItemNo>1000</ItemNo></Line></Invoice><Invoice><No>103035</No><Line><ItemNo>1001</ItemNo></Line></Invoice></Invoices>
+```
+
+- Exactly one line definition has a blank Data Line Tag and a blank Parent Code. It writes the root and is not the one that is run.
+- Parent Code names the line definition of the header. Target Table ID and Target Field ID on the field mapping of the key name the key field of the header, which the header must map to a column too. Several such mappings are one composite key, and all must match. A key column with a blank Path is not written.
+- The pages of Business Central show no Target fields. Set them by importing the definition with `DataExchange.Definition.Import`; `DataExchange.Definition.Get` returns `parentCode`, `targetTableId` and `targetFieldId`.
+- The first part of the column paths is the element written once per record, so all columns of a line definition share it. Data Line Tag of linked lines is the header's Data Line Tag plus that element, or an element below it that a column of the header writes.
+- Order: root, headers, other line definitions, then the line definition that is run. Headers and lines keep the order of their selections, and the codes of the line definitions do not matter.
+- The headers come from their `lineFilters` item, or from the main selection when they are on the table that is run. Without an item on another table, more than one record is refused. The root and a header without linked lines write one record. `recordCount` counts the main selection.
+- A header without lines is written. A selected line without a selected header, and two selected headers with the same key, are refused with `PreconditionFailed` on `lineFilters` before any write.
+- A definition that cannot be written is refused with `PreconditionFailed` on `dataExchDefCode` before any write, with all problems in one answer: another File Type, no root or more than one, a missing mapping, a Parent Code that is unknown, is the root or is linked itself, a key that is missing or does not fit the header, and the path and tag rules above.
+- A Data Line Tag that the file does not have, and mapped keys that differ (for example because of a transformation rule), fail the call and roll back. Codeunit 1283 leaves such lines out without an error.
+- Declaration, Namespace, attributes in Path and Export If Not Blank work as with codeunit 1283. Event subscribers of codeunit 1283 are not called. The caller also needs read permission to table 1233 `Data Exch. Table Filter`.
+- Definitions with codeunit 1283 keep their writer and their file. The JSON and CSV writers and codeunit 1283 ignore Parent Code.
 
 #### JSON files
 

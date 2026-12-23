@@ -357,7 +357,7 @@ codeunit 10035138 "Data Exchange Query ori"
         Row: JsonObject;
     begin
         LineDef.ReadIsolation := IsolationLevel::ReadCommitted;
-        LineDef.SetLoadFields(Code, Name, "Column Count", "Data Line Tag", Namespace);
+        LineDef.SetLoadFields(Code, Name, "Column Count", "Data Line Tag", Namespace, "Parent Code");
         LineDef.SetRange("Data Exch. Def Code", DefCode);
         if LineDef.FindSet() then
             repeat
@@ -367,6 +367,7 @@ codeunit 10035138 "Data Exchange Query ori"
                 Row.Add('columnCount', LineDef."Column Count");
                 Row.Add('dataLineTag', LineDef."Data Line Tag");
                 Row.Add('namespace', LineDef.Namespace);
+                Row.Add('parentCode', LineDef."Parent Code");
                 Rows.Add(Row);
             until LineDef.Next() = 0;
     end;
@@ -425,7 +426,7 @@ codeunit 10035138 "Data Exchange Query ori"
         Row: JsonObject;
     begin
         FieldMapping.ReadIsolation := IsolationLevel::ReadCommitted;
-        FieldMapping.SetLoadFields("Column No.", "Field ID", Optional, Multiplier, "Overwrite Value", "Transformation Rule");
+        FieldMapping.SetLoadFields("Column No.", "Field ID", Optional, Multiplier, "Overwrite Value", "Transformation Rule", "Target Table ID", "Target Field ID");
         FieldMapping.SetRange("Data Exch. Def Code", DefCode);
         FieldMapping.SetRange("Data Exch. Line Def Code", LineDefCode);
         FieldMapping.SetRange("Table ID", TableId);
@@ -439,6 +440,8 @@ codeunit 10035138 "Data Exchange Query ori"
                 Row.Add('multiplier', FieldMapping.Multiplier);
                 Row.Add('overwriteValue', FieldMapping."Overwrite Value");
                 Row.Add('transformationRule', FieldMapping."Transformation Rule");
+                Row.Add('targetTableId', FieldMapping."Target Table ID");
+                Row.Add('targetFieldId', FieldMapping."Target Field ID");
                 Rows.Add(Row);
             until FieldMapping.Next() = 0;
     end;

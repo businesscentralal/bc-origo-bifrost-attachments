@@ -116,7 +116,10 @@ codeunit 96213 "Data Exch Discovery Tests"
         LibraryAssert.AreEqual(LineATok, ReadObjText(Definition, 'code'), 'line defs ordered by code');
         LibraryAssert.AreEqual('Ntry', ReadObjText(Definition, 'dataLineTag'), 'dataLineTag');
         LibraryAssert.AreEqual('urn:test', ReadObjText(Definition, 'namespace'), 'namespace');
+        LibraryAssert.IsTrue(Definition.Contains('parentCode'), 'parentCode is returned when unset');
+        LibraryAssert.AreEqual('', ReadObjText(Definition, 'parentCode'), 'parentCode blank when unset');
         LibraryAssert.AreEqual(LineBTok, ReadObjText(ReadRow(LineDefs, 1), 'code'), 'second line def');
+        LibraryAssert.AreEqual(LineATok, ReadObjText(ReadRow(LineDefs, 1), 'parentCode'), 'parentCode');
 
         ColumnDefs := ReadArray(DataObject, 'columnDefs');
         LibraryAssert.AreEqual(2, ColumnDefs.Count(), 'two columns');
@@ -146,6 +149,12 @@ codeunit 96213 "Data Exch Discovery Tests"
         LibraryAssert.AreEqual(1, ReadObjInt(Definition, 'fieldId'), 'fieldId');
         LibraryAssert.AreEqual('No.', ReadObjText(Definition, 'fieldName'), 'fieldName');
         LibraryAssert.AreEqual(2.0, ReadObjDec(Definition, 'multiplier'), 'multiplier');
+        LibraryAssert.IsTrue(Definition.Contains('targetTableId') and Definition.Contains('targetFieldId'), 'targets are returned when unset');
+        LibraryAssert.AreEqual(0, ReadObjInt(Definition, 'targetTableId'), 'targetTableId 0 when unset');
+        LibraryAssert.AreEqual(0, ReadObjInt(Definition, 'targetFieldId'), 'targetFieldId 0 when unset');
+        Definition := ReadRow(FieldMappings, 1);
+        LibraryAssert.AreEqual(Database::Vendor, ReadObjInt(Definition, 'targetTableId'), 'targetTableId');
+        LibraryAssert.AreEqual(3, ReadObjInt(Definition, 'targetFieldId'), 'targetFieldId');
 
         Clear(RequestJson);
         RequestJson.Add('type', 'Generic Import');
@@ -464,6 +473,7 @@ codeunit 96213 "Data Exch Discovery Tests"
         LineDef."Data Exch. Def Code" := DefCodeTok;
         LineDef.Code := LineBTok;
         LineDef.Name := 'Line B';
+        LineDef."Parent Code" := LineATok;
         LineDef.Insert();
 
         LineDef.Init();
@@ -519,6 +529,8 @@ codeunit 96213 "Data Exch Discovery Tests"
         FieldMapping."Field ID" := 2;
         FieldMapping.Optional := true;
         FieldMapping.Multiplier := 1;
+        FieldMapping."Target Table ID" := Database::Vendor;
+        FieldMapping."Target Field ID" := 3;
         FieldMapping.Insert();
 
         FieldMapping.Init();

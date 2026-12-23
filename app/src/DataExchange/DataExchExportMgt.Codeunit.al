@@ -203,6 +203,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoRecordsErr, SourceRef.Number()), 'tableView', TableView, NoRecordsExpectedLbl, NoRecordsNextStepLbl);
             exit;
         end;
+        if not CheckLinkedRecords(Argument, DataExchDef, DataExchMapping, SourceRef.GetView(), TableFilters) then
+            exit;
         if HasStorage then
             if not CheckDestination(Argument, StorageSetup, Path) then
                 exit;
@@ -235,11 +237,14 @@ codeunit 10035140 "DataExch Export Mgt ori"
     var
         CsvWriter: Codeunit "DataExch Csv Writer ori";
         JsonWriter: Codeunit "DataExch Json Writer ori";
+        XmlWriter: Codeunit "DataExch Xml Writer ori";
         Problem: Text;
         CsvExpectedLbl: Label 'a definition with File Type Variable Text and a Column Separator, where every line definition has a mapping and a Column Count that covers its columns', Comment = 'is-IS=skilgreining með skráargerðinni (File Type) Variable Text og dálkaskiltákni (Column Separator) þar sem hver línuskilgreining hefur vörpun og dálkafjölda (Column Count) sem nær yfir dálka hennar';
         CsvNextStepLbl: Label 'Correct what the error names in the Data Exchange definition (File Type, Column Separator, mapping or Column Count), then retry. DataExchange.Definition.Get shows the definition.', Comment = 'is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, Column Separator, vörpun eða Column Count) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.';
         JsonExpectedLbl: Label 'a definition with File Type Json where every line definition has a mapping and every column its own place in the file', Comment = 'is-IS=skilgreining með skráargerðinni (File Type) Json þar sem hver línuskilgreining hefur vörpun og hver dálkur sinn stað í skránni';
         JsonNextStepLbl: Label 'Correct what the error names in the Data Exchange definition (File Type, mapping, or Path and Name of the column), then retry. DataExchange.Definition.Get shows the definition.', Comment = 'is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, vörpun, eða Path og Name dálksins) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.';
+        XmlExpectedLbl: Label 'a definition with File Type Xml, one root line definition, a mapping on every line definition, and Parent Code with a key mapping on the lines of a header', Comment = 'is-IS=skilgreining með skráargerðinni (File Type) Xml, einni rótarlínuskilgreiningu, vörpun á hverri línuskilgreiningu og Parent Code með lykilvörpun á línum hauss';
+        XmlNextStepLbl: Label 'Correct what the error names in the Data Exchange definition, then retry. DataExchange.Definition.Get shows the definition; Target Table ID and Target Field ID are set by importing it with DataExchange.Definition.Import.', Comment = 'is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna; Target Table ID og Target Field ID eru stillt með því að flytja hana inn með DataExchange.Definition.Import.';
     begin
         // Without a mapping the line that is run is unknown; FindExportMapping has refused the call.
         if MainMapping."Table ID" = 0 then
@@ -251,7 +256,29 @@ codeunit 10035140 "DataExch Export Mgt ori"
             Codeunit::"DataExch Csv Writer ori":
                 foreach Problem in CsvWriter.FindProblems(DataExchDef, MainMapping."Data Exch. Line Def Code") do
                     Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problem, 'dataExchDefCode', DataExchDef.Code, CsvExpectedLbl, CsvNextStepLbl);
+            Codeunit::"DataExch Xml Writer ori":
+                foreach Problem in XmlWriter.FindProblems(DataExchDef, MainMapping."Data Exch. Line Def Code") do
+                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problem, 'dataExchDefCode', DataExchDef.Code, XmlExpectedLbl, XmlNextStepLbl);
         end;
+    end;
+
+    // The key fields of linked headers and lines are compared before any write, so the answer names lineFilters.
+    local procedure CheckLinkedRecords(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; MainMapping: Record "Data Exch. Mapping"; MainView: Text; TableFilters: Dictionary of [Integer, Text]): Boolean
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        XmlWriter: Codeunit "DataExch Xml Writer ori";
+        ProblemLines: List of [Code[20]];
+        Problems: List of [Text];
+        Index: Integer;
+        LinkedExpectedLbl: Label 'exactly one selected header for every selected line, and a key of its own for every header', Comment = 'is-IS=nákvæmlega einn valinn haus fyrir hverja valda línu og eigin lykill fyrir hvern haus';
+        LinkedNextStepLbl: Label 'Select the same documents for the headers and for their lines with lineFilters and tableView, then retry.', Comment = 'is-IS=Veldu sömu skjöl fyrir hausana og línur þeirra með lineFilters og tableView og reyndu svo aftur.';
+    begin
+        if DataExchDef."Reading/Writing Codeunit" <> Codeunit::"DataExch Xml Writer ori" then
+            exit(true);
+        Problems := XmlWriter.FindSelectionProblems(MainMapping, MainView, TableFilters, ProblemLines);
+        for Index := 1 to Problems.Count() do
+            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problems.Get(Index), 'lineFilters', ProblemLines.Get(Index), LinkedExpectedLbl, LinkedNextStepLbl);
+        exit(not Reader.RespondIfErrors(Argument));
     end;
 
     // Names the writer of this app for the file type, or gives the other text when there is none.
@@ -342,7 +369,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
     end;
 
     /// <summary>
-    /// Checks the line definitions that Export Generic XML and the JSON writer write besides the one that is run ("further
+    /// Checks the line definitions that Export Generic XML and the writers of this app write besides the one that is run ("further
     /// lines"): the writer, the lineFilters items, the permissions, the views and the records. It runs
     /// before any write.
     /// </summary>
@@ -361,12 +388,12 @@ codeunit 10035140 "DataExch Export Mgt ori"
         LineCode: Code[20];
         AppliedView: Text;
         Index: Integer;
-        WriterFiltersErr: Label 'The writer of definition %1 does not support lineFilters. Only writing codeunits 1283 Export Generic XML, 10035207 DataExch Json Writer and 10035208 DataExch Csv Writer do.', Comment = '%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283 (Export Generic XML), 10035207 (DataExch Json Writer) og 10035208 (DataExch Csv Writer) gera það.';
-        WriterFiltersExpectedLbl: Label 'a definition with Reading/Writing Codeunit 1283, 10035207 or 10035208', Comment = 'is-IS=skilgreining með Reading/Writing Codeunit 1283, 10035207 eða 10035208';
-        WriterFiltersNextStepLbl: Label 'Remove lineFilters, or use a definition written by codeunit 1283, 10035207 or 10035208.', Comment = 'is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283, 10035207 eða 10035208 skrifar.';
+        WriterFiltersErr: Label 'The writer of definition %1 does not support lineFilters. Only writing codeunits 1283 Export Generic XML, 10035207 DataExch Json Writer, 10035208 DataExch Csv Writer and 10035209 DataExch Xml Writer do.', Comment = '%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283 (Export Generic XML), 10035207 (DataExch Json Writer), 10035208 (DataExch Csv Writer) og 10035209 (DataExch Xml Writer) gera það.';
+        WriterFiltersExpectedLbl: Label 'a definition with Reading/Writing Codeunit 1283, 10035207, 10035208 or 10035209', Comment = 'is-IS=skilgreining með Reading/Writing Codeunit 1283, 10035207, 10035208 eða 10035209';
+        WriterFiltersNextStepLbl: Label 'Remove lineFilters, or use a definition written by codeunit 1283, 10035207, 10035208 or 10035209.', Comment = 'is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283, 10035207, 10035208 eða 10035209 skrifar.';
     begin
         Clear(TableFilters);
-        if not (DataExchDef."Reading/Writing Codeunit" in [Codeunit::"Export Generic XML", Codeunit::"DataExch Json Writer ori", Codeunit::"DataExch Csv Writer ori"]) then begin
+        if not (DataExchDef."Reading/Writing Codeunit" in [Codeunit::"Export Generic XML", Codeunit::"DataExch Json Writer ori", Codeunit::"DataExch Csv Writer ori", Codeunit::"DataExch Xml Writer ori"]) then begin
             if not HasLineFilters then
                 exit(true);
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(WriterFiltersErr, DataExchDef.Code), 'lineFilters', Format(DataExchDef."Reading/Writing Codeunit", 0, 9), WriterFiltersExpectedLbl, WriterFiltersNextStepLbl);
@@ -380,8 +407,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
         foreach LineCode in FurtherLines.Keys() do
             if Reader.RespondIfTablePermissionDenied(Argument, FurtherLines.Get(LineCode), false) then
                 exit(false);
-        // The JSON and CSV writers look up the filter of every further line in table 1233.
-        if (DataExchDef."Reading/Writing Codeunit" in [Codeunit::"DataExch Json Writer ori", Codeunit::"DataExch Csv Writer ori"]) and (FurtherLines.Count() > 0) then
+        // The writers of this app look up the filter of every further line in table 1233.
+        if (DataExchDef."Reading/Writing Codeunit" in [Codeunit::"DataExch Json Writer ori", Codeunit::"DataExch Csv Writer ori", Codeunit::"DataExch Xml Writer ori"]) and (FurtherLines.Count() > 0) then
             if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch. Table Filter", false) then
                 exit(false);
         if HasLineFilters then
@@ -393,7 +420,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
             TableFilters.Set(FurtherLines.Get(FilterLines.Get(Index)), AppliedView);
         end;
         foreach LineCode in FurtherLines.Keys() do
-            if not CheckLineRecords(Argument, MainMapping, LineCode, FurtherLines.Get(LineCode), FilterLines.Contains(LineCode), TableFilters) then
+            if not CheckLineRecords(Argument, DataExchDef, MainMapping, LineCode, FurtherLines.Get(LineCode), FilterLines.Contains(LineCode), TableFilters) then
                 exit(false);
         exit(true);
     end;
@@ -517,20 +544,29 @@ codeunit 10035140 "DataExch Export Mgt ori"
                 ErrorJson.Replace('parameter', 'lineFilters');
     end;
 
-    local procedure CheckLineRecords(var Argument: Record "Message Argument ori"; MainMapping: Record "Data Exch. Mapping"; LineCode: Code[20]; TableId: Integer; HasItem: Boolean; TableFilters: Dictionary of [Integer, Text]): Boolean
+    local procedure CheckLineRecords(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; MainMapping: Record "Data Exch. Mapping"; LineCode: Code[20]; TableId: Integer; HasItem: Boolean; TableFilters: Dictionary of [Integer, Text]): Boolean
     var
         DataExchLineDef: Record "Data Exch. Line Def";
+        XmlWriter: Codeunit "DataExch Xml Writer ori";
         LineRef: RecordRef;
         IsHeader: Boolean;
+        IsLinkedHeader: Boolean;
         NoLineRecordsErr: Label 'No records of table %1 match the filter of line definition %2, so nothing was exported.', Comment = '%1 = table id, %2 = line definition code||is-IS=Engar færslur í töflu %1 passa við síu línuskilgreiningar %2 og því var ekkert flutt út.';
         NoLineRecordsNextStepLbl: Label 'Correct the tableView of this line definition in lineFilters, then retry.', Comment = 'is-IS=Leiðréttu tableView þessarar línuskilgreiningar í lineFilters og reyndu svo aftur.';
         SeveralHeadersErr: Label 'Line definition %1 writes one header record, but its selection in table %2 gives more than one.', Comment = '%1 = line definition code, %2 = table id||is-IS=Línuskilgreining %1 skrifar eina hausfærslu en val hennar í töflu %2 gefur fleiri en eina.';
         SeveralHeadersExpectedLbl: Label 'exactly one record for a header line definition', Comment = 'is-IS=nákvæmlega ein færsla fyrir línuskilgreiningu hauss';
         SeveralHeadersNextStepLbl: Label 'Send lineFilters with this lineDef and a tableView that selects one record. Export several documents with one call each.', Comment = 'is-IS=Sendu lineFilters með þessu lineDef og tableView sem velur eina færslu. Flyttu út fleiri skjöl með einu kalli fyrir hvert.';
+        UnfilteredHeadersErr: Label 'Line definition %1 is the header of linked lines and has no item in lineFilters, but table %2 has more than one record.', Comment = '%1 = line definition code, %2 = table id||is-IS=Línuskilgreining %1 er haus tengdra lína og hefur engan lið í lineFilters en tafla %2 hefur fleiri en eina færslu.';
+        UnfilteredHeadersExpectedLbl: Label 'an item of lineFilters that selects the headers', Comment = 'is-IS=liður í lineFilters sem velur hausana';
+        UnfilteredHeadersNextStepLbl: Label 'Send lineFilters with this lineDef and a tableView that selects the headers of the exported lines.', Comment = 'is-IS=Sendu lineFilters með þessu lineDef og tableView sem velur hausa línanna sem eru fluttar út.';
     begin
         DataExchLineDef.SetLoadFields("Line Type");
         DataExchLineDef.Get(MainMapping."Data Exch. Def Code", LineCode);
         IsHeader := DataExchLineDef."Line Type" in [DataExchLineDef."Line Type"::Header, DataExchLineDef."Line Type"::Footer];
+        // Only this writer keeps several headers apart; every other one writes the first.
+        if DataExchDef."Reading/Writing Codeunit" = Codeunit::"DataExch Xml Writer ori" then
+            IsLinkedHeader := XmlWriter.HasLinkedLines(DataExchDef.Code, LineCode);
+        IsHeader := IsHeader or IsLinkedHeader;
         // Without an item a line on the main table takes the main selection; the writer uses its first record.
         if not HasItem then
             if (not IsHeader) or (TableId = MainMapping."Table ID") then
@@ -543,8 +579,14 @@ codeunit 10035140 "DataExch Export Mgt ori"
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoLineRecordsErr, TableId, LineCode), 'lineFilters', LineCode, NoRecordsExpectedLbl, NoLineRecordsNextStepLbl);
             exit(false);
         end;
-        if (not IsHeader) or HasOneGroup(LineRef, MainMapping."Data Exch. Def Code", LineCode) then
+        if (not IsHeader) or (IsLinkedHeader and HasItem) then
             exit(true);
+        if HasOneGroup(LineRef, MainMapping."Data Exch. Def Code", LineCode) then
+            exit(true);
+        if IsLinkedHeader then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(UnfilteredHeadersErr, LineCode, TableId), 'lineFilters', LineCode, UnfilteredHeadersExpectedLbl, UnfilteredHeadersNextStepLbl);
+            exit(false);
+        end;
         Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(SeveralHeadersErr, LineCode, TableId), 'lineFilters', LineCode, SeveralHeadersExpectedLbl, SeveralHeadersNextStepLbl);
         exit(false);
     end;

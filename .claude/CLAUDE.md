@@ -267,3 +267,5 @@ Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Stor
 #302 (23.12.2026, Nár worker-26): codeunit **10035207** `DataExch Json Writer ori` (next free codeunit 10035208); test codeunit **96273** `DataExch Json Writer 302 ori`; test permission set **96293** `Att302 CompInfo ori` (codeunit 96293 belongs to #282).
 
 #304 (23.12.2026, Óinn worker-36): codeunit **10035208** `DataExch Csv Writer ori` (next free codeunit 10035209); test codeunit **96272** `DataExch Csv Writer 304 ori`. It maps further lines with `MapFurtherLine` of 10035207.
+
+#305 (23.12.2026, Nýráðr worker-27): codeunit **10035209** `DataExch Xml Writer ori` (next free codeunit 10035210); test codeunit **96271** `DataExch Xml Writer 305 ori`. It maps further lines with `MapFurtherLine` of 10035207 and writes columns as Base Application codeunit 1283 does; keep that output the same.

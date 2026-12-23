@@ -22,6 +22,7 @@ permissionsetextension 10035135 "Storage Full ori" extends "BIFROST Full ori"
         codeunit "Attachments Registration ori" = X,
         codeunit "Data Exchange Query ori" = X,
         codeunit "DataExch Csv Writer ori" = X,
+        codeunit "DataExch Xml Writer ori" = X,
         codeunit "DataExch Def Delete Impl ori" = X,
         codeunit "DataExch Def Export Impl ori" = X,
         codeunit "DataExch Def Install Impl ori" = X,
