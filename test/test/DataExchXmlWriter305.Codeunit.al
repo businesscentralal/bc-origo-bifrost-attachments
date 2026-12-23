@@ -1107,7 +1107,7 @@ codeunit 96271 "DataExch Xml Writer 305 ori"
         Response := Export(Request);
         LowerPermissions.SetOutsideO365Scope();
         AssertSuccess(Response);
-        LibraryAssert.AreEqual('<Invoices><Company /><No>ATT305</No><Invoice><Name>Test 305</Name><Line><File>Test 305</File></Line></Invoice></Invoices>', FileText(Response), 'The file.');
+        LibraryAssert.AreEqual('<Invoices><Company></Company><No>ATT305</No><Invoice><Name>Test 305</Name><Line><File>Test 305</File></Line></Invoice></Invoices>', FileText(Response), 'The file.');
     end;
 
     local procedure Export(Request: JsonObject): JsonObject

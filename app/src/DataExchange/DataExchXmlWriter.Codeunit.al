@@ -212,8 +212,8 @@ codeunit 10035209 "DataExch Xml Writer ori"
         FieldId: Integer;
     begin
         SourceRef.Open(MappedTable(DataExchLineDef));
-        // tableView validated by the caller
         if TableView <> '' then
+            // tableView validated by the caller
             SourceRef.SetView(TableView);
         SourceRef.ReadIsolation := IsolationLevel::ReadCommitted;
         if TempKeyMapping.FindSet() then
