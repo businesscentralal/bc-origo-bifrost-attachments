@@ -73,6 +73,7 @@ codeunit 10035183 "Storage Contract Parts ori"
         ExportTableLbl: Label 'The source table id; it must be the table of the definition mapping. Send it (or tableName), or recordIds.', Locked = true;
         ExportTableViewLbl: Label 'Optional Business Central table view on the source table, for example WHERE(No.=FILTER(10000..30000)). Validated like Data.Records.Get.', Locked = true;
         ExportRecordIdsLbl: Label 'SystemIds of the source records to export, 1 to 1000. Do not send with tableView.', Locked = true;
+        ExportLineFiltersLbl: Label 'Optional filters for the other line definitions of the file: an array of {"lineDef": "...", "tableView": "..."}, one item per line definition that is not run. Only for definitions with writing codeunit 1283 Export Generic XML. A header or footer line on another table must select exactly one record.', Locked = true;
         ExportLineDefLbl: Label 'Optional line definition whose mapping is used. Default: the first mapping of the definition.', Locked = true;
         EntryNoLbl: Label 'The Data Exchange entry number.', Locked = true;
         MappingLineDefLbl: Label 'Optional line definition whose mappings run alone. Default: every mapping of the definition.', Locked = true;
@@ -858,6 +859,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('tableView', 'string', false, ExportTableViewLbl));
                     Parameters.Add(ContractMgt.Parameter('recordIds', 'array', false, ExportRecordIdsLbl));
                     Parameters.Add(ContractMgt.Parameter('lineDef', 'string', false, ExportLineDefLbl));
+                    Parameters.Add(ContractMgt.Parameter('lineFilters', 'array', false, ExportLineFiltersLbl));
                     AddDeliveryParameters(Parameters, MessageType = 'DataExchange.Definition.Export');
                     Parameters.Add(ContractMgt.Parameter('output', 'string', false, 'Only value: staged (not case-sensitive). The file goes to your own Foundation staging instead of storage or inline, with no size cap of its own; never combined with storageCode, path, folderPath or inline true.'));
                     Parameters.Add(ContractMgt.Parameter('contentType', 'string', false, 'With output staged: the content type of the staged file, at most 100 characters. Default from the file type of the definition: application/xml, application/json, text/csv for Variable Text, otherwise application/octet-stream. Ignored without output.'));
@@ -1403,6 +1405,12 @@ codeunit 10035183 "Storage Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'output is not staged, output staged is combined with storageCode, path, folderPath or inline true. Nothing was written.', 'Follow nextStep.'));
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'output is sent empty or null.', 'Send output staged, or leave output out.'));
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'output or contentType is not a JSON string, or contentType is longer than 100 characters.', 'Send a string of at most 100 characters.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'lineFilters is not an array of at least one object, or lineDef or tableView in an item is not a JSON string or lineDef is longer than 20 characters.', 'Send [{"lineDef":"...","tableView":"..."}], or leave lineFilters out.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'An item of lineFilters has no lineDef or no tableView (parameter lineFilters).', 'Send both in every item.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'lineFilters names the line definition that is run or the same line definition twice, or line definitions on the same table do not all have the same tableView.', 'Follow nextStep.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidFilterField, 'The tableView of a lineFilters item names an unknown field (parameter lineFilters).', 'Correct the field name.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'lineFilters is sent for a writer other than codeunit 1283, names a line definition without a mapping, or matches no record; or a header or footer line definition selects more than one record (parameter lineFilters). Nothing was written.', 'Send a lineFilters item that selects exactly one header record.'));
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the table of a line definition of the file or, with lineFilters, cannot write table 1233 Data Exch. Table Filter (parameter tableId).', 'Ask an administrator for permission on the table.'));
         end;
         if MessageType = 'DataExchange.Import.Run' then begin
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The stagingId is unknown, used, or belongs to another user or company. All use the same staging refusal.', 'Stage the file again and use the returned stagingId.'));

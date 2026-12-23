@@ -386,6 +386,19 @@ object carries the mandatory ` ori` affix.
 
 `DataExchange.Export.Run` accepts Generic Export definitions only (import definitions are refused, payment definitions point to `DataExchange.PaymentExport.Run`), `tableId`/`tableName` must be the mapping table, and the `tableView` is validated by Foundation like `Data.Records.Get`.
 
+A definition written by codeunit 1283 `Export Generic XML` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
+
+```json
+{"dataExchDefCode":"INV-XML","lineDef":"DETAIL","tableId":113,"tableView":"WHERE(Document No.=FILTER(103035))","lineFilters":[{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}],"output":"staged"}
+```
+
+- A header or footer line definition writes one record. On another table it must select exactly one record, or one group with Data Exch. Field Grouping; otherwise the call is refused with `PreconditionFailed`. On the source table without an item it takes the first record of the selection.
+- A further Detail line definition without an item exports its whole table, or the selection when it is on the source table.
+- Line definitions on the same table share one filter: name all of them with the same `tableView`, or none.
+- The caller needs read permission to the table of every line definition and, with `lineFilters`, write permission to table 1233 `Data Exch. Table Filter`.
+- The standard mapping codeunit 1269 applies the filter; another mapping codeunit must read "Table Filters" itself. Other writers refuse `lineFilters`.
+- Export several documents with one call each.
+
 `DataExchange.Definition.Delete` is disabled (#211, Gunnar's decision 05.11.2026): `IsEnabled` is false and every call is refused with `PreconditionFailed` (parameter `type`) in 1033 and 1039 without deleting anything; delete Data Exchange definitions in Business Central. The enum value is kept, so there is no breaking change. `DataExchange.Definition.Import` refuses an existing code unless `overwrite` is true.
 
 Input problems are collected before any write with Foundation error codes and `parameter`, `received`, `expected` and `nextStep`. Multiple problems use `errors[]`. Database execution failures propagate through Foundation in the caller transaction; an `OmitCommit` chain must roll back as a unit. Only `process: true` commits, after the import and before the mappings run, so a processing error keeps the imported entry. `DataExchange.PaymentExport.Run` runs the base-app payment export, which commits its own steps.
