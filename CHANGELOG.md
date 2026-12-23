@@ -4,6 +4,18 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #304
+
+### Added
+- Writing codeunit 10035208 `DataExch Csv Writer ori`: a Generic Export definition with File Type Variable Text can produce a CSV file with `DataExchange.Export.Run` that follows File Encoding, Column Separator and Line Separator, doubles quotes, and writes the other Header, Detail and Footer line definitions as well as the one that is run. UTF-8 and UTF-16 have no byte order mark.
+- `DataExchange.Export.Run` refuses a definition the CSV writer cannot write with `PreconditionFailed` on `dataExchDefCode` before any write: another File Type, a missing or unusable Column Separator, a column number outside the Column Count, and a further line definition without a mapping. A value or separator with a letter that WINDOWS or MS-DOS cannot hold fails with `BusinessCentralError` and rolls back.
+- New test codeunit 96272 `DataExch Csv Writer 304 ori`.
+
+### Changed
+- `lineFilters` and the header checks of #303 also apply to codeunit 10035208; the refusal for other writers names the three codeunits.
+- For File Type Variable Text, the refusal of a definition without a writer and the refusal of an XMLport that needs an interactive client name codeunit 10035208 in `nextStep`. For File Type Json the second one names codeunit 10035207.
+- The help tells that codeunit 1276 with XMLport 1230 runs in the background, and what its file lacks. Existing definitions keep their writer and their file.
+
 ## [Unreleased] — #302
 
 ### Added

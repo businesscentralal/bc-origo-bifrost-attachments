@@ -386,7 +386,7 @@ object carries the mandatory ` ori` affix.
 
 `DataExchange.Export.Run` accepts Generic Export definitions only (import definitions are refused, payment definitions point to `DataExchange.PaymentExport.Run`), `tableId`/`tableName` must be the mapping table, and the `tableView` is validated by Foundation like `Data.Records.Get`.
 
-A definition written by codeunit 1283 `Export Generic XML` or 10035207 `DataExch Json Writer` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
+A definition written by codeunit 1283 `Export Generic XML`, 10035207 `DataExch Json Writer` or 10035208 `DataExch Csv Writer` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
 
 ```json
 {"dataExchDefCode":"INV-XML","lineDef":"DETAIL","tableId":113,"tableView":"WHERE(Document No.=FILTER(103035))","lineFilters":[{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}],"output":"staged"}
@@ -414,6 +414,24 @@ For a JSON file, set File Type Json and Reading/Writing Codeunit 10035207 `DataE
 - The file is always UTF-8 without a byte order mark. File Encoding, Data Line Tag and Namespace are ignored.
 - Refused before any write with `PreconditionFailed` on `dataExchDefCode`: another File Type, a column with neither Path nor Name, a Path containing `[` or `@`, columns of one list with different parent paths, one name used twice in the same place, and another line definition without a mapping.
 - With more than one line definition the caller also needs read permission to table 1233 `Data Exch. Table Filter`. A further line definition that selects no records fails the call.
+
+#### CSV files
+
+For a CSV file, set File Type Variable Text, File Encoding UTF-8 and Reading/Writing Codeunit 10035208 `DataExch Csv Writer` on the Generic Export definition. A Header line definition on Company Information and a Detail line definition on Cust. Ledger Entry give:
+
+```
+"CRONUS"
+"2851","10000","260.65"
+```
+
+- One field per column number from 1 to the Column Count of the line definition. A column number without a definition and an empty value are `""` in their own place, also with Export If Not Blank. Rows of different line definitions can have different lengths. Column captions are not written.
+- Every value is in double quotes, a quote inside a value is doubled, and a line break stays inside the quotes. Column Separator (also Custom) and Line Separator of the definition are used; every row ends with the line separator.
+- Order: other Header line definitions, the line definition that is run, other Detail and then other Footer line definitions, by code in each group. Another Header or Footer line definition writes its first line only. Send `lineDef` with the Detail line when the definition has Header or Footer lines.
+- File Encoding is followed: UTF-8 without a byte order mark, UTF-16 little-endian without a byte order mark, WINDOWS or MS-DOS. A value or separator with a letter that WINDOWS or MS-DOS cannot hold fails with `BusinessCentralError` and rolls back. `Data.Content.Convert` needs UTF-8.
+- A number or date without a Data Format follows the session language.
+- Refused before any write with `PreconditionFailed` on `dataExchDefCode`: another File Type, no Column Separator, a Custom Column Separator that is blank or contains a double quote or a line break, a column number outside the Column Count, and another line definition without a mapping.
+- With more than one line definition the caller also needs read permission to table 1233 `Data Exch. Table Filter`.
+- Codeunit 1276 with XMLport 1230 also runs in the background, but writes Windows-1252 whatever File Encoding says, writes only the line definition that is run and does not double quotes.
 
 `DataExchange.Definition.Delete` is disabled (#211, Gunnar's decision 05.11.2026): `IsEnabled` is false and every call is refused with `PreconditionFailed` (parameter `type`) in 1033 and 1039 without deleting anything; delete Data Exchange definitions in Business Central. The enum value is kept, so there is no breaking change. `DataExchange.Definition.Import` refuses an existing code unless `overwrite` is true.
 
