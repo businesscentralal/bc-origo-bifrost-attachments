@@ -2423,8 +2423,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 226931354 - NamedType 355189804" size-unit="char" translate="yes" xml:space="preserve">
           <source>Several records of header line definition %1 have the same key for line definition %2 after the values were mapped, so nothing was exported.</source>
-          <target>Fleiri en ein færsla hauslínuskilgreiningar %1 hafa sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = header line definition code, %2 = line definition code||is-IS=Fleiri en ein færsla hauslínuskilgreiningar %1 hafa sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.</note>
+          <target>Fleiri en ein færsla hauslínuskilgreiningar %1 hefur sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = header line definition code, %2 = line definition code||is-IS=Fleiri en ein færsla hauslínuskilgreiningar %1 hefur sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method AddLinkedLine - NamedType SameKeyErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 3862520722 - NamedType 3524815251" size-unit="char" translate="yes" xml:space="preserve">
@@ -2447,8 +2447,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 2762449991 - NamedType 1149149778" size-unit="char" translate="yes" xml:space="preserve">
           <source>Data Line Tag %2 of line definition %1 must be %3, the element of its header %4, or an element below it that a column of the header writes.</source>
-          <target>Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, einindi haussins %4, eða einindi undir því sem dálkur haussins skrifar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag, %3 = expected data line tag, %4 = parent code||is-IS=Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, einindi haussins %4, eða einindi undir því sem dálkur haussins skrifar.</note>
+          <target>Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, stak haussins %4, eða stak undir því sem dálkur haussins skrifar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag, %3 = expected data line tag, %4 = parent code||is-IS=Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, stak haussins %4, eða stak undir því sem dálkur haussins skrifar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLinkedTag - NamedType LinkedTagErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 3730418603 - NamedType 2136128576" size-unit="char" translate="yes" xml:space="preserve">
@@ -2477,14 +2477,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 1590403292 - NamedType 522801316" size-unit="char" translate="yes" xml:space="preserve">
           <source>The Path of column %2 of line definition %1 does not start with the element %3. All columns of a line definition must share the first part of the Path, which is the element written once per record.</source>
-          <target>Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á einindinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er einindið sem er skrifað einu sinni fyrir hverja færslu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = element name||is-IS=Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á einindinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er einindið sem er skrifað einu sinni fyrir hverja færslu.</note>
+          <target>Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á stakinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er stakið sem er skrifað einu sinni fyrir hverja færslu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = element name||is-IS=Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á stakinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er stakið sem er skrifað einu sinni fyrir hverja færslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckPaths - NamedType FirstPartErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 1590403292 - NamedType 1232535717" size-unit="char" translate="yes" xml:space="preserve">
           <source>The first Path of line definition %1, in column %2, names an attribute of the element %3. A column before it must write the element.</source>
-          <target>Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigind einindisins %3. Dálkur á undan honum verður að skrifa einindið.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = element name||is-IS=Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigind einindisins %3. Dálkur á undan honum verður að skrifa einindið.</note>
+          <target>Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigindi staksins %3. Dálkur á undan honum verður að skrifa stakið.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = element name||is-IS=Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigindi staksins %3. Dálkur á undan honum verður að skrifa stakið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckPaths - NamedType FirstAttributeErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 2018238988 - NamedType 153048206" size-unit="char" translate="yes" xml:space="preserve">
@@ -2519,14 +2519,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 2262723854 - NamedType 3171957224" size-unit="char" translate="yes" xml:space="preserve">
           <source>The file has no element %2, the Data Line Tag of line definition %1, so its records have no place and nothing was exported.</source>
-          <target>Skráin hefur ekkert einindi %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag||is-IS=Skráin hefur ekkert einindi %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.</note>
+          <target>Skráin hefur ekkert stak %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag||is-IS=Skráin hefur ekkert stak %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindContainer - NamedType TagNotFoundErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 1816518453 - NamedType 2849761777" size-unit="char" translate="yes" xml:space="preserve">
           <source>A record of header line definition %1 did not write the element %2 that holds its lines of line definition %3, so nothing was exported. Check Export If Not Blank on the columns of the header.</source>
-          <target>Færsla hauslínuskilgreiningar %1 skrifaði ekki einindið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = header line definition code, %2 = data line tag, %3 = line definition code||is-IS=Færsla hauslínuskilgreiningar %1 skrifaði ekki einindið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.</note>
+          <target>Færsla hauslínuskilgreiningar %1 skrifaði ekki stakið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = header line definition code, %2 = data line tag, %3 = line definition code||is-IS=Færsla hauslínuskilgreiningar %1 skrifaði ekki stakið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindLinkedContainer - NamedType MissingElementErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3496253248 - Method 3020778255 - NamedType 376432109" size-unit="char" translate="yes" xml:space="preserve">

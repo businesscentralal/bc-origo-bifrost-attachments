@@ -386,8 +386,8 @@ codeunit 10035209 "DataExch Xml Writer ori"
         Parts: List of [Text];
         FirstPart: Text;
         NoPathErr: Label 'Line definition %1 has no column with a Path, so its records write nothing to the XML file.', Comment = '%1 = line definition code||is-IS=Línuskilgreining %1 hefur engan dálk með Path og því skrifa færslur hennar ekkert í XML-skrána.';
-        FirstPartErr: Label 'The Path of column %2 of line definition %1 does not start with the element %3. All columns of a line definition must share the first part of the Path, which is the element written once per record.', Comment = '%1 = line definition code, %2 = column no., %3 = element name||is-IS=Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á einindinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er einindið sem er skrifað einu sinni fyrir hverja færslu.';
-        FirstAttributeErr: Label 'The first Path of line definition %1, in column %2, names an attribute of the element %3. A column before it must write the element.', Comment = '%1 = line definition code, %2 = column no., %3 = element name||is-IS=Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigind einindisins %3. Dálkur á undan honum verður að skrifa einindið.';
+        FirstPartErr: Label 'The Path of column %2 of line definition %1 does not start with the element %3. All columns of a line definition must share the first part of the Path, which is the element written once per record.', Comment = '%1 = line definition code, %2 = column no., %3 = element name||is-IS=Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á stakinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er stakið sem er skrifað einu sinni fyrir hverja færslu.';
+        FirstAttributeErr: Label 'The first Path of line definition %1, in column %2, names an attribute of the element %3. A column before it must write the element.', Comment = '%1 = line definition code, %2 = column no., %3 = element name||is-IS=Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigindi staksins %3. Dálkur á undan honum verður að skrifa stakið.';
     begin
         FilterColumns(DataExchLineDef, DataExchColumnDef);
         if DataExchColumnDef.FindSet() then
@@ -476,7 +476,7 @@ codeunit 10035209 "DataExch Xml Writer ori"
     local procedure CheckLinkedTag(DataExchLineDef: Record "Data Exch. Line Def"; HeaderLineDef: Record "Data Exch. Line Def"; var Problems: List of [Text])
     var
         HeaderPlace: Text;
-        LinkedTagErr: Label 'Data Line Tag %2 of line definition %1 must be %3, the element of its header %4, or an element below it that a column of the header writes.', Comment = '%1 = line definition code, %2 = data line tag, %3 = expected data line tag, %4 = parent code||is-IS=Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, einindi haussins %4, eða einindi undir því sem dálkur haussins skrifar.';
+        LinkedTagErr: Label 'Data Line Tag %2 of line definition %1 must be %3, the element of its header %4, or an element below it that a column of the header writes.', Comment = '%1 = line definition code, %2 = data line tag, %3 = expected data line tag, %4 = parent code||is-IS=Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, stak haussins %4, eða stak undir því sem dálkur haussins skrifar.';
     begin
         HeaderPlace := ElementPlace(HeaderLineDef);
         // Without a Path the header has no element; that is reported on the header.
@@ -914,7 +914,7 @@ codeunit 10035209 "DataExch Xml Writer ori"
         RecordElement: XmlElement;
         LinkedKey: Text;
         LineNo: Integer;
-        SameKeyErr: Label 'Several records of header line definition %1 have the same key for line definition %2 after the values were mapped, so nothing was exported.', Comment = '%1 = header line definition code, %2 = line definition code||is-IS=Fleiri en ein færsla hauslínuskilgreiningar %1 hafa sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.';
+        SameKeyErr: Label 'Several records of header line definition %1 have the same key for line definition %2 after the values were mapped, so nothing was exported.', Comment = '%1 = header line definition code, %2 = line definition code||is-IS=Fleiri en ein færsla hauslínuskilgreiningar %1 hefur sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.';
     begin
         LinkedKey := MappedKey(DataExchLineDef.Code, HeaderKeyColumns.Get(DataExchLineDef.Code), EntryNos.Get(HeaderLineDef.Code), HeaderLineNo);
         if UsedKeys.Contains(LinkedKey) then
@@ -936,7 +936,7 @@ codeunit 10035209 "DataExch Xml Writer ori"
         Parts: List of [Text];
         Index: Integer;
         FirstBelow: Integer;
-        MissingElementErr: Label 'A record of header line definition %1 did not write the element %2 that holds its lines of line definition %3, so nothing was exported. Check Export If Not Blank on the columns of the header.', Comment = '%1 = header line definition code, %2 = data line tag, %3 = line definition code||is-IS=Færsla hauslínuskilgreiningar %1 skrifaði ekki einindið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.';
+        MissingElementErr: Label 'A record of header line definition %1 did not write the element %2 that holds its lines of line definition %3, so nothing was exported. Check Export If Not Blank on the columns of the header.', Comment = '%1 = header line definition code, %2 = data line tag, %3 = line definition code||is-IS=Færsla hauslínuskilgreiningar %1 skrifaði ekki stakið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.';
     begin
         if not HasElement then
             Error(MissingElementErr, HeaderLineDef.Code, DataExchLineDef."Data Line Tag", DataExchLineDef.Code);
@@ -955,7 +955,7 @@ codeunit 10035209 "DataExch Xml Writer ori"
     var
         Node: XmlNode;
         NodePath: Text;
-        TagNotFoundErr: Label 'The file has no element %2, the Data Line Tag of line definition %1, so its records have no place and nothing was exported.', Comment = '%1 = line definition code, %2 = data line tag||is-IS=Skráin hefur ekkert einindi %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.';
+        TagNotFoundErr: Label 'The file has no element %2, the Data Line Tag of line definition %1, so its records have no place and nothing was exported.', Comment = '%1 = line definition code, %2 = data line tag||is-IS=Skráin hefur ekkert stak %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.';
     begin
         NodePath := DataExchLineDef."Data Line Tag";
         if not NodePath.Contains(':') then
