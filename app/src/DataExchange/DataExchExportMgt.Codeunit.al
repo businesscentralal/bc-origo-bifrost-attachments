@@ -560,13 +560,15 @@ codeunit 10035140 "DataExch Export Mgt ori"
         UnfilteredHeadersExpectedLbl: Label 'an item of lineFilters that selects the headers', Comment = 'is-IS=liður í lineFilters sem velur hausana';
         UnfilteredHeadersNextStepLbl: Label 'Send lineFilters with this lineDef and a tableView that selects the headers of the exported lines.', Comment = 'is-IS=Sendu lineFilters með þessu lineDef og tableView sem velur hausa línanna sem eru fluttar út.';
     begin
-        DataExchLineDef.SetLoadFields("Line Type");
+        DataExchLineDef.SetLoadFields("Line Type", "Data Line Tag", "Parent Code");
         DataExchLineDef.Get(MainMapping."Data Exch. Def Code", LineCode);
         IsHeader := DataExchLineDef."Line Type" in [DataExchLineDef."Line Type"::Header, DataExchLineDef."Line Type"::Footer];
-        // Only this writer keeps several headers apart; every other one writes the first.
-        if DataExchDef."Reading/Writing Codeunit" = Codeunit::"DataExch Xml Writer ori" then
+        // Only this writer keeps several headers apart; every other one writes the first. It writes the root
+        // once whatever its Line Type is.
+        if DataExchDef."Reading/Writing Codeunit" = Codeunit::"DataExch Xml Writer ori" then begin
             IsLinkedHeader := XmlWriter.HasLinkedLines(DataExchDef.Code, LineCode);
-        IsHeader := IsHeader or IsLinkedHeader;
+            IsHeader := IsHeader or IsLinkedHeader or XmlWriter.IsRoot(DataExchLineDef);
+        end;
         // Without an item a line on the main table takes the main selection; the writer uses its first record.
         if not HasItem then
             if (not IsHeader) or (TableId = MainMapping."Table ID") then

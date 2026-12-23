@@ -350,7 +350,10 @@ codeunit 10035209 "DataExch Xml Writer ori"
             exit(DataExchMapping."Table ID");
     end;
 
-    local procedure IsRoot(DataExchLineDef: Record "Data Exch. Line Def"): Boolean
+    /// <summary>Tells whether a line definition writes the root element.</summary>
+    /// <param name="DataExchLineDef">The line definition.</param>
+    /// <returns>True when its Data Line Tag and its Parent Code are blank.</returns>
+    procedure IsRoot(DataExchLineDef: Record "Data Exch. Line Def"): Boolean
     begin
         exit((DataExchLineDef."Data Line Tag" = '') and (DataExchLineDef."Parent Code" = ''));
     end;

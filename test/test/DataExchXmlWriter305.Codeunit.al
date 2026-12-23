@@ -710,6 +710,29 @@ codeunit 96271 "DataExch Xml Writer 305 ori"
         AssertRefused(Request, LineFiltersTok, HeaderCode, HeaderCode);
     end;
 
+    /// <summary>Clarification 7: the root writes one record, so a root of Line Type Detail that selects several is refused.</summary>
+    [Test]
+    procedure Scenario_RootOneRecord()
+    var
+        Request: JsonObject;
+        DefCode: Code[20];
+    begin
+        Initialize();
+        DefCode := CreateDefinition();
+        AddLine(DefCode, HeaderCode, 1, Database::"Company Information", '', '/Invoices');
+        AddCompanyColumn(DefCode, HeaderCode, 1, '/Invoice/No', 'H');
+        AddLine(DefCode, LinesCode, 0, Database::"Company Information", HeaderCode, '/Invoices/Invoice');
+        AddCompanyColumn(DefCode, LinesCode, 1, '/Line/ItemNo', 'H');
+        SetLink(DefCode, LinesCode, 1, Database::"Company Information", CompanyNameField());
+        MoveRootToTarget(DefCode);
+        AddTarget('T1', '', 0);
+        NewRequest(Request, DefCode, Database::"Company Information", '');
+        AssertFile(Request, '<Invoices><Company>T1</Company><Invoice><No>H</No><Line><ItemNo>H</ItemNo></Line></Invoice></Invoices>');
+
+        AddTarget('T2', '', 0);
+        AssertRefused(Request, LineFiltersTok, RootCode, RootCode);
+    end;
+
     /// <summary>AC9: the refusals of the definition, of the selection and of a missing item are Icelandic at 1039 and English at 1033.</summary>
     [Test]
     procedure Scenario_AC09_Icelandic()
@@ -903,6 +926,26 @@ codeunit 96271 "DataExch Xml Writer 305 ori"
         FieldMapping."Use Default Value" := true;
         FieldMapping."Default Value" := ColumnValue;
         FieldMapping.Modify();
+    end;
+
+    // The root as a Detail line on the test target, with its code as Company.
+    local procedure MoveRootToTarget(DefCode: Code[20])
+    var
+        FieldMapping: Record "Data Exch. Field Mapping";
+        Mapping: Record "Data Exch. Mapping";
+    begin
+        SetLineType(DefCode, RootCode, 0);
+        FieldMapping.Get(DefCode, RootCode, Database::"Company Information", 2, CompanyNameField());
+        FieldMapping.Delete();
+        FieldMapping."Table ID" := Database::"DataExch Test Target ori";
+        FieldMapping."Field ID" := TargetCodeField();
+        FieldMapping."Use Default Value" := false;
+        FieldMapping."Default Value" := '';
+        FieldMapping.Insert();
+        Mapping.Get(DefCode, RootCode, Database::"Company Information");
+        Mapping.Delete();
+        Mapping."Table ID" := Database::"DataExch Test Target ori";
+        Mapping.Insert();
     end;
 
     local procedure SetLink(DefCode: Code[20]; LineCode: Code[20]; ColumnNo: Integer; HeaderTable: Integer; HeaderField: Integer)
@@ -1234,6 +1277,13 @@ codeunit 96271 "DataExch Xml Writer 305 ori"
     begin
         DataExch.SetRange("Data Exch. Def Code", DefCode);
         exit(DataExch.Count());
+    end;
+
+    local procedure CompanyNameField(): Integer
+    var
+        CompanyInformation: Record "Company Information";
+    begin
+        exit(CompanyInformation.FieldNo(Name));
     end;
 
     local procedure CustomerNoField(): Integer
