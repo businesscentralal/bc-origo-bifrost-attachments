@@ -4,6 +4,17 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #305
+
+### Added
+- Writing codeunit 10035209 `DataExch Xml Writer ori`: one XML file of `DataExchange.Export.Run` can hold several headers, each with only its own lines. The definition links the lines to their header with Parent Code and with Target Table ID and Target Field ID on the key's field mapping; composite keys work. It is opt-in: definitions with codeunit 1283 keep their writer and their file.
+- With that writer `DataExchange.Export.Run` refuses a definition it cannot write (`PreconditionFailed` on `dataExchDefCode`, all problems together), and a selected line without a selected header or two selected headers with the same key (`PreconditionFailed` on `lineFilters`), before any write. Lines that have no place in the file fail the call; codeunit 1283 leaves them out.
+- `DataExchange.Definition.Get` returns `parentCode` on line definitions, and `targetTableId` and `targetFieldId` on field mappings; blank or 0 when unset.
+- New test codeunit 96271 `DataExch Xml Writer 305 ori`.
+
+### Changed
+- `lineFilters` and the header checks of #303 also apply to codeunit 10035209, where the header of linked lines may select several records; the refusal for other writers names the four codeunits.
+
 ## [Unreleased] — #304
 
 ### Added

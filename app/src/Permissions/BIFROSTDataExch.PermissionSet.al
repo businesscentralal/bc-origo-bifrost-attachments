@@ -33,6 +33,7 @@ permissionset 10035136 "BIFROST DataExch ori"
         tabledata "Transformation Rule" = R,
         codeunit "Data Exchange Query ori" = X,
         codeunit "DataExch Csv Writer ori" = X,
+        codeunit "DataExch Xml Writer ori" = X,
         codeunit "DataExch Def Delete Impl ori" = X,
         codeunit "DataExch Def Export Impl ori" = X,
         codeunit "DataExch Def Install Impl ori" = X,
