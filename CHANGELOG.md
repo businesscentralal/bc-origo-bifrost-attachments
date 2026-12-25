@@ -58,6 +58,11 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ### Added
 - `DataExchange.Export.Run` accepts `output: "staged"`: the file goes unencoded to the caller's own Foundation staging (no size cap of its own) and the answer adds `staged`, `stagingId`, `contentType` and `byteSize`. Optional `contentType` (at most 100 characters) wins over the default from the file type of the definition. `output: staged` is refused before any write together with `storageCode`, `path`, `folderPath` or `inline: true`. Requests without `output` are unchanged. The staged file is created last without a commit, so a failed call leaves no staged file and no `Data Exch.` entry (a third-party codeunit that commits by itself is outside this guarantee). Test codeunit 96298 `DataExch Export Staged299 ori`. No new product object IDs.
+## [Unreleased] — #297
+
+### Changed
+- `Attachments Registration ori` calls the five-parameter `App Registry ori.AddApp` with `HttpRequired` = false. There is no `HttpClient` in `app/src`; storage goes through External File Storage, and the Microsoft connector apps own the HTTP. The Foundation dependency floor is 28.0.26.0 in the product and test apps. Codeunit 96208 `Storage App Registry Tests` asserts `Http Required` is false under GlobalLanguage 1033 and 1039. No new object IDs.
+- CI builds against the exact Foundation package 28.0.26.1014 (core `main` build `1.0.23.1014`, source `6d0734b`, CI/CD run 51797103294) instead of release 28.0.22. `.AL-Go/settings.json` probes it with `release_status` `latestBuild`, and the AppSource gate (`tools/appsource_gate.py`, `tools/stage_foundation_inputs.py`) approves exactly that package; every other package is refused. Before this app's own release the pins go back to the published Foundation 28.0.26.
 
 ## [Unreleased] — #294
 

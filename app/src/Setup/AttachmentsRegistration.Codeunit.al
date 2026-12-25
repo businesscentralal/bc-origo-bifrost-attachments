@@ -22,6 +22,7 @@ codeunit 10035191 "Attachments Registration ori"
         AppInfo: ModuleInfo;
     begin
         NavApp.GetCurrentModuleInfo(AppInfo);
-        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), Page::"Attachments Setup ori");
+        // no HttpClient in app/src; storage goes through External File Storage, and the Microsoft connector apps own the HTTP
+        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), Page::"Attachments Setup ori", false);
     end;
 }

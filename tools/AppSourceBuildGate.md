@@ -31,7 +31,7 @@ The separate controlled523 Foundation fixture is main
 `Origo_Bifrost Foundation_28.0.2.523.app`, SHA256
 `5901bebe66b44e91ed6110620e62ee45d122ba9e0378dcfda4aeef4d00d3ae0f`.
 The controlled fixture retains these exact bytes. Current actual precompile inventory
-requires the exact released candidate896 below, with zero product self-app inputs. Test must use the exact just-built product, except when a PR does not touch `app/` and AL-Go incremental builds place a baseline-reused product under `.buildartifacts/Apps` (see Baseline product reuse below). Changing the approved
+requires the exact candidate1014 below, with zero product self-app inputs. Test must use the exact just-built product, except when a PR does not touch `app/` and AL-Go incremental builds place a baseline-reused product under `.buildartifacts/Apps` (see Baseline product reuse below). Changing the approved
 input requires a reviewed tooling change; the app dependency floor is
 **28.0.3.530**, the approved candidate. Symbol inventories are independent of the donated manifest guard.
 
@@ -71,29 +71,29 @@ consume the exact reused product bytes (`packageSha256`). **Signed** builds stil
 a current-run product compile receipt; baseline reuse is refused there. Diffs that touch
 `app/`, or missing/invalid baseline env or package binding, fail closed.
 
-## Current Foundation release input (28.0.22)
+## Current Foundation build input (core main build 1.0.23.1014)
 
-The probe selects Foundation release `28.0.22`, package `28.0.22.896` (released 07.12.2026; AppSource go-live requested).
-The gate and default collision-restore/staging profile are `candidate896`:
+The probe selects the core workflow artifact `1.0.23.1014` with `release_status` `latestBuild`. It contains package `28.0.26.1014`.
+This is an exact, unreleased build, not a moving `main`. Before this app's own release the probe and the pins go back to the published Foundation 28.0.26.
+The gate and the staging and collision-restore commands use the profile `candidate1014` (`CURRENT_PROFILE`):
 
-- Source: `9c79c86da18d9540cdd31edafdf1babc9e07e633` (tag `28.0.22`).
-- Successful build: [47902459757, attempt 1](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/47902459757) (CI/CD #896).
-- Compiler: `18.1.47.61384`.
-- Apps artifact `16099136793` (release asset `847389984`), archive SHA256 `75a5c59cf39fef4b87561ce95f90b0cfda15a97f33ef06bbb010512326870b88`.
-- Signed Apps package SHA256 `db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331`, no friends.
-- TestApps artifact `16100913273` (release asset `847389839`), archive SHA256 `44f8ad202e5d75ff39b893e3d6bb9f940a6f6aa0460633ecb0ed4d55211dde14`.
-- Only replace its exact same-filename Foundation collision, SHA256 `4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3`, with its existing Foundation test friend.
+- Source: `6d0734b9d795d7d03fd4037c161e1f0613358f77` (core `main`).
+- Successful build: [51797103294, attempt 2](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/51797103294) (CI/CD #1014).
+- Compiler: `18.1.49.35371`.
+- Apps artifact `17855397332`, archive SHA256 `a2c806d9280743d4245d29b614b42053341dc0a7e3b1f44974f6e3b71a0051df`.
+- Signed Apps package SHA256 `c815f9f48befe8d9d291ae6c40b8621184eda56904d4e1c5ddc9960d33fc57e8`, no friends.
+- TestApps artifact `17858741260`, archive SHA256 `cf66bc8c475750d0a8544515200be58d3c8cefb04af677066b549270912e2a6a`.
+- Only replace its exact same-filename Foundation collision, SHA256 `8d11a292cb41b0bffced40a48750fd819e5b3fccf989210093de2636e2bc9d79`, with its existing Foundation test friend.
 
-Release asset digests match the corresponding build artifact archives. The build
-artifacts expire on 1 March 2027; restoration downloads the Apps artifact by id.
+The build artifacts expire on 25 March 2027; restoration downloads the Apps artifact by id.
 The NAVX manifest supplies the exact source, build and compiler identity; these are checked
 alongside the package hashes. Signature-tail content does not certify Windows
 signature trust. Unknown cache content still fails before download or replacement;
 already approved content remains untouched. Historical `controlled523`,
-`candidate530`, `candidate632`, `candidate669` (release `28.0.11`, #209) and
-`candidate741` (release `28.0.13`) profiles
-retain their original bytes and remain explicit historical inputs. Product/test
-dependency floors remain unchanged.
+`candidate530`, `candidate632`, `candidate669` (release `28.0.11`, #209),
+`candidate741` (release `28.0.13`) and `candidate896` (release `28.0.22`) profiles
+retain their original bytes and remain explicit historical inputs. The gate refuses
+their packages. The product and test dependency floor is 28.0.26.0.
 
 ## Infrastructure and acceptance holds
 
