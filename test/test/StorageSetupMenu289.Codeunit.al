@@ -22,6 +22,7 @@ codeunit 96276 "Storage Setup Menu 289 ori"
     [Test]
     procedure SetupAction_FullPermissions_VisibleEnabledAndOpens()
     var
+        AttachmentsSetupPage: Page "Attachments Setup ori";
         Bifrost: TestPage "Bifrost ori";
         AttachmentsSetup: TestPage "Attachments Setup ori";
     begin
@@ -32,7 +33,7 @@ codeunit 96276 "Storage Setup Menu 289 ori"
         LibraryAssert.IsTrue(Bifrost.AttachmentsSetup.Enabled(), 'Full: the setup action must be enabled.');
         AttachmentsSetup.Trap();
         Bifrost.AttachmentsSetup.Invoke();
-        LibraryAssert.AreEqual('Bifrost Attachments Setup', AttachmentsSetup.Caption(), 'Full: the setup page must open.');
+        LibraryAssert.AreEqual(AttachmentsSetupPage.Caption(), AttachmentsSetup.Caption(), 'Full: the setup page must open.');
         AttachmentsSetup.Close();
         Bifrost.Close();
         LowerPermissions.StopLoggingNAVPermissions();
@@ -90,7 +91,7 @@ codeunit 96276 "Storage Setup Menu 289 ori"
         Bifrost.OpenView();
         // The client removes an action whose page the user may not run, so the TestPage cannot find it.
         asserterror LibraryAssert.IsFalse(Bifrost.AttachmentsSetup.Visible(), 'The setup action must not be on the page.');
-        LibraryAssert.ExpectedError('is not found on the page');
+        LibraryAssert.ExpectedErrorCode('TestActionNotFound');
         Bifrost.Close();
     end;
 }

@@ -167,7 +167,7 @@ Supporting paths:
 | --- | --- | --- |
 | 1 | Extension Management (page 2500) | Enable **Allow HttpClient Requests** for Bifrost Attachments. The shared **Bifröst Setup** page notifies the administrator when it is off — this app registers itself with Foundation's `App Registry ori` so that notification can name it and offer *Start setup wizard*. |
 | 2 | Business Central **File Accounts** | Register and configure the storage account in the Azure Blob Storage, Azure File Share or SharePoint connector app. That app owns the credentials. |
-| 3 | **Bifröst** → **Related** → **Bifrost Attachments Setup**, or **Bifröst Setup** → *Apps* → **Bifröst viðhengi** | Open `Attachments Setup ori` (page 10035135), the single place this module is configured. |
+| 3 | **Bifröst** → **Setup** in the menu bar (or **Related**) → **Bifrost Attachments Setup**, or **Bifröst Setup** → *Apps* → **Bifröst viðhengi** | Open `Attachments Setup ori` (page 10035135), the single place this module is configured. |
 | 4 | `Storage Conn. Part ori` on that page | Add one row per connection. |
 | 5 | `Storage Card ori` | Fill in the connection and test it. |
 
@@ -273,7 +273,7 @@ object carries the mandatory ` ori` affix.
 | ID | Name | Extends | Purpose |
 | --- | --- | --- | --- |
 | 10035135 | `Setup Ext. ori` | `Setup ori` (Foundation) | Adds exactly one *Apps* action pointing at `Attachments Setup ori`. |
-| 10035136 | `Bifrost Ext. ori` | `Bifrost ori` (Foundation) | Adds **Bifrost Attachments Setup** immediately after **Bifrost Setup** in **Related**. |
+| 10035136 | `Bifrost Ext. ori` | `Bifrost ori` (Foundation) | Adds **Bifrost Attachments Setup** immediately after **Bifrost Setup** in **Related**, and promotes it to **Setup** in the menu bar. |
 
 ### Enums
 
