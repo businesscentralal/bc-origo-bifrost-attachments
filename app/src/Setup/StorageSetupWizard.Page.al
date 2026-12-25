@@ -61,7 +61,7 @@ page 10035140 "Storage Setup Wizard ori"
                 group(FinishHeader)
                 {
                     Caption = 'Setup Complete', Comment = 'is-IS=Uppsetningu lokið';
-                    InstructionalText = 'HTTP client requests are enabled. You can now configure storage connections from the Bifrost Storage Setup page. Use the Storage Setup Wizard action on the Bifrost Setup page to add file accounts.', Comment = 'is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Leiðsagnarforrit geymsluuppsetningar á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.';
+                    InstructionalText = 'HTTP client requests are enabled. You can now configure storage connections from the Bifrost Storage Setup page. Use the Storage Setup Wizard action on the Bifrost Setup page to add file accounts.', Comment = 'is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.';
                 }
             }
         }
