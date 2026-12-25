@@ -54,6 +54,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
         RecordIdsFormatErr: Label 'Parameter "recordIds" must be an array of 1 to 1000 SystemId strings.', Comment = 'is-IS=Færibreytan "recordIds" verður að vera fylki með 1 til 1000 SystemId-strengjum.';
         RecordIdsExpectedLbl: Label 'an array of SystemId GUID strings', Comment = 'is-IS=fylki með SystemId GUID-strengjum';
         RecordIdsNextStepLbl: Label 'Send the SystemIds returned by Data.Records.Get, at most 1000 per call.', Comment = 'is-IS=Sendu SystemId-gildin sem Data.Records.Get skilar, mest 1000 í hverju kalli.';
+        LineFiltersExpectedLbl: Label 'an array of {"lineDef": "...", "tableView": "..."}', Comment = 'is-IS=fylki af {"lineDef": "...", "tableView": "..."}';
+        LineFiltersNextStepLbl: Label 'Send for example [{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}], or leave lineFilters out.', Comment = 'is-IS=Sendu til dæmis [{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}], eða slepptu lineFilters.';
         NoRecordsErr: Label 'No records of table %1 match the selection, so there is nothing to export.', Comment = '%1 = table id||is-IS=Engar færslur í töflu %1 passa við valið og því er ekkert að flytja út.';
         NoRecordsExpectedLbl: Label 'at least one matching record', Comment = 'is-IS=að minnsta kosti ein færsla sem passar';
         NoRecordsNextStepLbl: Label 'Widen the tableView or check the recordIds, then retry.', Comment = 'is-IS=Víkkaðu tableView eða athugaðu recordIds og reyndu svo aftur.';
@@ -110,6 +112,9 @@ codeunit 10035140 "DataExch Export Mgt ori"
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         RecordIds: List of [Guid];
+        FilterLines: List of [Code[20]];
+        FilterViews: List of [Text];
+        TableFilters: Dictionary of [Integer, Text];
         DefCode: Code[20];
         LineDefText: Text;
         FileName: Text;
@@ -121,6 +126,9 @@ codeunit 10035140 "DataExch Export Mgt ori"
         RecordCount: Integer;
         HasStorage: Boolean;
         Inline: Boolean;
+        Staged: Boolean;
+        HasLineFilters: Boolean;
+        ContentType: Text;
         EmptyGuid: Guid;
         InteractiveWriterErr: Label 'Definition %1 uses XMLport %2, which requires an interactive Business Central client.', Comment = '%1 = definition code, %2 = writer id||is-IS=Skilgreining %1 notar XMLport %2 sem krefst gagnvirks Business Central biðlara.';
         HeadlessWriterLbl: Label 'a writer that supports background execution', Comment = 'is-IS=skriftaraðgerð sem styður keyrslu í bakgrunni';
@@ -136,6 +144,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
         Reader.ReadMutationText(Argument, RequestJson, 'lineDef', false, 20, LineDefText);
         ReadSourceTable(Argument, RequestJson, TableId, TableParameter);
         ReadRecordIds(Argument, RequestJson, RecordIds);
+        HasLineFilters := ReadLineFilters(Argument, RequestJson, FilterLines, FilterViews);
         Reader.ReadText(Argument, RequestJson, 'tableView', false, TableView);
         if RequestJson.Contains('tableView') and RequestJson.Contains('recordIds') then
             Argument.AddError("Bifrost Error Code ori"::InvalidParameter, ViewAndIdsErr, 'tableView', TableView, ViewAndIdsExpectedLbl, ViewAndIdsNextStepLbl);
@@ -145,7 +154,13 @@ codeunit 10035140 "DataExch Export Mgt ori"
             CheckExportDefinition(Argument, DefCode, DataExchDef);
         if (FileName = '') and (DataExchDef.Code <> '') then
             FileName := DefaultExportFileName(DataExchDef);
-        ReadDelivery(Argument, RequestJson, FileName, StorageSetup, Connector, Path, HasStorage, Inline, FolderPath);
+        Staged := RequestJson.Contains('output');
+        if Staged then begin
+            // An interface must be initialized before it is passed on, even when no storage is used.
+            Connector := StorageSetup."Storage Type";
+            ReadStagedDelivery(Argument, RequestJson, ContentType);
+        end else
+            ReadDelivery(Argument, RequestJson, FileName, StorageSetup, Connector, Path, HasStorage, Inline, FolderPath);
         if Reader.RespondIfErrors(Argument) then
             exit;
         if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch.", true) then
@@ -163,15 +178,19 @@ codeunit 10035140 "DataExch Export Mgt ori"
             Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TableMismatchErr, TableId, DefCode, DataExchMapping."Table ID"), TableParameter, Format(TableId, 0, 9),
                 StrSubstNo(TableMismatchExpectedLbl, DataExchMapping."Table ID"), TableMismatchNextStepLbl);
         if (DataExchDef."Reading/Writing Codeunit" = 0) and (DataExchDef."Reading/Writing XMLport" = 0) then
-            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoWriterErr, DefCode), 'dataExchDefCode', DefCode, WriterExpectedLbl, CompleteDefinitionLbl);
-        if (not GuiAllowed()) and (DataExchDef."Reading/Writing Codeunit" = 0) and
+            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoWriterErr, DefCode), 'dataExchDefCode', DefCode, WriterExpectedLbl, WriterNextStep(DataExchDef, CompleteDefinitionLbl));
+        CheckWriterDefinition(Argument, DataExchDef, DataExchMapping);
+        // With lineFilters the writer check of CheckLineFilters answers for every unsupported writer.
+        if (not HasLineFilters) and (not GuiAllowed()) and (DataExchDef."Reading/Writing Codeunit" = 0) and
            (DataExchDef."Reading/Writing XMLport" in [Xmlport::"Export Generic CSV", Xmlport::"Export Generic Fixed Width"])
         then
             Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(InteractiveWriterErr, DefCode, DataExchDef."Reading/Writing XMLport"),
-                'dataExchDefCode', DefCode, HeadlessWriterLbl, HeadlessWriterNextLbl);
+                'dataExchDefCode', DefCode, HeadlessWriterLbl, WriterNextStep(DataExchDef, HeadlessWriterNextLbl));
         if Reader.RespondIfErrors(Argument) then
             exit;
         if Reader.RespondIfTablePermissionDenied(Argument, DataExchMapping."Table ID", false) then
+            exit;
+        if not CheckLineFilters(Argument, DataExchDef, DataExchMapping, HasLineFilters, FilterLines, FilterViews, TableFilters) then
             exit;
         SourceRef.Open(DataExchMapping."Table ID");
         if RecordIds.Count() > 0 then
@@ -184,6 +203,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoRecordsErr, SourceRef.Number()), 'tableView', TableView, NoRecordsExpectedLbl, NoRecordsNextStepLbl);
             exit;
         end;
+        if not CheckLinkedRecords(Argument, DataExchDef, DataExchMapping, SourceRef.GetView(), TableFilters) then
+            exit;
         if HasStorage then
             if not CheckDestination(Argument, StorageSetup, Path) then
                 exit;
@@ -191,18 +212,533 @@ codeunit 10035140 "DataExch Export Mgt ori"
         // Writes start here; a later problem is raised so that every write rolls back.
         CreateExportEntry(DataExch, DataExchMapping, FileName, SourceRef.GetView());
         ImportMgt.InsertLink(DataExch."Entry No.", EmptyGuid, 'DataExchange.Export.Run', StorageSetup.Code, Path);
+        InsertTableFilters(DataExch."Entry No.", TableFilters);
         // A step exception is raised with the definition as context and rolls back every write.
         Argument.SetErrorContext('dataExchDefCode', StepExpectedLbl, StepNextStepLbl);
         RunExportSteps(DataExch, DataExchDef, DataExchMapping, TempBlob);
         Argument.ClearErrorContext();
+        DeleteTableFilters(DataExch."Entry No.", TableFilters);
         CheckFileContent(Argument, DataExch, TempBlob);
 
         ResponseJson.Add('entryNo', DataExch."Entry No.");
         ResponseJson.Add('fileName', FileName);
         ResponseJson.Add('dataExchDefCode', DefCode);
         ResponseJson.Add('recordCount', RecordCount);
-        Deliver(Argument, TempBlob, StorageSetup, Connector, Path, HasStorage, Inline, true, ResponseJson);
+        if Staged then
+            // The staged file is created last, without a commit: a later error rolls it back with the entry.
+            StageFile(TempBlob, FileName, ContentType, DataExchDef, ResponseJson)
+        else
+            Deliver(Argument, TempBlob, StorageSetup, Connector, Path, HasStorage, Inline, true, ResponseJson);
         RequestMgt.RespondSuccess(Argument, ResponseJson);
+    end;
+
+    // Every problem of the definition is collected, so the caller can correct them in one round.
+    local procedure CheckWriterDefinition(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; MainMapping: Record "Data Exch. Mapping")
+    var
+        CsvWriter: Codeunit "DataExch Csv Writer ori";
+        JsonWriter: Codeunit "DataExch Json Writer ori";
+        XmlWriter: Codeunit "DataExch Xml Writer ori";
+        Problem: Text;
+        CsvExpectedLbl: Label 'a definition with File Type Variable Text and a Column Separator, where every line definition has a mapping and a Column Count that covers its columns', Comment = 'is-IS=skilgreining með skráargerðinni (File Type) Variable Text og dálkaskiltákni (Column Separator) þar sem hver línuskilgreining hefur vörpun og dálkafjölda (Column Count) sem nær yfir dálka hennar';
+        CsvNextStepLbl: Label 'Correct what the error names in the Data Exchange definition (File Type, Column Separator, mapping or Column Count), then retry. DataExchange.Definition.Get shows the definition.', Comment = 'is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, Column Separator, vörpun eða Column Count) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.';
+        JsonExpectedLbl: Label 'a definition with File Type Json where every line definition has a mapping and every column its own place in the file', Comment = 'is-IS=skilgreining með skráargerðinni (File Type) Json þar sem hver línuskilgreining hefur vörpun og hver dálkur sinn stað í skránni';
+        JsonNextStepLbl: Label 'Correct what the error names in the Data Exchange definition (File Type, mapping, or Path and Name of the column), then retry. DataExchange.Definition.Get shows the definition.', Comment = 'is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, vörpun, eða Path og Name dálksins) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.';
+        XmlExpectedLbl: Label 'a definition with File Type Xml, one root line definition, a mapping on every line definition, and Parent Code with a key mapping on the lines of a header', Comment = 'is-IS=skilgreining með skráargerðinni (File Type) Xml, einni rótarlínuskilgreiningu, vörpun á hverri línuskilgreiningu og Parent Code með lykilvörpun á línum hauss';
+        XmlNextStepLbl: Label 'Correct what the error names in the Data Exchange definition, then retry. DataExchange.Definition.Get shows the definition; Target Table ID and Target Field ID are set by importing it with DataExchange.Definition.Import.', Comment = 'is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna; Target Table ID og Target Field ID eru stillt með því að flytja hana inn með DataExchange.Definition.Import.';
+    begin
+        // Without a mapping the line that is run is unknown; FindExportMapping has refused the call.
+        if MainMapping."Table ID" = 0 then
+            exit;
+        case DataExchDef."Reading/Writing Codeunit" of
+            Codeunit::"DataExch Json Writer ori":
+                foreach Problem in JsonWriter.FindProblems(DataExchDef, MainMapping."Data Exch. Line Def Code") do
+                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problem, 'dataExchDefCode', DataExchDef.Code, JsonExpectedLbl, JsonNextStepLbl);
+            Codeunit::"DataExch Csv Writer ori":
+                foreach Problem in CsvWriter.FindProblems(DataExchDef, MainMapping."Data Exch. Line Def Code") do
+                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problem, 'dataExchDefCode', DataExchDef.Code, CsvExpectedLbl, CsvNextStepLbl);
+            Codeunit::"DataExch Xml Writer ori":
+                foreach Problem in XmlWriter.FindProblems(DataExchDef, MainMapping."Data Exch. Line Def Code") do
+                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problem, 'dataExchDefCode', DataExchDef.Code, XmlExpectedLbl, XmlNextStepLbl);
+        end;
+    end;
+
+    // The key fields of linked headers and lines are compared before any write, so the answer names lineFilters.
+    local procedure CheckLinkedRecords(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; MainMapping: Record "Data Exch. Mapping"; MainView: Text; TableFilters: Dictionary of [Integer, Text]): Boolean
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        XmlWriter: Codeunit "DataExch Xml Writer ori";
+        ProblemLines: List of [Code[20]];
+        Problems: List of [Text];
+        Index: Integer;
+        LinkedExpectedLbl: Label 'exactly one selected header for every selected line, and a key of its own for every header', Comment = 'is-IS=nákvæmlega einn valinn haus fyrir hverja valda línu og eigin lykill fyrir hvern haus';
+        LinkedNextStepLbl: Label 'Select the same documents for the headers and for their lines with lineFilters and tableView, then retry.', Comment = 'is-IS=Veldu sömu skjöl fyrir hausana og línur þeirra með lineFilters og tableView og reyndu svo aftur.';
+    begin
+        if DataExchDef."Reading/Writing Codeunit" <> Codeunit::"DataExch Xml Writer ori" then
+            exit(true);
+        Problems := XmlWriter.FindSelectionProblems(MainMapping, MainView, TableFilters, ProblemLines);
+        for Index := 1 to Problems.Count() do
+            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, Problems.Get(Index), 'lineFilters', ProblemLines.Get(Index), LinkedExpectedLbl, LinkedNextStepLbl);
+        exit(not Reader.RespondIfErrors(Argument));
+    end;
+
+    // Names the writer of this app for the file type, or gives the other text when there is none.
+    local procedure WriterNextStep(DataExchDef: Record "Data Exch. Def"; OtherNextStep: Text): Text
+    var
+        CsvWriterNextStepLbl: Label 'Set Reading/Writing Codeunit of the definition to 10035208 DataExch Csv Writer, then retry.', Comment = 'is-IS=Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035208, DataExch Csv Writer, og reyndu svo aftur.';
+        JsonWriterNextStepLbl: Label 'Set Reading/Writing Codeunit of the definition to 10035207 DataExch Json Writer, then retry.', Comment = 'is-IS=Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035207, DataExch Json Writer, og reyndu svo aftur.';
+    begin
+        case DataExchDef."File Type" of
+            DataExchDef."File Type"::Json:
+                exit(JsonWriterNextStepLbl);
+            DataExchDef."File Type"::"Variable Text":
+                exit(CsvWriterNextStepLbl);
+        end;
+        exit(OtherNextStep);
+    end;
+
+    // Reads the shape of lineFilters. JSON null counts as omitted; every problem names lineFilters.
+    local procedure ReadLineFilters(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var FilterLines: List of [Code[20]]; var FilterViews: List of [Text]): Boolean
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        Token: JsonToken;
+        ItemToken: JsonToken;
+        LineDefText: Text;
+        LineView: Text;
+        LineRead: Boolean;
+        ViewRead: Boolean;
+        LineFiltersFormatErr: Label 'Parameter "lineFilters" must be an array of at least one object with lineDef and tableView.', Comment = 'is-IS=Færibreytan "lineFilters" verður að vera fylki með að minnsta kosti einum hlut með lineDef og tableView.';
+    begin
+        Clear(FilterLines);
+        Clear(FilterViews);
+        if not RequestJson.Get('lineFilters', Token) then
+            exit(false);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(false);
+        if not Token.IsArray() then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, LineFiltersFormatErr, 'lineFilters', CopyStr(Reader.TokenText(Token), 1, 250), LineFiltersExpectedLbl, LineFiltersNextStepLbl);
+            exit(true);
+        end;
+        if Token.AsArray().Count() = 0 then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, LineFiltersFormatErr, 'lineFilters', '[]', LineFiltersExpectedLbl, LineFiltersNextStepLbl);
+            exit(true);
+        end;
+        foreach ItemToken in Token.AsArray() do
+            if ItemToken.IsObject() then begin
+                LineRead := ReadLineFilterText(Argument, ItemToken.AsObject(), 'lineDef', 20, LineDefText);
+                ViewRead := ReadLineFilterText(Argument, ItemToken.AsObject(), 'tableView', 0, LineView);
+                if LineRead and ViewRead then begin
+                    FilterLines.Add(CopyStr(LineDefText, 1, 20));
+                    FilterViews.Add(LineView);
+                end;
+            end else
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, LineFiltersFormatErr, 'lineFilters', CopyStr(Reader.TokenText(ItemToken), 1, 250), LineFiltersExpectedLbl, LineFiltersNextStepLbl);
+        exit(true);
+    end;
+
+    // Missing, null and empty are MissingParameter; any other JSON type is refused without coercion.
+    local procedure ReadLineFilterText(var Argument: Record "Message Argument ori"; Item: JsonObject; PropertyName: Text; MaxLength: Integer; var Value: Text): Boolean
+    var
+        Token: JsonToken;
+        Written: Text;
+        MissingItemValueErr: Label 'An item of "lineFilters" has no %1.', Comment = '%1 = lineDef or tableView||is-IS=Í lið í "lineFilters" vantar %1.';
+        ItemValueFormatErr: Label '%1 in an item of "lineFilters" must be a JSON string.', Comment = '%1 = lineDef or tableView||is-IS=%1 í lið í "lineFilters" verður að vera JSON-strengur.';
+        ItemValueLengthErr: Label '%1 in an item of "lineFilters" is longer than %2 characters.', Comment = '%1 = lineDef or tableView, %2 = maximum length||is-IS=%1 í lið í "lineFilters" er lengra en %2 stafir.';
+    begin
+        Value := '';
+        if Item.Get(PropertyName, Token) then
+            Token.WriteTo(Written);
+        if Written in ['', 'null'] then begin
+            Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingItemValueErr, PropertyName), 'lineFilters', MissingValueLbl, LineFiltersExpectedLbl, LineFiltersNextStepLbl);
+            exit(false);
+        end;
+        if not Written.StartsWith('"') then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(ItemValueFormatErr, PropertyName), 'lineFilters', CopyStr(Written, 1, 250), LineFiltersExpectedLbl, LineFiltersNextStepLbl);
+            exit(false);
+        end;
+        Value := Token.AsValue().AsText();
+        if Value.Trim() = '' then begin
+            Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingItemValueErr, PropertyName), 'lineFilters', MissingValueLbl, LineFiltersExpectedLbl, LineFiltersNextStepLbl);
+            exit(false);
+        end;
+        if (MaxLength > 0) and (StrLen(Value) > MaxLength) then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(ItemValueLengthErr, PropertyName, MaxLength), 'lineFilters', CopyStr(Value, 1, 250), LineFiltersExpectedLbl, LineFiltersNextStepLbl);
+            exit(false);
+        end;
+        exit(true);
+    end;
+
+    /// <summary>
+    /// Checks the line definitions that Export Generic XML and the writers of this app write besides the one that is run ("further
+    /// lines"): the writer, the lineFilters items, the permissions, the views and the records. It runs
+    /// before any write.
+    /// </summary>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
+    /// <param name="DataExchDef">The export definition.</param>
+    /// <param name="MainMapping">The mapping that is run.</param>
+    /// <param name="HasLineFilters">Whether the request sends lineFilters.</param>
+    /// <param name="FilterLines">The line definition of each item.</param>
+    /// <param name="FilterViews">The table view of each item.</param>
+    /// <param name="TableFilters">Returns the applied view per filtered table.</param>
+    /// <returns>True when the export may go on; false when an error response was written.</returns>
+    local procedure CheckLineFilters(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; MainMapping: Record "Data Exch. Mapping"; HasLineFilters: Boolean; FilterLines: List of [Code[20]]; FilterViews: List of [Text]; var TableFilters: Dictionary of [Integer, Text]): Boolean
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        FurtherLines: Dictionary of [Code[20], Integer];
+        LineCode: Code[20];
+        AppliedView: Text;
+        Index: Integer;
+        WriterFiltersErr: Label 'The writer of definition %1 does not support lineFilters. Only writing codeunits 1283 Export Generic XML, 10035207 DataExch Json Writer, 10035208 DataExch Csv Writer and 10035209 DataExch Xml Writer do.', Comment = '%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283 (Export Generic XML), 10035207 (DataExch Json Writer), 10035208 (DataExch Csv Writer) og 10035209 (DataExch Xml Writer) gera það.';
+        WriterFiltersExpectedLbl: Label 'a definition with Reading/Writing Codeunit 1283, 10035207, 10035208 or 10035209', Comment = 'is-IS=skilgreining með Reading/Writing Codeunit 1283, 10035207, 10035208 eða 10035209';
+        WriterFiltersNextStepLbl: Label 'Remove lineFilters, or use a definition written by codeunit 1283, 10035207, 10035208 or 10035209.', Comment = 'is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283, 10035207, 10035208 eða 10035209 skrifar.';
+    begin
+        Clear(TableFilters);
+        if not (DataExchDef."Reading/Writing Codeunit" in [Codeunit::"Export Generic XML", Codeunit::"DataExch Json Writer ori", Codeunit::"DataExch Csv Writer ori", Codeunit::"DataExch Xml Writer ori"]) then begin
+            if not HasLineFilters then
+                exit(true);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(WriterFiltersErr, DataExchDef.Code), 'lineFilters', Format(DataExchDef."Reading/Writing Codeunit", 0, 9), WriterFiltersExpectedLbl, WriterFiltersNextStepLbl);
+            exit(false);
+        end;
+        FindFurtherLines(MainMapping, FurtherLines);
+        if HasLineFilters then
+            if not CheckFilteredLines(Argument, MainMapping, FurtherLines, FilterLines, FilterViews) then
+                exit(false);
+        // Every permission is checked before a further table is read or counted.
+        foreach LineCode in FurtherLines.Keys() do
+            if Reader.RespondIfTablePermissionDenied(Argument, FurtherLines.Get(LineCode), false) then
+                exit(false);
+        // The writers of this app look up the filter of every further line in table 1233.
+        if (DataExchDef."Reading/Writing Codeunit" in [Codeunit::"DataExch Json Writer ori", Codeunit::"DataExch Csv Writer ori", Codeunit::"DataExch Xml Writer ori"]) and (FurtherLines.Count() > 0) then
+            if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch. Table Filter", false) then
+                exit(false);
+        if HasLineFilters then
+            if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch. Table Filter", true) then
+                exit(false);
+        for Index := 1 to FilterLines.Count() do begin
+            if not ValidateLineView(Argument, FurtherLines.Get(FilterLines.Get(Index)), FilterViews.Get(Index), AppliedView) then
+                exit(false);
+            TableFilters.Set(FurtherLines.Get(FilterLines.Get(Index)), AppliedView);
+        end;
+        foreach LineCode in FurtherLines.Keys() do
+            if not CheckLineRecords(Argument, DataExchDef, MainMapping, LineCode, FurtherLines.Get(LineCode), FilterLines.Contains(LineCode), TableFilters) then
+                exit(false);
+        exit(true);
+    end;
+
+    // The writer uses the first mapping of each line; table 0 counts as no mapping, as in FindExportMapping.
+    local procedure FindFurtherLines(MainMapping: Record "Data Exch. Mapping"; var FurtherLines: Dictionary of [Code[20], Integer])
+    var
+        DataExchLineDef: Record "Data Exch. Line Def";
+        DataExchMapping: Record "Data Exch. Mapping";
+    begin
+        DataExchLineDef.ReadIsolation := IsolationLevel::ReadCommitted;
+        DataExchMapping.ReadIsolation := IsolationLevel::ReadCommitted;
+        DataExchLineDef.SetLoadFields(Code);
+        DataExchMapping.SetLoadFields("Table ID");
+        DataExchLineDef.SetRange("Data Exch. Def Code", MainMapping."Data Exch. Def Code");
+        DataExchLineDef.SetFilter(Code, '<>%1', MainMapping."Data Exch. Line Def Code");
+        if DataExchLineDef.FindSet() then
+            repeat
+                DataExchMapping.SetRange("Data Exch. Def Code", MainMapping."Data Exch. Def Code");
+                DataExchMapping.SetRange("Data Exch. Line Def Code", DataExchLineDef.Code);
+                if DataExchMapping.FindFirst() then
+                    if DataExchMapping."Table ID" <> 0 then
+                        FurtherLines.Add(DataExchLineDef.Code, DataExchMapping."Table ID");
+            until DataExchLineDef.Next() = 0;
+    end;
+
+    local procedure CheckFilteredLines(var Argument: Record "Message Argument ori"; MainMapping: Record "Data Exch. Mapping"; FurtherLines: Dictionary of [Code[20], Integer]; FilterLines: List of [Code[20]]; FilterViews: List of [Text]): Boolean
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        CheckedLines: List of [Code[20]];
+        CheckedTables: List of [Integer];
+        LineCode: Code[20];
+        TableId: Integer;
+        Index: Integer;
+        FilteredMainLineErr: Label 'Line definition %1 is the one that is run, so it takes tableView or recordIds of the request, not an item of lineFilters.', Comment = '%1 = line definition code||is-IS=Línuskilgreining %1 er sú sem er keyrð og notar því tableView eða recordIds beiðninnar, ekki lið í lineFilters.';
+        FilteredMainLineNextStepLbl: Label 'Send the filter of this line definition in tableView and remove the item from lineFilters.', Comment = 'is-IS=Sendu síu þessarar línuskilgreiningar í tableView og fjarlægðu liðinn úr lineFilters.';
+        UnknownFilterLineErr: Label 'Definition %1 has no line definition %2 with a mapping to a table.', Comment = '%1 = definition code, %2 = line definition code||is-IS=Skilgreining %1 hefur enga línuskilgreiningu %2 með vörpun á töflu.';
+        FilterLineExpectedLbl: Label 'the code of another line definition with a mapping', Comment = 'is-IS=kóði annarrar línuskilgreiningar með vörpun';
+        FilterLineNextStepLbl: Label 'Call DataExchange.Definition.Get to see the line definitions and their mappings.', Comment = 'is-IS=Kallaðu á DataExchange.Definition.Get til að sjá línuskilgreiningarnar og varpanir þeirra.';
+        DuplicateLineErr: Label 'Line definition %1 is named by more than one item of lineFilters.', Comment = '%1 = line definition code||is-IS=Fleiri en einn liður í lineFilters tilgreinir línuskilgreiningu %1.';
+        DuplicateLineExpectedLbl: Label 'one item per line definition', Comment = 'is-IS=einn liður fyrir hverja línuskilgreiningu';
+        DuplicateLineNextStepLbl: Label 'Combine the filters of the line definition in one tableView.', Comment = 'is-IS=Sameinaðu síur línuskilgreiningarinnar í einu tableView.';
+        SharedTableErr: Label 'Several line definitions export table %1, and the writer uses one filter per table. lineFilters must name all of them with the same tableView, or none.', Comment = '%1 = table id||is-IS=Fleiri en ein línuskilgreining flytur út töflu %1 og ritarinn notar eina síu fyrir hverja töflu. lineFilters verður að tilgreina þær allar með sama tableView, eða enga þeirra.';
+        SharedTableExpectedLbl: Label 'the same tableView for every line definition on the table', Comment = 'is-IS=sama tableView fyrir allar línuskilgreiningar á töflunni';
+        SharedTableNextStepLbl: Label 'Add an item with the same tableView for each line definition on the table, or remove their items.', Comment = 'is-IS=Bættu við lið með sama tableView fyrir hverja línuskilgreiningu á töflunni, eða fjarlægðu liði þeirra.';
+    begin
+        foreach LineCode in FilterLines do begin
+            case true of
+                CheckedLines.Contains(LineCode):
+                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(DuplicateLineErr, LineCode), 'lineFilters', LineCode, DuplicateLineExpectedLbl, DuplicateLineNextStepLbl);
+                LineCode = MainMapping."Data Exch. Line Def Code":
+                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(FilteredMainLineErr, LineCode), 'lineFilters', LineCode, FilterLineExpectedLbl, FilteredMainLineNextStepLbl);
+                not FurtherLines.ContainsKey(LineCode):
+                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(UnknownFilterLineErr, MainMapping."Data Exch. Def Code", LineCode), 'lineFilters', LineCode, FilterLineExpectedLbl, FilterLineNextStepLbl);
+            end;
+            CheckedLines.Add(LineCode);
+        end;
+        if Reader.RespondIfErrors(Argument) then
+            exit(false);
+        for Index := 1 to FilterLines.Count() do begin
+            TableId := FurtherLines.Get(FilterLines.Get(Index));
+            if not CheckedTables.Contains(TableId) then begin
+                CheckedTables.Add(TableId);
+                if not SharesOneView(FurtherLines, FilterLines, FilterViews, TableId, FilterViews.Get(Index)) then
+                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(SharedTableErr, TableId), 'lineFilters', FilterLines.Get(Index), SharedTableExpectedLbl, SharedTableNextStepLbl);
+            end;
+        end;
+        exit(not Reader.RespondIfErrors(Argument));
+    end;
+
+    local procedure SharesOneView(FurtherLines: Dictionary of [Code[20], Integer]; FilterLines: List of [Code[20]]; FilterViews: List of [Text]; TableId: Integer; TableView: Text): Boolean
+    var
+        LineCode: Code[20];
+        Index: Integer;
+    begin
+        foreach LineCode in FurtherLines.Keys() do
+            if FurtherLines.Get(LineCode) = TableId then begin
+                Index := FilterLines.IndexOf(LineCode);
+                if Index = 0 then
+                    exit(false);
+                if FilterViews.Get(Index) <> TableView then
+                    exit(false);
+            end;
+        exit(true);
+    end;
+
+    local procedure ValidateLineView(var Argument: Record "Message Argument ori"; TableId: Integer; TableView: Text; var AppliedView: Text): Boolean
+    var
+        ViewFilter: Codeunit "DataExch View Filter ori";
+        Refusal: JsonObject;
+        ErrorsToken: JsonToken;
+        ErrorToken: JsonToken;
+    begin
+        ViewFilter.SetSource(Argument."Type", TableId, TableView);
+        ViewFilter.Run();
+        if ViewFilter.IsValid() then begin
+            AppliedView := ViewFilter.GetAppliedView();
+            exit(true);
+        end;
+        // Foundation names tableView; the caller sent this view in lineFilters.
+        Refusal := ViewFilter.GetRefusal();
+        NameLineFilters(Refusal);
+        if Refusal.Get('errors', ErrorsToken) then
+            if ErrorsToken.IsArray() then
+                foreach ErrorToken in ErrorsToken.AsArray() do
+                    if ErrorToken.IsObject() then
+                        NameLineFilters(ErrorToken.AsObject());
+        Argument.SetResponseJson(Refusal);
+        Argument."Content Type" := Argument.GetContentTypeJson();
+        exit(false);
+    end;
+
+    local procedure NameLineFilters(ErrorJson: JsonObject)
+    var
+        Token: JsonToken;
+    begin
+        if not ErrorJson.Get('parameter', Token) then
+            exit;
+        if Token.IsValue() then
+            if Token.AsValue().AsText() = 'tableView' then
+                ErrorJson.Replace('parameter', 'lineFilters');
+    end;
+
+    local procedure CheckLineRecords(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; MainMapping: Record "Data Exch. Mapping"; LineCode: Code[20]; TableId: Integer; HasItem: Boolean; TableFilters: Dictionary of [Integer, Text]): Boolean
+    var
+        DataExchLineDef: Record "Data Exch. Line Def";
+        XmlWriter: Codeunit "DataExch Xml Writer ori";
+        LineRef: RecordRef;
+        IsHeader: Boolean;
+        IsLinkedHeader: Boolean;
+        NoLineRecordsErr: Label 'No records of table %1 match the filter of line definition %2, so nothing was exported.', Comment = '%1 = table id, %2 = line definition code||is-IS=Engar færslur í töflu %1 passa við síu línuskilgreiningar %2 og því var ekkert flutt út.';
+        NoLineRecordsNextStepLbl: Label 'Correct the tableView of this line definition in lineFilters, then retry.', Comment = 'is-IS=Leiðréttu tableView þessarar línuskilgreiningar í lineFilters og reyndu svo aftur.';
+        SeveralHeadersErr: Label 'Line definition %1 writes one header record, but its selection in table %2 gives more than one.', Comment = '%1 = line definition code, %2 = table id||is-IS=Línuskilgreining %1 skrifar eina hausfærslu en val hennar í töflu %2 gefur fleiri en eina.';
+        SeveralHeadersExpectedLbl: Label 'exactly one record for a header line definition', Comment = 'is-IS=nákvæmlega ein færsla fyrir línuskilgreiningu hauss';
+        SeveralHeadersNextStepLbl: Label 'Send lineFilters with this lineDef and a tableView that selects one record. Export several documents with one call each.', Comment = 'is-IS=Sendu lineFilters með þessu lineDef og tableView sem velur eina færslu. Flyttu út fleiri skjöl með einu kalli fyrir hvert.';
+        UnfilteredHeadersErr: Label 'Line definition %1 is the header of linked lines and has no item in lineFilters, but table %2 has more than one record.', Comment = '%1 = line definition code, %2 = table id||is-IS=Línuskilgreining %1 er haus tengdra lína og hefur engan lið í lineFilters en tafla %2 hefur fleiri en eina færslu.';
+        UnfilteredHeadersExpectedLbl: Label 'an item of lineFilters that selects the headers', Comment = 'is-IS=liður í lineFilters sem velur hausana';
+        UnfilteredHeadersNextStepLbl: Label 'Send lineFilters with this lineDef and a tableView that selects the headers of the exported lines.', Comment = 'is-IS=Sendu lineFilters með þessu lineDef og tableView sem velur hausa línanna sem eru fluttar út.';
+    begin
+        DataExchLineDef.SetLoadFields("Line Type", "Data Line Tag", "Parent Code");
+        DataExchLineDef.Get(MainMapping."Data Exch. Def Code", LineCode);
+        IsHeader := DataExchLineDef."Line Type" in [DataExchLineDef."Line Type"::Header, DataExchLineDef."Line Type"::Footer];
+        // Only this writer keeps several headers apart; every other one writes the first. It writes the root
+        // once whatever its Line Type is.
+        if DataExchDef."Reading/Writing Codeunit" = Codeunit::"DataExch Xml Writer ori" then begin
+            IsLinkedHeader := XmlWriter.HasLinkedLines(DataExchDef.Code, LineCode);
+            IsHeader := IsHeader or IsLinkedHeader or XmlWriter.IsRoot(DataExchLineDef);
+        end;
+        // Without an item a line on the main table takes the main selection; the writer uses its first record.
+        if not HasItem then
+            if (not IsHeader) or (TableId = MainMapping."Table ID") then
+                exit(true);
+        LineRef.Open(TableId);
+        if HasItem then
+            // tableView validated by the caller
+            LineRef.SetView(TableFilters.Get(TableId));
+        if HasItem and LineRef.IsEmpty() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoLineRecordsErr, TableId, LineCode), 'lineFilters', LineCode, NoRecordsExpectedLbl, NoLineRecordsNextStepLbl);
+            exit(false);
+        end;
+        if (not IsHeader) or (IsLinkedHeader and HasItem) then
+            exit(true);
+        if HasOneGroup(LineRef, MainMapping."Data Exch. Def Code", LineCode) then
+            exit(true);
+        if IsLinkedHeader then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(UnfilteredHeadersErr, LineCode, TableId), 'lineFilters', LineCode, UnfilteredHeadersExpectedLbl, UnfilteredHeadersNextStepLbl);
+            exit(false);
+        end;
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(SeveralHeadersErr, LineCode, TableId), 'lineFilters', LineCode, SeveralHeadersExpectedLbl, SeveralHeadersNextStepLbl);
+        exit(false);
+    end;
+
+    // True for at most one record or, with Data Exch. Field Grouping rows, when every record shares the
+    // grouping values of the first: Export Mapping then writes them as one line.
+    local procedure HasOneGroup(var LineRef: RecordRef; DefCode: Code[20]; LineCode: Code[20]): Boolean
+    var
+        DataExchFieldGrouping: Record "Data Exch. Field Grouping";
+        GroupFields: List of [Integer];
+        FirstValues: Text;
+    begin
+        DataExchFieldGrouping.ReadIsolation := IsolationLevel::ReadCommitted;
+        DataExchFieldGrouping.SetLoadFields("Field ID");
+        DataExchFieldGrouping.SetRange("Data Exch. Def Code", DefCode);
+        DataExchFieldGrouping.SetRange("Data Exch. Line Def Code", LineCode);
+        if DataExchFieldGrouping.FindSet() then
+            repeat
+                GroupFields.Add(DataExchFieldGrouping."Field ID");
+            until DataExchFieldGrouping.Next() = 0;
+        LineRef.ReadIsolation := IsolationLevel::ReadCommitted;
+        if not LineRef.FindSet() then
+            exit(true);
+        if GroupFields.Count() = 0 then
+            exit(LineRef.Next() = 0);
+        FirstValues := GroupValues(LineRef, GroupFields);
+        while LineRef.Next() <> 0 do
+            if GroupValues(LineRef, GroupFields) <> FirstValues then
+                exit(false);
+        exit(true);
+    end;
+
+    local procedure GroupValues(var LineRef: RecordRef; GroupFields: List of [Integer]) Result: Text
+    var
+        Values: JsonArray;
+        FieldId: Integer;
+    begin
+        // A JSON array keeps the values apart whatever characters they hold.
+        foreach FieldId in GroupFields do
+            Values.Add(Format(LineRef.Field(FieldId).Value(), 0, 9));
+        Values.WriteTo(Result);
+    end;
+
+    local procedure InsertTableFilters(EntryNo: Integer; TableFilters: Dictionary of [Integer, Text])
+    var
+        DataExchTableFilter: Record "Data Exch. Table Filter";
+        FilterOutStream: OutStream;
+        TableId: Integer;
+    begin
+        foreach TableId in TableFilters.Keys() do begin
+            Clear(DataExchTableFilter);
+            DataExchTableFilter."Data Exch. No." := EntryNo;
+            DataExchTableFilter."Table ID" := TableId;
+            DataExchTableFilter."Table Filters".CreateOutStream(FilterOutStream);
+            FilterOutStream.WriteText(TableFilters.Get(TableId));
+            DataExchTableFilter.Insert(true);
+        end;
+    end;
+
+    // Deleting a Data Exch. entry leaves its table filter rows behind, so they are removed after the writer.
+    local procedure DeleteTableFilters(EntryNo: Integer; TableFilters: Dictionary of [Integer, Text])
+    var
+        DataExchTableFilter: Record "Data Exch. Table Filter";
+    begin
+        // A call without lineFilters wrote no rows and needs no permission to the table.
+        if TableFilters.Count() = 0 then
+            exit;
+        DataExchTableFilter.SetRange("Data Exch. No.", EntryNo);
+        DataExchTableFilter.DeleteAll(true);
+    end;
+
+    // output "staged" is exclusive: no storage delivery and no inline content. Problems are collected.
+    local procedure ReadStagedDelivery(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var ContentType: Text)
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        Token: JsonToken;
+        Written: Text;
+        OutputValue: Text;
+        Inline: Boolean;
+        MissingOutputErr: Label 'Send output "staged", or leave output out.', Comment = 'is-IS=Sendu output "staged" eða slepptu output.';
+        OutputNotStringErr: Label 'output must be a JSON string.', Comment = 'is-IS=output verður að vera JSON-strengur.';
+        UnknownOutputErr: Label 'output must be staged.', Comment = 'is-IS=output verður að vera staged.';
+        OutputExpectedLbl: Label 'staged', Locked = true;
+        OutputNextStepLbl: Label 'Send output as "staged", or remove it and use storageCode or inline.', Comment = 'is-IS=Sendu output sem "staged" eða fjarlægðu það og notaðu storageCode eða inline.';
+    begin
+        RequestJson.Get('output', Token);
+        Token.WriteTo(Written);
+        if Written = 'null' then
+            Argument.AddError("Bifrost Error Code ori"::MissingParameter, MissingOutputErr, 'output', Written, OutputExpectedLbl, OutputNextStepLbl)
+        else
+            if not Written.StartsWith('"') then
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, OutputNotStringErr, 'output', Written, OutputExpectedLbl, OutputNextStepLbl)
+            else begin
+                OutputValue := Token.AsValue().AsText();
+                if OutputValue = '' then
+                    Argument.AddError("Bifrost Error Code ori"::MissingParameter, MissingOutputErr, 'output', Written, OutputExpectedLbl, OutputNextStepLbl)
+                else
+                    if LowerCase(OutputValue) <> 'staged' then
+                        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, UnknownOutputErr, 'output', CopyStr(OutputValue, 1, 50), OutputExpectedLbl, OutputNextStepLbl);
+            end;
+        if RequestJson.Contains('storageCode') then
+            AddStagedExclusiveError(Argument, 'storageCode', '');
+        if RequestJson.Contains('path') then
+            AddStagedExclusiveError(Argument, 'path', '');
+        if RequestJson.Contains('folderPath') then
+            AddStagedExclusiveError(Argument, 'folderPath', '');
+        if Reader.ReadBoolean(Argument, RequestJson, 'inline', false, Inline) then
+            if Inline then
+                AddStagedExclusiveError(Argument, 'inline', 'true');
+        Reader.ReadMutationText(Argument, RequestJson, 'contentType', false, 100, ContentType);
+    end;
+
+    local procedure AddStagedExclusiveError(var Argument: Record "Message Argument ori"; ParameterName: Text; Received: Text)
+    var
+        StagedExclusiveErr: Label 'output staged cannot be combined with %1. Nothing was written.', Comment = '%1 = parameter name||is-IS=output staged er ekki hægt að nota með %1. Ekkert var skrifað.';
+        StagedExclusiveExpectedLbl: Label 'output staged without storageCode, path, folderPath or inline true', Comment = 'is-IS=output staged án storageCode, path, folderPath og inline true';
+        StagedExclusiveNextStepLbl: Label 'Remove %1, or remove output.', Comment = '%1 = parameter name||is-IS=Fjarlægðu %1 eða fjarlægðu output.';
+    begin
+        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(StagedExclusiveErr, ParameterName), ParameterName, Received, StagedExclusiveExpectedLbl, StrSubstNo(StagedExclusiveNextStepLbl, ParameterName));
+    end;
+
+    local procedure StageFile(var TempBlob: Codeunit "Temp Blob"; FileName: Text; ContentType: Text; DataExchDef: Record "Data Exch. Def"; var ResponseJson: JsonObject)
+    var
+        Staging: Codeunit "Blob Staging ori";
+        ContentInStream: InStream;
+        StagingId: Guid;
+    begin
+        if ContentType = '' then
+            ContentType := DefaultContentType(DataExchDef);
+        TempBlob.CreateInStream(ContentInStream);
+        StagingId := Staging.Create(ContentInStream, FileName, ContentType, 'DataExchange.Export.Run');
+        ResponseJson.Add('contentLength', TempBlob.Length());
+        ResponseJson.Add('staged', true);
+        ResponseJson.Add('stagingId', LowerCase(Format(StagingId, 0, 4)));
+        ResponseJson.Add('contentType', ContentType);
+        ResponseJson.Add('byteSize', TempBlob.Length());
+    end;
+
+    // No charset is claimed, because the writer of the definition decides the encoding.
+    local procedure DefaultContentType(DataExchDef: Record "Data Exch. Def"): Text
+    begin
+        case DataExchDef."File Type" of
+            DataExchDef."File Type"::Xml:
+                exit('application/xml');
+            DataExchDef."File Type"::Json:
+                exit('application/json');
+            DataExchDef."File Type"::"Variable Text":
+                exit('text/csv');
+        end;
+        exit('application/octet-stream');
     end;
 
     /// <summary>
@@ -657,6 +1193,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
         if DataExchMapping."Post-Mapping Codeunit" > 0 then
             Codeunit.Run(DataExchMapping."Post-Mapping Codeunit", DataExch);
         DataExch.Get(EntryNo);
+        // Export Generic XML copies this filter to every further line on the same table; it does not load it.
+        DataExch.CalcFields("Table Filters");
         if DataExchDef."Reading/Writing Codeunit" > 0 then
             Codeunit.Run(DataExchDef."Reading/Writing Codeunit", DataExch)
         else begin

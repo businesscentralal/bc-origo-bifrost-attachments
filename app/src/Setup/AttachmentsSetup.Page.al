@@ -47,8 +47,8 @@ page 10035135 "Attachments Setup ori"
             action(FileAccountWizard)
             {
                 ApplicationArea = All;
-                Caption = 'Storage Setup Wizard', Comment = 'is-IS=Leiðsagnarforrit geymsluuppsetningar';
-                ToolTip = 'Run the guided setup to add a new file storage account (Azure Blob, Azure File Share, SharePoint, etc.).', Comment = 'is-IS=Keyra leiðsagnarforritið til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).';
+                Caption = 'Storage Setup Wizard', Comment = 'is-IS=Uppsetningarleiðsögn geymslu';
+                ToolTip = 'Run the guided setup to add a new file storage account (Azure Blob, Azure File Share, SharePoint, etc.).', Comment = 'is-IS=Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).';
                 Image = Setup;
                 RunObject = page "File Account Wizard";
             }

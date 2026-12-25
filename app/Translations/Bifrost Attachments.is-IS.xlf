@@ -825,6 +825,54 @@
           <note from="Developer" annotates="general" priority="2">%1 = type name||is-IS=Óþekkt gerð skilgreiningar gagnaskipta '%1'.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Data Exchange Query ori - NamedType UnknownTypeErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 2683487837 - NamedType 234181524" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %2 of line definition %1 is outside its Column Count %3, so it cannot be written to the CSV file.</source>
+          <target>Dálkur %2 í línuskilgreiningu %1 er utan dálkafjöldans (Column Count) %3 og því er ekki hægt að skrifa hann í CSV-skrána.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = column count||is-IS=Dálkur %2 í línuskilgreiningu %1 er utan dálkafjöldans (Column Count) %3 og því er ekki hægt að skrifa hann í CSV-skrána.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method CheckColumnCount - NamedType ColumnCountErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 3020778255 - NamedType 376432109" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has File Type %2, but writing codeunit 10035208 DataExch Csv Writer writes only File Type Variable Text.</source>
+          <target>Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035208, DataExch Csv Writer, skrifar aðeins skráargerðina Variable Text.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code, %2 = file type||is-IS=Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035208, DataExch Csv Writer, skrifar aðeins skráargerðina Variable Text.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method FindProblems - NamedType FileTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 3020778255 - NamedType 3998915723" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has no Column Separator.</source>
+          <target>Skilgreining gagnaskipta %1 hefur ekkert dálkaskiltákn (Column Separator).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Skilgreining gagnaskipta %1 hefur ekkert dálkaskiltákn (Column Separator).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method FindProblems - NamedType NoSeparatorErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 3020778255 - NamedType 2757027390" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has Column Separator Custom, but Custom Column Separator is blank.</source>
+          <target>Skilgreining gagnaskipta %1 er með dálkaskiltáknið (Column Separator) Custom en Custom Column Separator er autt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Skilgreining gagnaskipta %1 er með dálkaskiltáknið (Column Separator) Custom en Custom Column Separator er autt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method FindProblems - NamedType NoCustomSeparatorErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 3020778255 - NamedType 3942970777" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Custom Column Separator of Data Exchange definition %1 contains a double quote or a line break, so the CSV file could not be read.</source>
+          <target>Custom Column Separator í skilgreiningu gagnaskipta %1 inniheldur gæsalappir eða línuskil og því væri ekki hægt að lesa CSV-skrána.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Custom Column Separator í skilgreiningu gagnaskipta %1 inniheldur gæsalappir eða línuskil og því væri ekki hægt að lesa CSV-skrána.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method FindProblems - NamedType BadSeparatorErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 3020778255 - NamedType 3143917194" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 has no mapping to a table, so the CSV file cannot be written.</source>
+          <target>Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa CSV-skrána.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa CSV-skrána.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method FindProblems - NamedType NoLineMappingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 1439547786 - NamedType 4082288233" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of column %2 (%3) of line definition %1 contains a letter that File Encoding %4 cannot hold.</source>
+          <target>Gildi dálks %2 (%3) í línuskilgreiningu %1 inniheldur staf sem skráarkóðunin (File Encoding) %4 getur ekki geymt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = column name, %4 = file encoding||is-IS=Gildi dálks %2 (%3) í línuskilgreiningu %1 inniheldur staf sem skráarkóðunin (File Encoding) %4 getur ekki geymt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method RaiseLostLetter - NamedType LostLetterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1210605405 - Method 3168688651 - NamedType 371850546" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Custom Column Separator of Data Exchange definition %1 contains a letter that File Encoding %2 cannot hold.</source>
+          <target>Custom Column Separator í skilgreiningu gagnaskipta %1 inniheldur staf sem skráarkóðunin (File Encoding) %2 getur ekki geymt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code, %2 = file encoding||is-IS=Custom Column Separator í skilgreiningu gagnaskipta %1 inniheldur staf sem skráarkóðunin (File Encoding) %2 getur ekki geymt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Csv Writer ori - Method ReadFormat - NamedType SeparatorLetterErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2881381544 - Method 3571782927 - NamedType 3791449231" size-unit="char" translate="yes" xml:space="preserve">
           <source>DataExchange.Definition.Delete is disabled. Delete Data Exchange Definitions in Business Central.</source>
           <target>DataExchange.Definition.Delete er óvirkt. Eyddu skilgreiningum gagnaskipta í Business Central.</target>
@@ -1341,6 +1389,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu heitið nákvæmlega eins og Data.Records.Get skilar því.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType JournalNameNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 4196086547" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an array of {"lineDef": "...", "tableView": "..."}</source>
+          <target>fylki af {"lineDef": "...", "tableView": "..."}</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=fylki af {"lineDef": "...", "tableView": "..."}</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType LineFiltersExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 990640758" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send for example [{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}], or leave lineFilters out.</source>
+          <target>Sendu til dæmis [{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}], eða slepptu lineFilters.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu til dæmis [{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}], eða slepptu lineFilters.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType LineFiltersNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 3758292475" size-unit="char" translate="yes" xml:space="preserve">
           <source>a batch with payment lines</source>
           <target>keyrsla með greiðslulínum</target>
@@ -1575,11 +1635,257 @@
           <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með kóðaeiningu eða XMLport til lestrar og skriftar</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType WriterExpectedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1430119161 - NamedType 3981123413" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output staged cannot be combined with %1. Nothing was written.</source>
+          <target>output staged er ekki hægt að nota með %1. Ekkert var skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=output staged er ekki hægt að nota með %1. Ekkert var skrifað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method AddStagedExclusiveError - NamedType StagedExclusiveErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1430119161 - NamedType 3520759550" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output staged without storageCode, path, folderPath or inline true</source>
+          <target>output staged án storageCode, path, folderPath og inline true</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output staged án storageCode, path, folderPath og inline true</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method AddStagedExclusiveError - NamedType StagedExclusiveExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1430119161 - NamedType 3232322811" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove %1, or remove output.</source>
+          <target>Fjarlægðu %1 eða fjarlægðu output.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Fjarlægðu %1 eða fjarlægðu output.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method AddStagedExclusiveError - NamedType StagedExclusiveNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 3038290099" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 is the one that is run, so it takes tableView or recordIds of the request, not an item of lineFilters.</source>
+          <target>Línuskilgreining %1 er sú sem er keyrð og notar því tableView eða recordIds beiðninnar, ekki lið í lineFilters.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Línuskilgreining %1 er sú sem er keyrð og notar því tableView eða recordIds beiðninnar, ekki lið í lineFilters.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType FilteredMainLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 2129248413" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the filter of this line definition in tableView and remove the item from lineFilters.</source>
+          <target>Sendu síu þessarar línuskilgreiningar í tableView og fjarlægðu liðinn úr lineFilters.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu síu þessarar línuskilgreiningar í tableView og fjarlægðu liðinn úr lineFilters.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType FilteredMainLineNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 4129143613" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Definition %1 has no line definition %2 with a mapping to a table.</source>
+          <target>Skilgreining %1 hefur enga línuskilgreiningu %2 með vörpun á töflu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code, %2 = line definition code||is-IS=Skilgreining %1 hefur enga línuskilgreiningu %2 með vörpun á töflu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType UnknownFilterLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 1552046974" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the code of another line definition with a mapping</source>
+          <target>kóði annarrar línuskilgreiningar með vörpun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=kóði annarrar línuskilgreiningar með vörpun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType FilterLineExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 1263610235" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Call DataExchange.Definition.Get to see the line definitions and their mappings.</source>
+          <target>Kallaðu á DataExchange.Definition.Get til að sjá línuskilgreiningarnar og varpanir þeirra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallaðu á DataExchange.Definition.Get til að sjá línuskilgreiningarnar og varpanir þeirra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType FilterLineNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 2256597440" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 is named by more than one item of lineFilters.</source>
+          <target>Fleiri en einn liður í lineFilters tilgreinir línuskilgreiningu %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Fleiri en einn liður í lineFilters tilgreinir línuskilgreiningu %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType DuplicateLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 925133575" size-unit="char" translate="yes" xml:space="preserve">
+          <source>one item per line definition</source>
+          <target>einn liður fyrir hverja línuskilgreiningu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=einn liður fyrir hverja línuskilgreiningu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType DuplicateLineExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 3433127418" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Combine the filters of the line definition in one tableView.</source>
+          <target>Sameinaðu síur línuskilgreiningarinnar í einu tableView.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sameinaðu síur línuskilgreiningarinnar í einu tableView.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType DuplicateLineNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 1217759126" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Several line definitions export table %1, and the writer uses one filter per table. lineFilters must name all of them with the same tableView, or none.</source>
+          <target>Fleiri en ein línuskilgreining flytur út töflu %1 og ritarinn notar eina síu fyrir hverja töflu. lineFilters verður að tilgreina þær allar með sama tableView, eða enga þeirra.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table id||is-IS=Fleiri en ein línuskilgreining flytur út töflu %1 og ritarinn notar eina síu fyrir hverja töflu. lineFilters verður að tilgreina þær allar með sama tableView, eða enga þeirra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType SharedTableErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 1851952445" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the same tableView for every line definition on the table</source>
+          <target>sama tableView fyrir allar línuskilgreiningar á töflunni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=sama tableView fyrir allar línuskilgreiningar á töflunni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType SharedTableExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2000780366 - NamedType 922128492" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add an item with the same tableView for each line definition on the table, or remove their items.</source>
+          <target>Bættu við lið með sama tableView fyrir hverja línuskilgreiningu á töflunni, eða fjarlægðu liði þeirra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bættu við lið með sama tableView fyrir hverja línuskilgreiningu á töflunni, eða fjarlægðu liði þeirra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckFilteredLines - NamedType SharedTableNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1190365125 - NamedType 74640187" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The writer of definition %1 does not support lineFilters. Only writing codeunits 1283 Export Generic XML, 10035207 DataExch Json Writer, 10035208 DataExch Csv Writer and 10035209 DataExch Xml Writer do.</source>
+          <target>Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283 (Export Generic XML), 10035207 (DataExch Json Writer), 10035208 (DataExch Csv Writer) og 10035209 (DataExch Xml Writer) gera það.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Ritari skilgreiningar %1 styður ekki lineFilters. Aðeins skriftarkóðaeiningar 1283 (Export Generic XML), 10035207 (DataExch Json Writer), 10035208 (DataExch Csv Writer) og 10035209 (DataExch Xml Writer) gera það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineFilters - NamedType WriterFiltersErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1190365125 - NamedType 4032033844" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition with Reading/Writing Codeunit 1283, 10035207, 10035208 or 10035209</source>
+          <target>skilgreining með Reading/Writing Codeunit 1283, 10035207, 10035208 eða 10035209</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með Reading/Writing Codeunit 1283, 10035207, 10035208 eða 10035209</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineFilters - NamedType WriterFiltersExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1190365125 - NamedType 380388869" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove lineFilters, or use a definition written by codeunit 1283, 10035207, 10035208 or 10035209.</source>
+          <target>Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283, 10035207, 10035208 eða 10035209 skrifar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lineFilters eða notaðu skilgreiningu sem kóðaeining 1283, 10035207, 10035208 eða 10035209 skrifar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineFilters - NamedType WriterFiltersNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 557648608" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No records of table %1 match the filter of line definition %2, so nothing was exported.</source>
+          <target>Engar færslur í töflu %1 passa við síu línuskilgreiningar %2 og því var ekkert flutt út.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table id, %2 = line definition code||is-IS=Engar færslur í töflu %1 passa við síu línuskilgreiningar %2 og því var ekkert flutt út.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType NoLineRecordsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 1691737882" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the tableView of this line definition in lineFilters, then retry.</source>
+          <target>Leiðréttu tableView þessarar línuskilgreiningar í lineFilters og reyndu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tableView þessarar línuskilgreiningar í lineFilters og reyndu svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType NoLineRecordsNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 612468853" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 writes one header record, but its selection in table %2 gives more than one.</source>
+          <target>Línuskilgreining %1 skrifar eina hausfærslu en val hennar í töflu %2 gefur fleiri en eina.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = table id||is-IS=Línuskilgreining %1 skrifar eina hausfærslu en val hennar í töflu %2 gefur fleiri en eina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType SeveralHeadersErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 939362654" size-unit="char" translate="yes" xml:space="preserve">
+          <source>exactly one record for a header line definition</source>
+          <target>nákvæmlega ein færsla fyrir línuskilgreiningu hauss</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=nákvæmlega ein færsla fyrir línuskilgreiningu hauss</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType SeveralHeadersExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 2124668443" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send lineFilters with this lineDef and a tableView that selects one record. Export several documents with one call each.</source>
+          <target>Sendu lineFilters með þessu lineDef og tableView sem velur eina færslu. Flyttu út fleiri skjöl með einu kalli fyrir hvert.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lineFilters með þessu lineDef og tableView sem velur eina færslu. Flyttu út fleiri skjöl með einu kalli fyrir hvert.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType SeveralHeadersNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 1140858813" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 is the header of linked lines and has no item in lineFilters, but table %2 has more than one record.</source>
+          <target>Línuskilgreining %1 er haus tengdra lína og hefur engan lið í lineFilters en tafla %2 hefur fleiri en eina færslu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = table id||is-IS=Línuskilgreining %1 er haus tengdra lína og hefur engan lið í lineFilters en tafla %2 hefur fleiri en eina færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType UnfilteredHeadersErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 1671388150" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an item of lineFilters that selects the headers</source>
+          <target>liður í lineFilters sem velur hausana</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=liður í lineFilters sem velur hausana</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType UnfilteredHeadersExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2901194330 - NamedType 917044995" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send lineFilters with this lineDef and a tableView that selects the headers of the exported lines.</source>
+          <target>Sendu lineFilters með þessu lineDef og tableView sem velur hausa línanna sem eru fluttar út.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lineFilters með þessu lineDef og tableView sem velur hausa línanna sem eru fluttar út.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLineRecords - NamedType UnfilteredHeadersNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1413228139 - NamedType 2882158575" size-unit="char" translate="yes" xml:space="preserve">
+          <source>exactly one selected header for every selected line, and a key of its own for every header</source>
+          <target>nákvæmlega einn valinn haus fyrir hverja valda línu og eigin lykill fyrir hvern haus</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=nákvæmlega einn valinn haus fyrir hverja valda línu og eigin lykill fyrir hvern haus</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLinkedRecords - NamedType LinkedExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1413228139 - NamedType 1962101970" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Select the same documents for the headers and for their lines with lineFilters and tableView, then retry.</source>
+          <target>Veldu sömu skjöl fyrir hausana og línur þeirra með lineFilters og tableView og reyndu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu sömu skjöl fyrir hausana og línur þeirra með lineFilters og tableView og reyndu svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckLinkedRecords - NamedType LinkedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 3320719608 - NamedType 2490929886" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition with File Type Variable Text and a Column Separator, where every line definition has a mapping and a Column Count that covers its columns</source>
+          <target>skilgreining með skráargerðinni (File Type) Variable Text og dálkaskiltákni (Column Separator) þar sem hver línuskilgreining hefur vörpun og dálkafjölda (Column Count) sem nær yfir dálka hennar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með skráargerðinni (File Type) Variable Text og dálkaskiltákni (Column Separator) þar sem hver línuskilgreining hefur vörpun og dálkafjölda (Column Count) sem nær yfir dálka hennar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckWriterDefinition - NamedType CsvExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 3320719608 - NamedType 3676235675" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct what the error names in the Data Exchange definition (File Type, Column Separator, mapping or Column Count), then retry. DataExchange.Definition.Get shows the definition.</source>
+          <target>Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, Column Separator, vörpun eða Column Count) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, Column Separator, vörpun eða Column Count) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckWriterDefinition - NamedType CsvNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 3320719608 - NamedType 2367325720" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition with File Type Json where every line definition has a mapping and every column its own place in the file</source>
+          <target>skilgreining með skráargerðinni (File Type) Json þar sem hver línuskilgreining hefur vörpun og hver dálkur sinn stað í skránni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með skráargerðinni (File Type) Json þar sem hver línuskilgreining hefur vörpun og hver dálkur sinn stað í skránni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckWriterDefinition - NamedType JsonExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 3320719608 - NamedType 3222152153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct what the error names in the Data Exchange definition (File Type, mapping, or Path and Name of the column), then retry. DataExchange.Definition.Get shows the definition.</source>
+          <target>Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, vörpun, eða Path og Name dálksins) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta (File Type, vörpun, eða Path og Name dálksins) og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckWriterDefinition - NamedType JsonNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 3320719608 - NamedType 2113859679" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a definition with File Type Xml, one root line definition, a mapping on every line definition, and Parent Code with a key mapping on the lines of a header</source>
+          <target>skilgreining með skráargerðinni (File Type) Xml, einni rótarlínuskilgreiningu, vörpun á hverri línuskilgreiningu og Parent Code með lykilvörpun á línum hauss</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skilgreining með skráargerðinni (File Type) Xml, einni rótarlínuskilgreiningu, vörpun á hverri línuskilgreiningu og Parent Code með lykilvörpun á línum hauss</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckWriterDefinition - NamedType XmlExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 3320719608 - NamedType 2959710722" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct what the error names in the Data Exchange definition, then retry. DataExchange.Definition.Get shows the definition; Target Table ID and Target Field ID are set by importing it with DataExchange.Definition.Import.</source>
+          <target>Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna; Target Table ID og Target Field ID eru stillt með því að flytja hana inn með DataExchange.Definition.Import.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu það sem villan tilgreinir í skilgreiningu gagnaskipta og reyndu svo aftur. DataExchange.Definition.Get sýnir skilgreininguna; Target Table ID og Target Field ID eru stillt með því að flytja hana inn með DataExchange.Definition.Import.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CheckWriterDefinition - NamedType XmlNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 3106354608 - NamedType 1648229763" size-unit="char" translate="yes" xml:space="preserve">
           <source>The export destination "%1" is not available.</source>
           <target>Áfangastaður útflutnings "%1" er ekki tiltækur.</target>
           <note from="Developer" annotates="general" priority="2">%1 = storage path||is-IS=Áfangastaður útflutnings "%1" er ekki tiltækur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method CompletePath - NamedType DestinationErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 3109141145 - NamedType 3800496581" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter "lineFilters" must be an array of at least one object with lineDef and tableView.</source>
+          <target>Færibreytan "lineFilters" verður að vera fylki með að minnsta kosti einum hlut með lineDef og tableView.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan "lineFilters" verður að vera fylki með að minnsta kosti einum hlut með lineDef og tableView.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadLineFilters - NamedType LineFiltersFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 650562875 - NamedType 2290367553" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An item of "lineFilters" has no %1.</source>
+          <target>Í lið í "lineFilters" vantar %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lineDef or tableView||is-IS=Í lið í "lineFilters" vantar %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadLineFilterText - NamedType MissingItemValueErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 650562875 - NamedType 356398820" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 in an item of "lineFilters" must be a JSON string.</source>
+          <target>%1 í lið í "lineFilters" verður að vera JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lineDef or tableView||is-IS=%1 í lið í "lineFilters" verður að vera JSON-strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadLineFilterText - NamedType ItemValueFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 650562875 - NamedType 831925169" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 in an item of "lineFilters" is longer than %2 characters.</source>
+          <target>%1 í lið í "lineFilters" er lengra en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lineDef or tableView, %2 = maximum length||is-IS=%1 í lið í "lineFilters" er lengra en %2 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadLineFilterText - NamedType ItemValueLengthErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 2876981522" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send output "staged", or leave output out.</source>
+          <target>Sendu output "staged" eða slepptu output.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu output "staged" eða slepptu output.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType MissingOutputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 3077028654" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output must be a JSON string.</source>
+          <target>output verður að vera JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output verður að vera JSON-strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType OutputNotStringErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 866086422" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output must be staged.</source>
+          <target>output verður að vera staged.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output verður að vera staged.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType UnknownOutputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 2266563610 - NamedType 2296972100" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send output as "staged", or remove it and use storageCode or inline.</source>
+          <target>Sendu output sem "staged" eða fjarlægðu það og notaðu storageCode eða inline.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu output sem "staged" eða fjarlægðu það og notaðu storageCode eða inline.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method ReadStagedDelivery - NamedType OutputNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - Method 4199409272 - NamedType 2240294918" size-unit="char" translate="yes" xml:space="preserve">
           <source>Definition %1 uses XMLport %2, which requires an interactive Business Central client.</source>
@@ -1599,16 +1905,28 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Flyttu skilgreininguna út af Business Central síðu eða stilltu skriftaraðgerð sem opnar ekki glugga í biðlara.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method RunGenericExport - NamedType HeadlessWriterNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1570227590 - NamedType 3153548106" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set Reading/Writing Codeunit of the definition to 10035208 DataExch Csv Writer, then retry.</source>
+          <target>Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035208, DataExch Csv Writer, og reyndu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035208, DataExch Csv Writer, og reyndu svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method WriterNextStep - NamedType CsvWriterNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - Method 1570227590 - NamedType 3322829036" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set Reading/Writing Codeunit of the definition to 10035207 DataExch Json Writer, then retry.</source>
+          <target>Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035207, DataExch Json Writer, og reyndu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stilltu Reading/Writing Codeunit í skilgreiningunni á 10035207, DataExch Json Writer, og reyndu svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - Method WriterNextStep - NamedType JsonWriterNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Exports records with a Generic Export definition and writes the file to storage or returns it inline.</source>
-          <target>Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu eða skilar henni innfellt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu eða skilar henni innfellt.</note>
+          <source>Exports records with a Generic Export definition and writes the file to storage, stages it or returns it inline.</source>
+          <target>Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu, vistar hana tímabundið eða skilar henni innfellt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Flytur út færslur með skilgreiningu fyrir almennan útflutning og skrifar skrána í geymslu, vistar hana tímabundið eða skilar henni innfellt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Run Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>data exchange export, export records to file, export csv, generic export, export to storage</source>
-          <target>útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu</note>
+          <source>data exchange export, export records to file, export csv, generic export, export to storage, export to staging, export json</source>
+          <target>útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu, flytja út json</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=útflutningur gagnaskipta, flytja færslur út í skrá, flytja út csv, almennur útflutningur, flytja út í geymslu, flytja út í bráðabirgðageymslu, flytja út json</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Run Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3322002649 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
@@ -1959,6 +2277,54 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu skjalið í innleið fyrst og vinndu það síðan.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Inc Doc Proc ori - Method ProcessIncomingDocument - NamedType SelectDocumentLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 701191565" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %2 of line definition %1 has neither a Path nor a Name, so its JSON property has no name.</source>
+          <target>Dálkur %2 í línuskilgreiningu %1 hefur hvorki Path né Name og því hefur JSON-eigindi hans ekkert heiti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no.||is-IS=Dálkur %2 í línuskilgreiningu %1 hefur hvorki Path né Name og því hefur JSON-eigindi hans ekkert heiti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType NoNameErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 1518974771" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Path of column %2 of line definition %1 contains [ or @, which JSON cannot express.</source>
+          <target>Path fyrir dálk %2 í línuskilgreiningu %1 inniheldur [ eða @ sem ekki er hægt að tákna í JSON.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no.||is-IS=Path fyrir dálk %2 í línuskilgreiningu %1 inniheldur [ eða @ sem ekki er hægt að tákna í JSON.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType PathSyntaxErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 3455466041" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %2 of line definition %1 has another parent path than the columns before it. All columns of one list need the same parent path.</source>
+          <target>Dálkur %2 í línuskilgreiningu %1 er með aðra yfirslóð en dálkarnir á undan. Allir dálkar í sama lista þurfa að hafa sömu yfirslóð.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no.||is-IS=Dálkur %2 í línuskilgreiningu %1 er með aðra yfirslóð en dálkarnir á undan. Allir dálkar í sama lista þurfa að hafa sömu yfirslóð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType MixedParentsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 2067801888" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %2 of line definition %1 writes %3, but that name is already used in the same place of the JSON file.</source>
+          <target>Dálkur %2 í línuskilgreiningu %1 skrifar %3 en það heiti er þegar notað á sama stað í JSON-skránni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = property name||is-IS=Dálkur %2 í línuskilgreiningu %1 skrifar %3 en það heiti er þegar notað á sama stað í JSON-skránni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType SamePlaceErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 525689606 - NamedType 1944621071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 writes the list %2, but that name is already used in the same place of the JSON file.</source>
+          <target>Línuskilgreining %1 skrifar listann %2 en það heiti er þegar notað á sama stað í JSON-skránni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = list name||is-IS=Línuskilgreining %1 skrifar listann %2 en það heiti er þegar notað á sama stað í JSON-skránni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method CheckLineLayout - NamedType SameListErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 3020778255 - NamedType 376432109" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has File Type %2, but writing codeunit 10035207 DataExch Json Writer writes only File Type Json.</source>
+          <target>Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035207, DataExch Json Writer, skrifar aðeins skráargerðina Json.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code, %2 = file type||is-IS=Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035207, DataExch Json Writer, skrifar aðeins skráargerðina Json.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method FindProblems - NamedType FileTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 3020778255 - NamedType 3143917194" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 has no mapping to a table, so the JSON file cannot be written.</source>
+          <target>Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa JSON-skrána.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa JSON-skrána.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method FindProblems - NamedType NoLineMappingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1861671223 - Method 2758172785 - NamedType 3316903850" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of column %2 (%3) of line definition %1 cannot be read as %4.</source>
+          <target>Ekki er hægt að lesa gildi dálks %2 (%3) í línuskilgreiningu %1 sem %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = column name, %4 = data type||is-IS=Ekki er hægt að lesa gildi dálks %2 (%3) í línuskilgreiningu %1 sem %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Json Writer ori - Method RaiseUnreadable - NamedType UnreadableErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2129390298 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Exports a payment journal batch to a bank payment file and delivers it to storage or inline.</source>
           <target>Flytur greiðslubók út í greiðsluskrá banka og afhendir hana í geymslu eða innfellt.</target>
@@ -2054,6 +2420,150 @@
           <target>Kallaðu á DataExchange.Definition.List og veldu skilgreiningu af leyfðri tegund með nákvæmum kóða hennar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Kallaðu á DataExchange.Definition.List og veldu skilgreiningu af leyfðri tegund með nákvæmum kóða hennar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Type Set Impl ori - Method SetType - NamedType SelectDefinitionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 226931354 - NamedType 355189804" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Several records of header line definition %1 have the same key for line definition %2 after the values were mapped, so nothing was exported.</source>
+          <target>Fleiri en ein færsla hauslínuskilgreiningar %1 hefur sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = header line definition code, %2 = line definition code||is-IS=Fleiri en ein færsla hauslínuskilgreiningar %1 hefur sama lykil fyrir línuskilgreiningu %2 eftir vörpun gilda og því var ekkert flutt út.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method AddLinkedLine - NamedType SameKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3862520722 - NamedType 3524815251" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parent Code %2 of line definition %1 is not a line definition of the same Data Exchange definition.</source>
+          <target>Parent Code %2 í línuskilgreiningu %1 er ekki línuskilgreining í sömu skilgreiningu gagnaskipta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = parent code||is-IS=Parent Code %2 í línuskilgreiningu %1 er ekki línuskilgreining í sömu skilgreiningu gagnaskipta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLink - NamedType UnknownParentErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3862520722 - NamedType 1479271089" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parent Code %2 of line definition %1 names the root, which is written once. Leave Parent Code blank, or name the line definition that writes the header.</source>
+          <target>Parent Code %2 í línuskilgreiningu %1 tilgreinir rótina sem er skrifuð einu sinni. Hafðu Parent Code autt eða tilgreindu línuskilgreininguna sem skrifar hausinn.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = parent code||is-IS=Parent Code %2 í línuskilgreiningu %1 tilgreinir rótina sem er skrifuð einu sinni. Hafðu Parent Code autt eða tilgreindu línuskilgreininguna sem skrifar hausinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLink - NamedType RootParentErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3862520722 - NamedType 1936347469" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 is linked to line definition %2, which itself has a Parent Code. Only one link level is supported.</source>
+          <target>Línuskilgreining %1 er tengd línuskilgreiningu %2 sem er sjálf með Parent Code. Aðeins eitt tengistig er stutt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = parent code||is-IS=Línuskilgreining %1 er tengd línuskilgreiningu %2 sem er sjálf með Parent Code. Aðeins eitt tengistig er stutt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLink - NamedType LinkLevelErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 2762449991 - NamedType 1149149778" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Line Tag %2 of line definition %1 must be %3, the element of its header %4, or an element below it that a column of the header writes.</source>
+          <target>Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, stak haussins %4, eða stak undir því sem dálkur haussins skrifar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag, %3 = expected data line tag, %4 = parent code||is-IS=Data Line Tag %2 í línuskilgreiningu %1 verður að vera %3, stak haussins %4, eða stak undir því sem dálkur haussins skrifar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLinkedTag - NamedType LinkedTagErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3730418603 - NamedType 2136128576" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 has Parent Code %2, but none of its field mappings has a Target Table ID and Target Field ID that name the key of the header.</source>
+          <target>Línuskilgreining %1 er með Parent Code %2 en engin reitavörpun hennar er með Target Table ID og Target Field ID sem tilgreina lykil haussins.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = parent code||is-IS=Línuskilgreining %1 er með Parent Code %2 en engin reitavörpun hennar er með Target Table ID og Target Field ID sem tilgreina lykil haussins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLinkMappings - NamedType NoLinkErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3730418603 - NamedType 2049130653" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The mapping of column %2 of line definition %1 has Target Table ID %3, but its header %4 is mapped to table %5.</source>
+          <target>Vörpun dálks %2 í línuskilgreiningu %1 er með Target Table ID %3 en hausinn %4 er varpaður á töflu %5.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = target table id, %4 = parent code, %5 = table id of the parent||is-IS=Vörpun dálks %2 í línuskilgreiningu %1 er með Target Table ID %3 en hausinn %4 er varpaður á töflu %5.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLinkMappings - NamedType LinkTableErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3730418603 - NamedType 2832229969" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The mapping of column %2 of line definition %1 has Target Field ID %3, but its header %4 maps that field to no column.</source>
+          <target>Vörpun dálks %2 í línuskilgreiningu %1 er með Target Field ID %3 en hausinn %4 varpar þeim reit ekki á neinn dálk.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = target field id, %4 = parent code||is-IS=Vörpun dálks %2 í línuskilgreiningu %1 er með Target Field ID %3 en hausinn %4 varpar þeim reit ekki á neinn dálk.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckLinkMappings - NamedType LinkFieldErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1590403292 - NamedType 3297363787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 has no column with a Path, so its records write nothing to the XML file.</source>
+          <target>Línuskilgreining %1 hefur engan dálk með Path og því skrifa færslur hennar ekkert í XML-skrána.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Línuskilgreining %1 hefur engan dálk með Path og því skrifa færslur hennar ekkert í XML-skrána.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckPaths - NamedType NoPathErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1590403292 - NamedType 522801316" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Path of column %2 of line definition %1 does not start with the element %3. All columns of a line definition must share the first part of the Path, which is the element written once per record.</source>
+          <target>Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á stakinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er stakið sem er skrifað einu sinni fyrir hverja færslu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = element name||is-IS=Path fyrir dálk %2 í línuskilgreiningu %1 byrjar ekki á stakinu %3. Allir dálkar línuskilgreiningar verða að hafa sama fyrsta hluta í Path, en hann er stakið sem er skrifað einu sinni fyrir hverja færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckPaths - NamedType FirstPartErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1590403292 - NamedType 1232535717" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The first Path of line definition %1, in column %2, names an attribute of the element %3. A column before it must write the element.</source>
+          <target>Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigindi staksins %3. Dálkur á undan honum verður að skrifa stakið.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = column no., %3 = element name||is-IS=Fyrsta Path línuskilgreiningar %1, í dálki %2, tilgreinir eigindi staksins %3. Dálkur á undan honum verður að skrifa stakið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckPaths - NamedType FirstAttributeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 2018238988 - NamedType 153048206" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has no root: one line definition must have a blank Data Line Tag and a blank Parent Code.</source>
+          <target>Skilgreining gagnaskipta %1 hefur enga rót: ein línuskilgreining verður að hafa autt Data Line Tag og autt Parent Code.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Skilgreining gagnaskipta %1 hefur enga rót: ein línuskilgreining verður að hafa autt Data Line Tag og autt Parent Code.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckRoot - NamedType NoRootErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 2018238988 - NamedType 3286109054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has %2 line definitions with a blank Data Line Tag and a blank Parent Code. Only one can write the root.</source>
+          <target>Skilgreining gagnaskipta %1 hefur %2 línuskilgreiningar með autt Data Line Tag og autt Parent Code. Aðeins ein getur skrifað rótina.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code, %2 = number of line definitions||is-IS=Skilgreining gagnaskipta %1 hefur %2 línuskilgreiningar með autt Data Line Tag og autt Parent Code. Aðeins ein getur skrifað rótina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckRoot - NamedType SeveralRootsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 2018238988 - NamedType 723434822" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 is the one that is run, but its Data Line Tag and Parent Code are blank, so it would write the root. Send lineDef with another line definition, or set its Data Line Tag.</source>
+          <target>Línuskilgreining %1 er sú sem er keyrð en Data Line Tag og Parent Code hennar eru auð og því myndi hún skrifa rótina. Sendu lineDef með annarri línuskilgreiningu eða stilltu Data Line Tag hennar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Línuskilgreining %1 er sú sem er keyrð en Data Line Tag og Parent Code hennar eru auð og því myndi hún skrifa rótina. Sendu lineDef með annarri línuskilgreiningu eða stilltu Data Line Tag hennar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckRoot - NamedType RunRootErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1395991642 - NamedType 4123999767" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Line Tag %2 of line definition %1 points into header %3, which has linked lines. Set Parent Code %3 and a key mapping on it as well, or move it out of the header.</source>
+          <target>Data Line Tag %2 í línuskilgreiningu %1 vísar inn í hausinn %3 sem er með tengdar línur. Stilltu einnig Parent Code %3 og lykilvörpun á hana eða færðu hana út úr hausnum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag, %3 = header line definition code||is-IS=Data Line Tag %2 í línuskilgreiningu %1 vísar inn í hausinn %3 sem er með tengdar línur. Stilltu einnig Parent Code %3 og lykilvörpun á hana eða færðu hana út úr hausnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckUnlinkedTag - NamedType UnlinkedTagErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1395991642 - NamedType 1334614263" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Line Tag %2 of line definition %1 must be a plain path such as /Invoices when the definition has linked lines.</source>
+          <target>Data Line Tag %2 í línuskilgreiningu %1 verður að vera einföld slóð, eins og /Invoices, þegar skilgreiningin er með tengdar línur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag||is-IS=Data Line Tag %2 í línuskilgreiningu %1 verður að vera einföld slóð, eins og /Invoices, þegar skilgreiningin er með tengdar línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method CheckUnlinkedTag - NamedType PlainTagErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 2262723854 - NamedType 3171957224" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The file has no element %2, the Data Line Tag of line definition %1, so its records have no place and nothing was exported.</source>
+          <target>Skráin hefur ekkert stak %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = data line tag||is-IS=Skráin hefur ekkert stak %2, sem er Data Line Tag línuskilgreiningar %1, og því eiga færslur hennar engan stað og ekkert var flutt út.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindContainer - NamedType TagNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1816518453 - NamedType 2849761777" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A record of header line definition %1 did not write the element %2 that holds its lines of line definition %3, so nothing was exported. Check Export If Not Blank on the columns of the header.</source>
+          <target>Færsla hauslínuskilgreiningar %1 skrifaði ekki stakið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = header line definition code, %2 = data line tag, %3 = line definition code||is-IS=Færsla hauslínuskilgreiningar %1 skrifaði ekki stakið %2 sem geymir línur hennar í línuskilgreiningu %3 og því var ekkert flutt út. Athugaðu Export If Not Blank á dálkum haussins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindLinkedContainer - NamedType MissingElementErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3020778255 - NamedType 376432109" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has File Type %2, but writing codeunit 10035209 DataExch Xml Writer writes only File Type Xml.</source>
+          <target>Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035209, DataExch Xml Writer, skrifar aðeins skráargerðina Xml.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code, %2 = file type||is-IS=Skilgreining gagnaskipta %1 er með skráargerð (File Type) %2 en skriftarkóðaeining 10035209, DataExch Xml Writer, skrifar aðeins skráargerðina Xml.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindProblems - NamedType FileTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 3020778255 - NamedType 3143917194" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 has no mapping to a table, so the XML file cannot be written.</source>
+          <target>Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa XML-skrána.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code||is-IS=Línuskilgreining %1 hefur enga vörpun á töflu og því er ekki hægt að skrifa XML-skrána.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindProblems - NamedType NoLineMappingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1621061271 - NamedType 936680280" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%2 selected records of header line definition %1 share their key with another selected header, so their lines cannot be told apart.</source>
+          <target>%2 valdar færslur hauslínuskilgreiningar %1 hafa sama lykil og annar valinn haus og því er ekki hægt að greina línur þeirra að.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = number of records||is-IS=%2 valdar færslur hauslínuskilgreiningar %1 hafa sama lykil og annar valinn haus og því er ekki hægt að greina línur þeirra að.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindSelectionProblems - NamedType RepeatedHeaderErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1621061271 - NamedType 4121073057" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%2 selected records of line definition %1 have no selected header in line definition %3.</source>
+          <target>%2 valdar færslur línuskilgreiningar %1 eiga engan valinn haus í línuskilgreiningu %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = number of records, %3 = header line definition code||is-IS=%2 valdar færslur línuskilgreiningar %1 eiga engan valinn haus í línuskilgreiningu %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindSelectionProblems - NamedType LostLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1621061271 - NamedType 3812057857" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exch. Field Grouping of line definition %1 puts %2 selected records into a group with lines of another header.</source>
+          <target>Data Exch. Field Grouping í línuskilgreiningu %1 setur %2 valdar færslur í hóp með línum annars hauss.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = number of records||is-IS=Data Exch. Field Grouping í línuskilgreiningu %1 setur %2 valdar færslur í hóp með línum annars hauss.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method FindSelectionProblems - NamedType MixedGroupErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3496253248 - Method 1413770613 - NamedType 4121073057" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%2 lines have no header in line definition %1 after the values were mapped, so nothing was exported. Use the same Data Format and transformation rule on the key columns of both.</source>
+          <target>%2 línur eiga engan haus í línuskilgreiningu %1 eftir vörpun gilda og því var ekkert flutt út. Notaðu sama Data Format og sömu umbreytingarreglu á lykildálka beggja.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = header line definition code, %2 = number of lines||is-IS=%2 línur eiga engan haus í línuskilgreiningu %1 eftir vörpun gilda og því var ekkert flutt út. Notaðu sama Data Format og sömu umbreytingarreglu á lykildálka beggja.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Xml Writer ori - Method WriteLine - NamedType LostLineErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2221252770 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Lists the configured storage connections (codes, descriptions, connectors and enabled state). No secrets are exposed.</source>
@@ -3989,14 +4499,14 @@
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 2633900544 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Run the guided setup to add a new file storage account (Azure Blob, Azure File Share, SharePoint, etc.).</source>
-          <target>Keyra leiðsagnarforritið til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyra leiðsagnarforritið til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</note>
+          <target>Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Attachments Setup ori - Action FileAccountWizard - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 2633900544 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Storage Setup Wizard</source>
-          <target>Leiðsagnarforrit geymsluuppsetningar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leiðsagnarforrit geymsluuppsetningar</note>
+          <target>Uppsetningarleiðsögn geymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningarleiðsögn geymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Attachments Setup ori - Action FileAccountWizard - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 336799701 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
@@ -4205,8 +4715,8 @@
         </trans-unit>
         <trans-unit id="Page 3144968819 - Control 1952643920 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>HTTP client requests are enabled. You can now configure storage connections from the Bifrost Storage Setup page. Use the Storage Setup Wizard action on the Bifrost Setup page to add file accounts.</source>
-          <target>HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Leiðsagnarforrit geymsluuppsetningar á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Leiðsagnarforrit geymsluuppsetningar á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</note>
+          <target>HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control FinishHeader - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 3144968819 - Control 1952643920 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

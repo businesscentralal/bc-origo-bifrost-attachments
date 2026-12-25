@@ -8,7 +8,7 @@ using Origo.Bifrost.Attachments;
 /// permissions (not SUPER) and give the same result before and after the setup actionref is added to the menu bar.
 /// A TestPage cannot read a promoted actionref, so the action it points to is tested.
 /// </summary>
-codeunit 96295 "Storage Setup Menu 289 ori"
+codeunit 96276 "Storage Setup Menu 289 ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
@@ -70,11 +70,10 @@ codeunit 96295 "Storage Setup Menu 289 ori"
     local procedure VerifyNotAvailable()
     var
         Bifrost: TestPage "Bifrost ori";
-        Available: Boolean;
     begin
         Bifrost.OpenView();
         // The client removes an action whose page the user may not run, so the TestPage cannot find it.
-        asserterror Available := Bifrost.AttachmentsSetup.Visible();
+        asserterror LibraryAssert.IsFalse(Bifrost.AttachmentsSetup.Visible(), 'The setup action must not be on the page.');
         LibraryAssert.ExpectedError('is not found on the page');
         Bifrost.Close();
     end;
