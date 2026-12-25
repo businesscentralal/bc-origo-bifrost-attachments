@@ -4,6 +4,56 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #310
+
+### Changed
+- The Icelandic caption of the action **Storage Setup Wizard** on the Attachments setup page is "Uppsetningarleiðsögn geymslu", the same word for a setup wizard as in the other Bifröst apps. The tooltip of the action and the finish step of the wizard follow. English texts do not change.
+
+## [Unreleased] — #305
+
+### Added
+- Writing codeunit 10035209 `DataExch Xml Writer ori`: one XML file of `DataExchange.Export.Run` can hold several headers, each with only its own lines. The definition links the lines to their header with Parent Code and with Target Table ID and Target Field ID on the key's field mapping; composite keys work. It is opt-in: definitions with codeunit 1283 keep their writer and their file.
+- With that writer `DataExchange.Export.Run` refuses a definition it cannot write (`PreconditionFailed` on `dataExchDefCode`, all problems together), and a selected line without a selected header or two selected headers with the same key (`PreconditionFailed` on `lineFilters`), before any write. Lines that have no place in the file fail the call; codeunit 1283 leaves them out.
+- `DataExchange.Definition.Get` returns `parentCode` on line definitions, and `targetTableId` and `targetFieldId` on field mappings; blank or 0 when unset.
+- New test codeunit 96271 `DataExch Xml Writer 305 ori`.
+
+### Changed
+- `lineFilters` and the header checks of #303 also apply to codeunit 10035209, where the header of linked lines may select several records; the refusal for other writers names the four codeunits.
+
+## [Unreleased] — #304
+
+### Added
+- Writing codeunit 10035208 `DataExch Csv Writer ori`: a Generic Export definition with File Type Variable Text can produce a CSV file with `DataExchange.Export.Run` that follows File Encoding, Column Separator and Line Separator, doubles quotes, and writes the other Header, Detail and Footer line definitions as well as the one that is run. UTF-8 and UTF-16 have no byte order mark.
+- `DataExchange.Export.Run` refuses a definition the CSV writer cannot write with `PreconditionFailed` on `dataExchDefCode` before any write: another File Type, a missing or unusable Column Separator, a column number outside the Column Count, and a further line definition without a mapping. A value or separator with a letter that WINDOWS or MS-DOS cannot hold fails with `BusinessCentralError` and rolls back.
+- New test codeunit 96272 `DataExch Csv Writer 304 ori`.
+
+### Changed
+- `lineFilters` and the header checks of #303 also apply to codeunit 10035208; the refusal for other writers names the three codeunits.
+- For File Type Variable Text, the refusal of a definition without a writer and the refusal of an XMLport that needs an interactive client name codeunit 10035208 in `nextStep`. For File Type Json the second one names codeunit 10035207.
+- The help tells that codeunit 1276 with XMLport 1230 runs in the background, and what its file lacks. Existing definitions keep their writer and their file.
+
+## [Unreleased] — #302
+
+### Added
+- Writing codeunit 10035207 `DataExch Json Writer ori`: a Generic Export definition with File Type Json can produce a JSON file with `DataExchange.Export.Run`. The Path of a column gives the property, the list and the nested objects; numbers, Booleans and dates do not depend on the language; the file is UTF-8 without a byte order mark.
+- `DataExchange.Export.Run` refuses a definition the JSON writer cannot write with `PreconditionFailed` on `dataExchDefCode` before any write: another File Type, a column without a name, a Path containing `[` or `@`, columns of one list with different parent paths, one name used twice in the same place, and a further line definition without a mapping. A Decimal or Boolean value that cannot be read fails with `BusinessCentralError` and rolls back.
+- New test codeunit 96273 `DataExch Json Writer 302 ori` and test permission set 96293 `Att302 CompInfo ori`.
+
+### Changed
+- `lineFilters` and the header checks of #303 also apply to codeunit 10035207; the refusal for other writers names both codeunits.
+- The refusal of a Json definition without a writer names codeunit 10035207 in `nextStep`.
+
+## [Unreleased] — #303
+
+### Added
+- `DataExchange.Export.Run` accepts optional `lineFilters`, an array of `{"lineDef": "...", "tableView": "..."}`: a filter for each other line definition that writing codeunit 1283 `Export Generic XML` writes, so the header of an XML file is the selected record. Every problem names parameter `lineFilters` and is refused before any write; other writers refuse the parameter with `PreconditionFailed`. The filters are kept in table 1233 `Data Exch. Table Filter` during the export only, so a call with `lineFilters` needs write permission to that table. Requests without `lineFilters` to other writers are unchanged. New test codeunit 96299 `DataExch Line Filter 303 ori` and test permission set 96292 `Att303 TblFilter ori`. No new product object IDs.
+
+### Changed
+- `DataExchange.Export.Run` with writing codeunit 1283 refuses, instead of answering Success with the wrong record: a header or footer line definition on another table that gives more than one record (`PreconditionFailed` on `lineFilters`), and a missing read permission on the table of any line definition of the file (`PermissionDenied` on `tableId`).
+
+### Fixed
+- A header line definition on the source table takes the first record of the selection; it took the first record of the whole table.
+
 ## [Unreleased] — #299
 
 ### Added

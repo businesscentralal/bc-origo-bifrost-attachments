@@ -386,6 +386,83 @@ object carries the mandatory ` ori` affix.
 
 `DataExchange.Export.Run` accepts Generic Export definitions only (import definitions are refused, payment definitions point to `DataExchange.PaymentExport.Run`), `tableId`/`tableName` must be the mapping table, and the `tableView` is validated by Foundation like `Data.Records.Get`.
 
+A definition written by codeunit 1283 `Export Generic XML`, 10035207 `DataExch Json Writer`, 10035208 `DataExch Csv Writer` or 10035209 `DataExch Xml Writer` can have more line definitions than the one that is run, such as a header. `lineFilters` filters them:
+
+```json
+{"dataExchDefCode":"INV-XML","lineDef":"DETAIL","tableId":113,"tableView":"WHERE(Document No.=FILTER(103035))","lineFilters":[{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}],"output":"staged"}
+```
+
+- A header or footer line definition writes one record. On another table it must select exactly one record, or one group with Data Exch. Field Grouping; otherwise the call is refused with `PreconditionFailed`. On the source table without an item it takes the first record of the selection.
+- A further Detail line definition without an item exports its whole table, or the selection when it is on the source table.
+- Line definitions on the same table share one filter: name all of them with the same `tableView`, or none.
+- The caller needs read permission to the table of every line definition and, with `lineFilters`, write permission to table 1233 `Data Exch. Table Filter`.
+- The standard mapping codeunit 1269 applies the filter; another mapping codeunit must read "Table Filters" itself. Other writers refuse `lineFilters`.
+- Export several documents with one call each, or as [one XML file with several headers](#xml-files-with-several-headers).
+
+#### XML files with several headers
+
+Codeunit 1283 writes one header per file. For several headers, each with only its own lines, set File Type Xml and Reading/Writing Codeunit 10035209 `DataExch Xml Writer`:
+
+| Line definition | Parent Code | Data Line Tag | Columns (Path) | Field mapping |
+|---|---|---|---|---|
+| `ROOT` (Header) | | | `/Invoices`, `/Invoices/Company` | Company Information |
+| `HEADER` (Header) | | `/Invoices` | `/Invoice/No` | table 112, field 3 `No.` |
+| `LINES` (Detail) | `HEADER` | `/Invoices/Invoice` | blank Path (the key), `/Line/ItemNo` | table 113, field 3 `Document No.` with Target Table ID 112 and Target Field ID 3; field 6 `No.` |
+
+```json
+{"dataExchDefCode":"INVOICES-XML","lineDef":"LINES","tableId":113,"tableView":"WHERE(Document No.=FILTER(103034|103035))","lineFilters":[{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103034|103035))"}],"output":"staged"}
+```
+
+```xml
+<Invoices><Company>CRONUS</Company><Invoice><No>103034</No><Line><ItemNo>1000</ItemNo></Line></Invoice><Invoice><No>103035</No><Line><ItemNo>1001</ItemNo></Line></Invoice></Invoices>
+```
+
+- Exactly one line definition has a blank Data Line Tag and a blank Parent Code. It writes the root and is not the one that is run.
+- Parent Code names the line definition of the header. Target Table ID and Target Field ID on the field mapping of the key name the key field of the header, which the header must map to a column too. Several such mappings are one composite key, and all must match. A key column with a blank Path is not written.
+- The pages of Business Central show no Target fields. Set them by importing the definition with `DataExchange.Definition.Import`; `DataExchange.Definition.Get` returns `parentCode`, `targetTableId` and `targetFieldId`.
+- The first part of the column paths is the element written once per record, so all columns of a line definition share it. Data Line Tag of linked lines is the header's Data Line Tag plus that element, or an element below it that a column of the header writes.
+- Order: root, headers, other line definitions, then the line definition that is run. Headers and lines keep the order of their selections, and the codes of the line definitions do not matter.
+- The headers come from their `lineFilters` item, or from the main selection when they are on the table that is run. Without an item on another table, more than one record is refused. The root and a header without linked lines write one record. `recordCount` counts the main selection.
+- A header without lines is written. A selected line without a selected header, and two selected headers with the same key, are refused with `PreconditionFailed` on `lineFilters` before any write.
+- A definition that cannot be written is refused with `PreconditionFailed` on `dataExchDefCode` before any write, with all problems in one answer: another File Type, no root or more than one, a missing mapping, a Parent Code that is unknown, is the root or is linked itself, a key that is missing or does not fit the header, and the path and tag rules above.
+- A Data Line Tag that the file does not have, and mapped keys that differ (for example because of a transformation rule), fail the call and roll back. Codeunit 1283 leaves such lines out without an error.
+- Declaration, Namespace, attributes in Path and Export If Not Blank work as with codeunit 1283. Event subscribers of codeunit 1283 are not called. The caller also needs read permission to table 1233 `Data Exch. Table Filter`.
+- Definitions with codeunit 1283 keep their writer and their file. The JSON and CSV writers and codeunit 1283 ignore Parent Code.
+
+#### JSON files
+
+For a JSON file, set File Type Json and Reading/Writing Codeunit 10035207 `DataExch Json Writer` on the Generic Export definition. A Header line definition on Company Information with the column `/Export/CompanyName`, and a Detail line definition on Cust. Ledger Entry with the columns `/Export/Row/CustomerNo` and `/Export/Row/RemainingAmount`, give:
+
+```json
+{"Export":{"CompanyName":"CRONUS","Row":[{"CustomerNo":"10000","RemainingAmount":366.15}]}}
+```
+
+- Names come from the column's Path, split on `/` with empty parts dropped. The last part is the property name. A Path without a name (blank, `/` or `//`) uses the column Name.
+- A Header or Footer line definition writes its first line as properties; the parts before the name are nested objects. The line definition that is run and every further Detail line definition write a list: the part before the name is the list, earlier parts are nested objects, and without one the line definition code names the list.
+- Decimal gives a JSON number and Boolean gives `true` or `false`, both read in format 9, so a Data Format or transformation rule on such a column must give format 9 text. Text, Date and DateTime give a string as mapped. A Text column on a number, date or option field follows the session language.
+- An empty value is `""` for Text and `null` for the other types, where a value of only spaces counts as empty. With Export If Not Blank the property is left out.
+- The file is always UTF-8 without a byte order mark. File Encoding, Data Line Tag and Namespace are ignored.
+- Refused before any write with `PreconditionFailed` on `dataExchDefCode`: another File Type, a column with neither Path nor Name, a Path containing `[` or `@`, columns of one list with different parent paths, one name used twice in the same place, and another line definition without a mapping.
+- With more than one line definition the caller also needs read permission to table 1233 `Data Exch. Table Filter`. A further line definition that selects no records fails the call.
+
+#### CSV files
+
+For a CSV file, set File Type Variable Text, File Encoding UTF-8 and Reading/Writing Codeunit 10035208 `DataExch Csv Writer` on the Generic Export definition. A Header line definition on Company Information and a Detail line definition on Cust. Ledger Entry give:
+
+```
+"CRONUS"
+"2851","10000","260.65"
+```
+
+- One field per column number from 1 to the Column Count of the line definition. A column number without a definition and an empty value are `""` in their own place, also with Export If Not Blank. Rows of different line definitions can have different lengths. Column captions are not written.
+- Every value is in double quotes, a quote inside a value is doubled, and a line break stays inside the quotes. Column Separator (also Custom) and Line Separator of the definition are used; every row ends with the line separator.
+- Order: other Header line definitions, the line definition that is run, other Detail and then other Footer line definitions, by code in each group. Another Header or Footer line definition writes its first line only. Send `lineDef` with the Detail line when the definition has Header or Footer lines.
+- File Encoding is followed: UTF-8 without a byte order mark, UTF-16 little-endian without a byte order mark, WINDOWS or MS-DOS. A value or separator with a letter that WINDOWS or MS-DOS cannot hold fails with `BusinessCentralError` and rolls back. `Data.Content.Convert` needs UTF-8.
+- A number or date without a Data Format follows the session language.
+- Refused before any write with `PreconditionFailed` on `dataExchDefCode`: another File Type, no Column Separator, a Custom Column Separator that is blank or contains a double quote or a line break, a column number outside the Column Count, and another line definition without a mapping.
+- With more than one line definition the caller also needs read permission to table 1233 `Data Exch. Table Filter`.
+- Codeunit 1276 with XMLport 1230 also runs in the background, but writes Windows-1252 whatever File Encoding says, writes only the line definition that is run and does not double quotes.
+
 `DataExchange.Definition.Delete` is disabled (#211, Gunnar's decision 05.11.2026): `IsEnabled` is false and every call is refused with `PreconditionFailed` (parameter `type`) in 1033 and 1039 without deleting anything; delete Data Exchange definitions in Business Central. The enum value is kept, so there is no breaking change. `DataExchange.Definition.Import` refuses an existing code unless `overwrite` is true.
 
 Input problems are collected before any write with Foundation error codes and `parameter`, `received`, `expected` and `nextStep`. Multiple problems use `errors[]`. Database execution failures propagate through Foundation in the caller transaction; an `OmitCommit` chain must roll back as a unit. Only `process: true` commits, after the import and before the mappings run, so a processing error keeps the imported entry. `DataExchange.PaymentExport.Run` runs the base-app payment export, which commits its own steps.

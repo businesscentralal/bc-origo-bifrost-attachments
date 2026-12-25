@@ -261,3 +261,11 @@ Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Stor
 #282 (14.12.2026, worker-8): interface `Storage Listing ori` (no numeric object ID); test codeunits **96293, 96294, 96292** (`Storage List 282 Tests ori`, `Storage External 282 ori`, `Storage Chain 282 ori`); test storage enum value **96290** `External 282`. No cap when maxEntries is omitted.
 
 #282 merge repair (14.12.2026, worker-8): codeunits 96290/96291 are owned by merged #276. Story #282 moves its list tests and external connector to 96293/96294; chain helper 96292 and enum value 96290 stay. Manual fallback used because the object-ID MCP tool is unavailable; checked all test AL declarations and the only open PR (#285), and exact reservation paths 96293/96294 were absent.
+
+#303 (22.12.2026, Óinn worker-36): test codeunit **96299** `DataExch Line Filter 303 ori`; test permission set **96292** `Att303 TblFilter ori` (codeunit 96292 belongs to #282). No new product objects.
+
+#302 (23.12.2026, Nár worker-26): codeunit **10035207** `DataExch Json Writer ori` (next free codeunit 10035208); test codeunit **96273** `DataExch Json Writer 302 ori`; test permission set **96293** `Att302 CompInfo ori` (codeunit 96293 belongs to #282).
+
+#304 (23.12.2026, Óinn worker-36): codeunit **10035208** `DataExch Csv Writer ori` (next free codeunit 10035209); test codeunit **96272** `DataExch Csv Writer 304 ori`. It maps further lines with `MapFurtherLine` of 10035207.
+
+#305 (23.12.2026, Nýráðr worker-27): codeunit **10035209** `DataExch Xml Writer ori` (next free codeunit 10035210); test codeunit **96271** `DataExch Xml Writer 305 ori`. It maps further lines with `MapFurtherLine` of 10035207 and writes columns as Base Application codeunit 1283 does; keep that output the same.
