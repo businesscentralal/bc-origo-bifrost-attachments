@@ -4,6 +4,15 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #289
+
+### Changed
+- Attachments setup is under Setup in the Bifröst page menu bar.
+- Page extension `Bifrost Ext. ori` (10035136) adds `actionref(AttachmentsSetup_Promoted)` for the existing `AttachmentsSetup` action to Foundation's `Category_Setup` group (core#1878). No action renamed or removed; caption, visibility and permissions unchanged. No new app object IDs.
+- Tests (test app): codeunit 96276 `Storage Setup Menu 289 ori` (TestPage permission cases Full, Read, page-only, run with lowered permissions, same result before and after) and permission set 96296 `Att289 Plumbing ori`.
+- The Foundation dependency floor is 28.0.26.0 in the product and test apps (first version with core#1878).
+- CI builds against the exact Foundation package 28.0.26.1014 (core `main` build `1.0.23.1014`, source `6d0734b`, CI/CD run 51797103294) instead of release 28.0.22. `.AL-Go/settings.json` probes it with `release_status` `latestBuild`, and the AppSource gate (`tools/appsource_gate.py`, `tools/stage_foundation_inputs.py`) approves exactly that package; every other package is refused. Before this app's own release the pins go back to the published Foundation 28.0.26.
+
 ## [Unreleased] — #310
 
 ### Changed
