@@ -46,5 +46,28 @@ codeunit 96208 "Storage App Registry Tests"
         // [THEN] It points at its own setup page and carries its display name
         LibraryAssert.AreEqual(Page::"Attachments Setup ori", TempRegisteredApp."Setup Page Id", 'The registry should point at the Bifrost Attachments setup page.');
         LibraryAssert.AreEqual(AppNameTok, TempRegisteredApp."App Name", 'The registry should carry the application name.');
+
+        // [THEN] Outbound HTTP is not required, in English and in Icelandic. The flag is a Boolean;
+        // reading it under each locale shows registration does not depend on the session language.
+        AssertHttpRequiredFalse(1033, InstalledApp."App ID");
+        AssertHttpRequiredFalse(1039, InstalledApp."App ID");
+    end;
+
+    local procedure AssertHttpRequiredFalse(LanguageId: Integer; AppId: Guid)
+    var
+        TempRegisteredApp: Record "Registered App ori" temporary;
+        AppRegistry: Codeunit "App Registry ori";
+        SavedLanguageId: Integer;
+        HttpRequired: Boolean;
+        Found: Boolean;
+    begin
+        SavedLanguageId := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        AppRegistry.GetApps(TempRegisteredApp);
+        Found := TempRegisteredApp.Get(AppId);
+        HttpRequired := TempRegisteredApp."Http Required";
+        GlobalLanguage(SavedLanguageId);
+        LibraryAssert.IsTrue(Found, 'Bifrost Attachments should be registered under the requested language.');
+        LibraryAssert.IsFalse(HttpRequired, 'Http Required must be false when this app makes no outbound HttpClient call.');
     end;
 }

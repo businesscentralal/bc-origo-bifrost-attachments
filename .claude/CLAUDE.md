@@ -193,8 +193,8 @@ Key rules always in effect:
 - **Setup notifications live on Bifröst Foundation's `Setup ori` page only** - never on this app's
   setup page, never on any other page of this app, and their only action is "Start setup wizard".
   This app makes itself known to Foundation through `Attachments Registration ori` (10035191),
-  which subscribes to `App Registry ori.OnRegisterApps` and calls `AddApp` with the app id, the
-  app name and `Page::"Attachments Setup ori"`. The subscriber parameter must be named `Apps` -
+  which subscribes to `App Registry ori.OnRegisterApps` and calls the five-parameter `AddApp` with the app id, the
+  app name, `Page::"Attachments Setup ori"` and `HttpRequired` = false. The subscriber parameter must be named `Apps` -
   the compiler matches it to the publisher's parameter name (AL0282), so the CodeCop `Temp`
   prefix cannot be applied here. Notifications that are not about setup (business warnings) are
   unaffected by this rule.
