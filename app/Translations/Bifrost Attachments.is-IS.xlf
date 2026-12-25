@@ -4499,14 +4499,14 @@
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 2633900544 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Run the guided setup to add a new file storage account (Azure Blob, Azure File Share, SharePoint, etc.).</source>
-          <target>Keyra leiðsagnarforritið til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyra leiðsagnarforritið til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</note>
+          <target>Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Attachments Setup ori - Action FileAccountWizard - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 2633900544 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Storage Setup Wizard</source>
-          <target>Leiðsagnarforrit geymsluuppsetningar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leiðsagnarforrit geymsluuppsetningar</note>
+          <target>Uppsetningarleiðsögn geymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningarleiðsögn geymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Attachments Setup ori - Action FileAccountWizard - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 336799701 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
@@ -4715,8 +4715,8 @@
         </trans-unit>
         <trans-unit id="Page 3144968819 - Control 1952643920 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>HTTP client requests are enabled. You can now configure storage connections from the Bifrost Storage Setup page. Use the Storage Setup Wizard action on the Bifrost Setup page to add file accounts.</source>
-          <target>HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Leiðsagnarforrit geymsluuppsetningar á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Leiðsagnarforrit geymsluuppsetningar á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</note>
+          <target>HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control FinishHeader - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 3144968819 - Control 1952643920 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

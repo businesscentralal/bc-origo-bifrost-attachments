@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #310
+
+### Changed
+- The Icelandic caption of the action **Storage Setup Wizard** on the Attachments setup page is "Uppsetningarleiðsögn geymslu", the same word for a setup wizard as in the other Bifröst apps. The tooltip of the action and the finish step of the wizard follow. English texts do not change.
+
 ## [Unreleased] — #305
 
 ### Added
