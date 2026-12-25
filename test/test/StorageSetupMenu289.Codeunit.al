@@ -2,6 +2,7 @@ namespace Origo.Bifrost.Attachments.Test;
 
 using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
+using System.Environment.Configuration;
 
 /// <summary>
 /// Story #289: the permission cases of the Attachments setup action on the Bifröst page. The tests run with lowered
@@ -59,12 +60,27 @@ codeunit 96276 "Storage Setup Menu 289 ori"
 
     local procedure LowerTo(RoleId: Code[20])
     begin
+        ResetBifrostPageNotice();
         Commit();
         LowerPermissions.StartLoggingNAVPermissions();
         LowerPermissions.SetExactPermissionSet('Att289 Plumbing ori');
         if RoleId <> '' then
             LowerPermissions.AddPermissionSet(RoleId);
         LibraryAssert.IsTrue(LowerPermissions.HasChangedPermissions(), 'Permission enforcement must be active.');
+    end;
+
+    /// <summary>
+    /// The first time a user opens the Bifröst page, Foundation registers and disables a notice in My Notifications.
+    /// Without this the result depends on whether the test user has opened the page before.
+    /// </summary>
+    local procedure ResetBifrostPageNotice()
+    var
+        MyNotifications: Record "My Notifications";
+        BifrostPageNoticeIdTok: Label 'c1630f27-4b11-4e6a-9d4f-8a1e5c3b7d16', Locked = true;
+    begin
+        MyNotifications.SetRange("User Id", UserId());
+        MyNotifications.SetRange("Notification Id", BifrostPageNoticeIdTok);
+        MyNotifications.DeleteAll();
     end;
 
     local procedure VerifyNotAvailable()

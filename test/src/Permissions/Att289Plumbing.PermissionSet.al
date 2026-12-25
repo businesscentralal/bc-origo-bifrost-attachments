@@ -7,7 +7,8 @@ using System.Environment.Configuration;
 
 /// <summary>
 /// #289 test plumbing: opens the Bifröst page and nothing of the Attachments setup, so a TestPage can run it.
-/// Background Error Handling Mgt. is what the client runs when a page background task on that page reports an error.
+/// The first open of that page disables a notice in My Notifications. The Base Application subscribes to that change in
+/// Background Error Handling Mgt., which calls Document Errors Mgt., so the user needs Execute on both.
 /// </summary>
 permissionset 96296 "Att289 Plumbing ori"
 {
@@ -19,6 +20,7 @@ permissionset 96296 "Att289 Plumbing ori"
         tabledata "My Notifications" = RIMD,
         tabledata "NAV App Installed App" = r,
         codeunit "Background Error Handling Mgt." = X,
+        codeunit "Document Errors Mgt." = X,
         codeunit System.TestLibraries.Utilities."Library Assert" = X,
         codeunit System.TestLibraries.Security.AccessControl."Permissions Mock" = X,
         codeunit "Library - Lower Permissions" = X;
