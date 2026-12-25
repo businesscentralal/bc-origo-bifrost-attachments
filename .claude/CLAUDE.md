@@ -64,7 +64,7 @@ Default branch: main
 Migration branch: feature/bifrost-hnitbjorg-migration
 
 ## Dependencies
-- Bifrost Foundation, id `7505e808-6e52-4b96-a328-82573391297a`, publisher Origo, version **28.0.26.0** in `app/app.json` and `test/app.json`. CI still probes release 28.0.22 (build 28.0.22.896) until the published 28.0.26 release exists; the BC application floor remains 28.0.0.0.
+- Bifrost Foundation, id `7505e808-6e52-4b96-a328-82573391297a`, publisher Origo, version **28.0.26.0** in `app/app.json` and `test/app.json`. CI builds against the exact core `main` build 1.0.23.1014 (package 28.0.26.1014) with its package pins; before this app's own release the pins go back to the published 28.0.26; the BC application floor remains 28.0.0.0.
 
 At runtime the tenant must also have at least one Business Central external file storage
 connector app installed and configured (Azure Blob Storage, Azure File Share or SharePoint).

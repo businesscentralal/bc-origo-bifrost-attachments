@@ -84,7 +84,20 @@ PROFILES = {
         pin='db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331',
         testPin='4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3',
         buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/47902459757'),
+    # Green core main build 1.0.23.1014 (CI/CD run 51797103294, attempt 2), an unreleased
+    # workflow artifact. Before this app's own release the pin moves to the published 28.0.26.
+    'candidate1014': dict(source='6d0734b9d795d7d03fd4037c161e1f0613358f77', run=51797103294, attempt=2,
+        artifacts={
+            'Apps': (17855397332, 'a2c806d9280743d4245d29b614b42053341dc0a7e3b1f44974f6e3b71a0051df'),
+            'TestApps': (17858741260, 'cf66bc8c475750d0a8544515200be58d3c8cefb04af677066b549270912e2a6a'),
+        },
+        identity=dict(id=FOUNDATION, publisher='Origo', name='Bifrost Foundation', version='28.0.26.1014'),
+        pin='c815f9f48befe8d9d291ae6c40b8621184eda56904d4e1c5ddc9960d33fc57e8',
+        testPin='8d11a292cb41b0bffced40a48750fd819e5b3fccf989210093de2636e2bc9d79',
+        buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/51797103294'),
 }
+# The one profile the build uses. The command line always passes it explicitly.
+CURRENT_PROFILE = 'candidate1014'
 
 
 def profile_config(name):
@@ -196,7 +209,7 @@ def validate(receipt_path, context, install_apps, install_tests, symbols=None):
 
 def stage(request, destination):
     """Use immutable archives and a fresh directory. Never delete another input."""
-    profile = request.get('profile', 'candidate896')
+    profile = request.get('profile', CURRENT_PROFILE)
     profile_config(profile)
     context = request['context']
     context_check(context)
@@ -411,7 +424,7 @@ def _download_url(url, token, destination):
         time.sleep(attempt + 1)
 
 
-def download_apps_archive(destination, profile="candidate896"):
+def download_apps_archive(destination, profile=CURRENT_PROFILE):
     config = profile_config(profile)
     artifact_id = config["artifacts"]["Apps"][0]
     url = ("https://api.github.com/repos/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/artifacts/"
@@ -439,7 +452,8 @@ def main():
         if args.action == 'restore':
             root = args.root or Path(os.environ.get("GITHUB_WORKSPACE") or ".")
             result = restore_overwritten_foundation(
-                root, lambda destination: download_apps_archive(destination), symbols=args.symbols)
+                root, lambda destination: download_apps_archive(destination, CURRENT_PROFILE),
+                profile=CURRENT_PROFILE, symbols=args.symbols)
             print(json.dumps(result))
             return 0
         require(args.input is not None and args.destination is not None, "stage/validate require --input and --destination")

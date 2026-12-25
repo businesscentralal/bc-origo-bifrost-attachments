@@ -61,7 +61,8 @@ Business Central release versioning (`major.minor.build.revision`).
 ## [Unreleased] — #297
 
 ### Changed
-- `Attachments Registration ori` calls the five-parameter `App Registry ori.AddApp` with `HttpRequired` = false. There is no `HttpClient` in `app/src`; storage goes through External File Storage, and the Microsoft connector apps own the HTTP. The Foundation dependency floor is 28.0.26.0 in the product and test apps. Codeunit 96208 `Storage App Registry Tests` asserts `Http Required` is false under GlobalLanguage 1033 and 1039. No new object IDs. Build-input pins stay on the published Foundation 28.0.22 release until 28.0.26 is published.
+- `Attachments Registration ori` calls the five-parameter `App Registry ori.AddApp` with `HttpRequired` = false. There is no `HttpClient` in `app/src`; storage goes through External File Storage, and the Microsoft connector apps own the HTTP. The Foundation dependency floor is 28.0.26.0 in the product and test apps. Codeunit 96208 `Storage App Registry Tests` asserts `Http Required` is false under GlobalLanguage 1033 and 1039. No new object IDs.
+- CI builds against the exact Foundation package 28.0.26.1014 (core `main` build `1.0.23.1014`, source `6d0734b`, CI/CD run 51797103294) instead of release 28.0.22. `.AL-Go/settings.json` probes it with `release_status` `latestBuild`, and the AppSource gate (`tools/appsource_gate.py`, `tools/stage_foundation_inputs.py`) approves exactly that package; every other package is refused. Before this app's own release the pins go back to the published Foundation 28.0.26.
 
 ## [Unreleased] — #294
 
