@@ -488,12 +488,16 @@ codeunit 96242 "DataExch Import Tests ori"
 
     local procedure CommitToDataExchange(UploadId: Text; DefCode: Code[20]; Process: Boolean; KeepFile: Boolean): JsonObject
     var
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
         Request: JsonObject;
     begin
         Request.Add('uploadId', UploadId);
         Request.Add('dataExchDefCode', DefCode);
         Request.Add('process', Process);
         Request.Add('keepFileInStorage', KeepFile);
+        if Process then
+            exit(Confirmation.Dispatch(Dispatcher, "Message Type ori"::"Storage.Upload.CommitToDataExchange", Request, 0, true));
         exit(Fixture.Dispatch("Message Type ori"::"Storage.Upload.CommitToDataExchange", Request));
     end;
 
@@ -633,7 +637,7 @@ codeunit 96242 "DataExch Import Tests ori"
     [Test]
     procedure Issue312_MappingFailure_RollsBackAndCanRetry()
     var
-        Mapping: Record "Data Exch. Mapping";
+        DataExch: Record "Data Exch.";
         EntryLink: Record "DataExch Entry Link ori";
         DefCode: Code[20];
         EntryNo: Integer;
@@ -641,10 +645,10 @@ codeunit 96242 "DataExch Import Tests ori"
         Fixture.InitializeStorage();
         DefCode := Fixture.CreateImportDefinition(0);
         EntryNo := ImportOneRow312(DefCode);
-        Mapping.Get(DefCode, 'LINES', Database::"DataExch Test Target ori");
-        // Fail after the first mapping has written: the same mapper inserts the same primary key.
-        Mapping."Post-Mapping Codeunit" := Codeunit::"DataExch Test Mapping ori";
-        Mapping.Modify();
+        DataExch.Get(EntryNo);
+        // The test mapper raises after writing for this explicitly selected failure fixture.
+        DataExch."File Name" := 'X312-fail.csv';
+        DataExch.Modify();
         Commit();
 
         asserterror Process312(EntryNo, true);
@@ -653,9 +657,9 @@ codeunit 96242 "DataExch Import Tests ori"
         EntryLink.Get(EntryNo);
         LibraryAssert.IsFalse(EntryLink.Processed, 'Failure does not mark the entry.');
         AssertEntryFields(EntryNo, 3);
-        Mapping.Get(DefCode, 'LINES', Database::"DataExch Test Target ori");
-        Mapping."Post-Mapping Codeunit" := 0;
-        Mapping.Modify();
+        DataExch.Get(EntryNo);
+        DataExch."File Name" := 'X312.csv';
+        DataExch.Modify();
 
         AssertProcessed312(Process312(EntryNo, true), EntryNo);
         AssertRetryRefused312(EntryNo, true);
@@ -735,6 +739,8 @@ codeunit 96242 "DataExch Import Tests ori"
     local procedure AddSecondLine312(DefCode: Code[20]; EntryNo: Integer; WithMapping: Boolean)
     var
         LineDef: Record "Data Exch. Line Def";
+        ColumnDef: Record "Data Exch. Column Def";
+        ColumnDefCopy: Record "Data Exch. Column Def";
         Mapping: Record "Data Exch. Mapping";
         FieldMapping: Record "Data Exch. Field Mapping";
         FieldMappingCopy: Record "Data Exch. Field Mapping";
@@ -746,6 +752,14 @@ codeunit 96242 "DataExch Import Tests ori"
         LineDef.Insert();
         if not WithMapping then
             exit;
+        ColumnDef.SetRange("Data Exch. Def Code", DefCode);
+        ColumnDef.SetRange("Data Exch. Line Def Code", 'LINES');
+        if ColumnDef.FindSet() then
+            repeat
+                ColumnDefCopy := ColumnDef;
+                ColumnDefCopy."Data Exch. Line Def Code" := 'XOTHER';
+                ColumnDefCopy.Insert();
+            until ColumnDef.Next() = 0;
         Mapping.Get(DefCode, 'LINES', Database::"DataExch Test Target ori");
         Mapping."Data Exch. Line Def Code" := 'XOTHER';
         Mapping.Insert();
@@ -782,6 +796,28 @@ codeunit 96242 "DataExch Import Tests ori"
         LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'Clean up the caller-owned entry.');
         Definition.Get(DefCode);
         Definition.Delete(true);
+    end;
+
+    [Test]
+    procedure Issue312_CleanupMcpFixtures()
+    var
+        Definition: Record "Data Exch. Def";
+        DataExch: Record "Data Exch.";
+        Target: Record "DataExch Test Target ori";
+    begin
+        // The MCP runner uses this reserved prefix; delete only this caller's synthetic entries.
+        Definition.SetFilter(Code, 'X312MCP*');
+        while Definition.FindFirst() do begin
+            DataExch.SetRange("Data Exch. Def Code", Definition.Code);
+            DataExch.SetRange(SystemCreatedBy, UserSecurityId());
+            while DataExch.FindFirst() do begin
+                Target.SetRange("Data Exch. No.", DataExch."Entry No.");
+                Target.DeleteAll();
+                DataExch.Delete(true);
+            end;
+            LibraryAssert.IsTrue(DataExch.IsEmpty(), 'Every caller-owned MCP entry was removed.');
+            Definition.Delete(true);
+        end;
     end;
 
     local procedure EntryCount(DefCode: Code[20]): Integer

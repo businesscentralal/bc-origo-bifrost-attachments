@@ -299,6 +299,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
     var
         Mapping: Record "Data Exch. Mapping";
     begin
+        Mapping.ReadIsolation := IsolationLevel::ReadCommitted;
         Mapping.SetRange("Data Exch. Def Code", DefCode);
         Mapping.SetFilter("Data Exch. Line Def Code", '<>%1', LineDefCode);
         exit(Mapping.IsEmpty());
