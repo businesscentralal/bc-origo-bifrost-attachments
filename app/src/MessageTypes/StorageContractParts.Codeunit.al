@@ -1494,6 +1494,7 @@ codeunit 10035183 "Storage Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         LinkedPermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot write Incoming Document.', Locked = true;
         MovePermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot update the links of the attachments that the file backs.', Locked = true;
+        MovePermissionNextLbl: Label 'Ask an administrator for read permission on Storage Setup ori, or for read and write permission on the attachments and their links.', Locked = true;
         PermissionNextLbl: Label 'Ask an administrator for permission on the table named in the refusal.', Locked = true;
     begin
         case MessageType of
@@ -1532,7 +1533,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or write Document Attachment or Incoming Document.', 'Ask an administrator for permission on the tables named in the error.'));
                 end;
             'Storage.File.Move':
-                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, MovePermissionLbl, PermissionNextLbl));
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, MovePermissionLbl, MovePermissionNextLbl));
         end;
     end;
 
