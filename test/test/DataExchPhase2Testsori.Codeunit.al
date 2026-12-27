@@ -4,8 +4,10 @@ using Microsoft.EServices.EDocument;
 using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Finance.Currency;
 using Microsoft.Finance.VAT.Setup;
+using Microsoft.Foundation.NoSeries;
 using Microsoft.Foundation.PaymentTerms;
 using Microsoft.Purchases.Document;
+using Microsoft.Purchases.Setup;
 using Microsoft.Purchases.Vendor;
 using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
@@ -393,6 +395,9 @@ codeunit 96237 "DataExch Phase2 Tests ori"
 
     local procedure AssertPurchaseInvoiceProcessing(LanguageId: Integer)
     var
+        NoSeries: Record "No. Series";
+        NoSeriesLine: Record "No. Series Line";
+        PurchasesSetup: Record "Purchases & Payables Setup";
         Vendor: Record Vendor;
         Currency: Record Currency;
         CurrencyRate: Record "Currency Exchange Rate";
@@ -422,6 +427,19 @@ codeunit 96237 "DataExch Phase2 Tests ori"
     begin
         // [GIVEN] Self-created vendor and a standard CSV-to-purchase-header intermediate mapping.
         Initialize();
+        // The standard mapper needs an available invoice series, independent of company demo setup.
+        NoSeries.Code := CopyStr(NewFixtureCode(), 1, MaxStrLen(NoSeries.Code));
+        NoSeries."Default Nos." := true;
+        NoSeries.Insert(true);
+        NoSeriesLine."Series Code" := NoSeries.Code;
+        NoSeriesLine."Line No." := 10000;
+        NoSeriesLine."Starting No." := CopyStr(NoSeries.Code, 1, 12) + '000001';
+        NoSeriesLine."Ending No." := CopyStr(NoSeries.Code, 1, 12) + '999999';
+        NoSeriesLine."Increment-by No." := 1;
+        NoSeriesLine.Insert(true);
+        PurchasesSetup.Get();
+        PurchasesSetup."Invoice Nos." := NoSeries.Code;
+        PurchasesSetup.Modify(true);
         GeneralBusinessGroup.Code := NewFixtureCode();
         GeneralBusinessGroup.Insert();
         VendorPostingGroup.Code := NewFixtureCode();

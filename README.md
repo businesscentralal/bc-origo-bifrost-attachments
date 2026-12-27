@@ -336,7 +336,7 @@ object carries the mandatory ` ori` affix.
 | 10035192 | `Storage Ext File Impl ori` | Production `Storage Connector ori` — delegates to the BC External File Storage facade. |
 | 10035193 | `Storage Request Mgt ori` | Resolves `storageCode` to a connection and connector, validates parameters, wraps every backend call and shapes the response envelope. |
 | 10035194 | `Storage Request Reader ori` | Reads and validates request values and collects structured errors on the argument. |
-| 10035195 | `Storage Data Restriction ori` | Blocks the upload session and chunk tables from the generic `Data.Records.*` message types. |
+| 10035195 | `Storage Data Restriction ori` | Blocks the upload session and chunk tables from the generic `Data.Records.*` message types. Execute is inherent (#321): Foundation raises the guard events for every caller. |
 | 10035196 | `Storage Reten. Policy ori` | Registers the retention policy for spent upload sessions. |
 | 10035197 | `Storage Upload Mgt ori` | Owns the chunked-upload lifecycle and chunk assembly. |
 | 10035198 | `Storage Upload Purge ori` | Purges spent upload sessions and their chunks. |
