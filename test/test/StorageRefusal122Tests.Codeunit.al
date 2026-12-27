@@ -368,7 +368,6 @@ codeunit 96228 "Storage Refusal122 Tests ori"
 
     local procedure AssertDirectoryNotEmpty(StorageSetup: Record "Storage Setup ori"; Path: Text; LanguageId: Integer; Expected: Text; NextStep: Text)
     var
-        TempArgument: Record "Message Argument ori" temporary;
         Response: JsonObject;
         SavedLanguageId: Integer;
         Succeeded: Boolean;
