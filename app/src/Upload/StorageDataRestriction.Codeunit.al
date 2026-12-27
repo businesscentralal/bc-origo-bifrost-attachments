@@ -44,10 +44,16 @@ using System.IO;
 /// <c>Data Exch. Field Mapping</c>. Protected (never open): <c>Storage Setup ori</c> (connector, account,
 /// base path), upload sessions/chunks, <c>Data Exch.</c>, <c>Data Exch. Field</c>, <c>Storage Attachment Link ori</c>,
 /// <c>DataExch Entry Link ori</c>, and the <c>Document Attachment</c> / <c>Incoming Document</c> field restrictions.
+///
+/// Foundation raises these events in the session of the calling user, for every table. Execute is inherent (#321), so a user
+/// without this app's permission sets can still read other tables, and the restrictions apply to that user too.
+/// It grants no access to data.
 /// </summary>
 codeunit 10035195 "Storage Data Restriction ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         SetupMode: Codeunit "Bifrost Setup Mode ori";
