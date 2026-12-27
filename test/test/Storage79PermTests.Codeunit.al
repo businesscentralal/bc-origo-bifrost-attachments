@@ -311,6 +311,27 @@ codeunit 96218 "Storage 79 Perm Tests ori"
     end;
 
     [Test]
+    /// <summary>Issue 313: with the shipped role only, a storageCode of the wrong type is refused and creates nothing.</summary>
+    procedure Scenario_313_WrongTypeStorageCode_CreatesNothing()
+    var
+        RequestJson: JsonObject;
+        WrongValue: JsonObject;
+        ResponseJson: JsonObject;
+        MessageType: Enum "Message Type ori";
+    begin
+        Initialize();
+        WrongValue.Add('bad', true);
+        RequestJson := CreateAttachmentRequest();
+        RequestJson.Add('storageCode', WrongValue);
+        LowerNativeActor(true);
+        ResponseJson := Dispatch(MessageType::"Storage.Attachment.CreateForRecord", RequestJson);
+        Observe();
+        AssertStructuredError(ResponseJson, 'InvalidParameterFormat');
+        LibraryAssert.AreEqual('storageCode', ReadText(ResponseJson, 'parameter'), 'The refusal must name storageCode.');
+        AssertNativeAttachments(0);
+    end;
+
+    [Test]
     /// <summary>Granted CommitToRecord and CreateForRecord produce native attachments with actual persisted content.</summary>
     procedure Scenario_AC01_GrantedNativeTarget_PersistsContent()
     var

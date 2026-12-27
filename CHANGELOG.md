@@ -11,6 +11,11 @@ Business Central release versioning (`major.minor.build.revision`).
 - The English help notes explain the existing partial-processing limitation when several line definitions have mappings. No new object IDs.
 - Permission regression tests recognize platform denials in both English and Icelandic while retaining the permission and unchanged-data checks. Local BC 29 fixtures use their own purchase-invoice number series and explicitly allow the base page instruction helper in the existing UI test plumbing role.
 
+## [Unreleased] — #313
+
+### Fixed
+- `Storage.Attachment.CreateForRecord` refuses a JSON object or array in `storageCode`, `path`, `contentBase64` or `content` with `InvalidParameterFormat` on that parameter, one error per wrong parameter, and creates nothing. Before, such a value was ignored when another content source was valid, so the attachment was stored in the database without a warning. Omitted, null and empty values still count as not sent. The help says so. No new object IDs.
+
 ## [Unreleased] — #289
 
 ### Changed
