@@ -14,6 +14,11 @@ Business Central release versioning (`major.minor.build.revision`).
 - Test codeunit 96251 `Storage Permission 314 ori`: one named dispatcher test per guarded type, eight separate Data Exchange table omissions, restored-right retries, unchanged fixture and byte checks, open upload and unknown-id cases, and read/write refusals in 1033 and 1039.
 - Test permission set 96251 `Storage314 NoSet ori` isolates Storage Setup read without changing shipped permission sets.
 
+## [Unreleased] — #313
+
+### Fixed
+- `Storage.Attachment.CreateForRecord` refuses a JSON object or array in `storageCode`, `path`, `contentBase64` or `content` with `InvalidParameterFormat` on that parameter, one error per wrong parameter, and creates nothing. Before, such a value was ignored when another content source was valid, so the attachment was stored in the database without a warning. Omitted, null and empty values still count as not sent. The help says so. No new object IDs.
+
 ## [Unreleased] — #289
 
 ### Changed
