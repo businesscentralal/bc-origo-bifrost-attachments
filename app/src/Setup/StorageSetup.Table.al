@@ -143,7 +143,7 @@ table 10035137 "Storage Setup ori"
     end;
 
     /// <summary>Counts the attachments that keep their content in a connection, also for a user without any right on the links.</summary>
-    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'r')]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'R')]
     local procedure CountAttachmentLinks(StorageCode: Code[20]): Integer
     var
         Link: Record "Storage Attachment Link ori";
