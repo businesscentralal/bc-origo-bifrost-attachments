@@ -28,6 +28,11 @@ codeunit 96296 "Storage Image Content 317 ori"
         TruncatedPngBase64Tok: Label 'iVBORw0KGgoAAAANSUhEUgAAAAE=', Locked = true;
         PlainTextTok: Label 'This is plain text, not an image.', Locked = true;
         ImageExtensionsTok: Label 'png,jpg,jpeg,jpe,jfif,gif,bmp,dib,tif,tiff,ico,wmf,emf,art,cmx,cod,ief,pbm,pgm,pnm,pnz,ppm,ras,rf,rgb,wbmp,xbm,xpm,xwd', Locked = true;
+        VersionDependentExtensionsTok: Label 'svg,svgz,webp,heic,heif,avif,hdp,jxr,wdp,jp2,jpx,jpm,jxl,pct,pic,pict,pnt,pntg,mac,qti,qtif,rp,tga,apng,cur,ai,eps,psd', Locked = true;
+        AcceptedTok: Label 'STOP317-ACCEPTED', Locked = true;
+        RefusedTok: Label 'STOP317-REFUSED', Locked = true;
+        ImageLoadErrorCodeTok: Label 'ImageLoadError:Argument', Locked = true;
+        MismatchTok: Label '%1: platform %2, message type %3; ', Locked = true, Comment = '%1 = extension, %2 = platform answer, %3 = message type answer';
 
     /// <summary>AC1-AC3 for CreateForRecord in 1033: refusal, nothing written, and both next steps work.</summary>
     [Test]
@@ -72,7 +77,7 @@ codeunit 96296 "Storage Image Content 317 ori"
         Extension: Text;
     begin
         CustomerNo := Initialize();
-        foreach Extension in 'txt,pdf,svg,webp,heic,hdp,jxr,wdp,png.txt'.Split(',') do begin
+        foreach Extension in 'txt,pdf,png.txt'.Split(',') do begin
             Request := CreateRequest(CustomerNo, 'other317.' + Extension, Fixture.Encode(PlainTextTok));
             Request.Add('kind', 'photo');
             Fixture.Data(Dispatch(Request));
@@ -80,6 +85,38 @@ codeunit 96296 "Storage Image Content 317 ori"
         // A real image under another image extension than its format.
         Fixture.Data(Create(CustomerNo, 'really-a-png317.jpg', PngBase64Tok));
         DeleteCustomer(CustomerNo);
+    end;
+
+    /// <summary>
+    /// AC1/AC4: for every extension that can name an image, the message type refuses text exactly when the platform import of the
+    /// running Business Central version refuses it. The set differs between versions, so the platform is measured, not assumed.
+    /// </summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure TextContent_RefusedExactlyWhenPlatformRefuses()
+    var
+        ApplicationSystemConstants: Codeunit "Application System Constants";
+        Mismatches: TextBuilder;
+        CustomerNo: Code[20];
+        Extension: Text;
+        PlatformAnswer: Text;
+        MessageTypeAnswer: Text;
+    begin
+        CustomerNo := Initialize();
+        foreach Extension in (ImageExtensionsTok + ',' + VersionDependentExtensionsTok).Split(',') do begin
+            asserterror ImportDirectlyAndStop(CustomerNo, 'parity317.' + Extension);
+            PlatformAnswer := AnswerOfStop(GetLastErrorText());
+            if PlatformAnswer <> AcceptedTok then begin
+                LibraryAssert.ExpectedErrorCode(ImageLoadErrorCodeTok);
+                PlatformAnswer := RefusedTok;
+            end;
+            asserterror CreateAndStop(CustomerNo, 'parity317.' + Extension);
+            MessageTypeAnswer := AnswerOfStop(GetLastErrorText());
+            if MessageTypeAnswer <> PlatformAnswer then
+                Mismatches.Append(StrSubstNo(MismatchTok, Extension, PlatformAnswer, MessageTypeAnswer));
+        end;
+        DeleteCustomer(CustomerNo);
+        LibraryAssert.AreEqual('', Mismatches.ToText(), 'The message type must follow the platform import of ' + ApplicationSystemConstants.PlatformFileVersion() + '.');
     end;
 
     /// <summary>AC1: the alias key and a copied attachment are named by the key that was sent.</summary>
@@ -325,6 +362,47 @@ codeunit 96296 "Storage Image Content 317 ori"
     local procedure DispatchFromStaging(Request: JsonObject)
     begin
         Fixture.Dispatch("Message Type ori"::"Storage.Attachment.CreateFromStaging", Request);
+    end;
+
+    /// <summary>Imports text as the platform does, without the message type, and always ends in an error so that it rolls back.</summary>
+    local procedure ImportDirectlyAndStop(CustomerNo: Code[20]; FileName: Text)
+    var
+        Customer: Record Customer;
+        DocumentAttachment: Record "Document Attachment";
+        TempBlob: Codeunit "Temp Blob";
+        RecordRef: RecordRef;
+        ContentInStream: InStream;
+        ContentOutStream: OutStream;
+    begin
+        Customer.Get(CustomerNo);
+        RecordRef.GetTable(Customer);
+        TempBlob.CreateOutStream(ContentOutStream);
+        ContentOutStream.WriteText(PlainTextTok);
+        TempBlob.CreateInStream(ContentInStream);
+        DocumentAttachment.Init();
+        DocumentAttachment.SaveAttachmentFromStream(ContentInStream, RecordRef, FileName);
+        Error(AcceptedTok);
+    end;
+
+    /// <summary>Sends text through the message type and always ends in an error that carries its answer.</summary>
+    local procedure CreateAndStop(CustomerNo: Code[20]; FileName: Text)
+    var
+        Response: JsonObject;
+    begin
+        Response := Create(CustomerNo, FileName, Fixture.Encode(PlainTextTok));
+        if Response.GetText('status') = 'Success' then
+            Error(AcceptedTok);
+        Fixture.AssertRefusal(Response, 'InvalidParameterFormat', 'contentBase64');
+        Error(RefusedTok);
+    end;
+
+    local procedure AnswerOfStop(ErrorText: Text): Text
+    begin
+        if ErrorText.Contains(AcceptedTok) then
+            exit(AcceptedTok);
+        if ErrorText.Contains(RefusedTok) then
+            exit(RefusedTok);
+        exit(ErrorText);
     end;
 
     local procedure DeleteCustomer(CustomerNo: Code[20])
