@@ -139,3 +139,15 @@ The 1039 catalogue descriptions, refusal fields and nextStep texts were read bac
 | DataExchange.Entry.List | Success | Success |
 
 Tenant cleanup: the own Attachments test app, Attachments app and the Foundation test app installed for this task were uninstalled with extension-data deletion and unpublished. Foundation 28.0.26.0, already installed at the checkpoint, remains. No scratch package or business fixture is intentionally retained.
+
+## PR #324 amendment: ContractParameterKeys
+
+The initial head `080d0535d0b38cae8755c185a449d8c821c42dc4` passed paired build/test CI, but ContractParameterKeys reported 34 parameter-read analysis problems. Its source analysis lost request provenance when the new permission early exit preceded `GetRequestJson()`.
+
+The amendment obtains the caller's request JSON before the setup permission guard in the 13 file/directory handlers with that ordering, including the two staging siblings. Permission checks still precede setup reads, connector resolution, parameter processing and effects. No parameter, contract, permission set, assertion, analyzer or allow-list changes. Local ContractParameterKeys passes with zero allow-list entries. Product and tests compile with CodeCop, UICop and AppSourceCop: zero errors and zero warnings.
+
+The first local retry omitted Foundation Tests, which the previous cleanup removed: 28 passed / 50 failed / 0 skipped, with `TRIAL_NOT_STARTED` refusals. Restoring the own-compiled Foundation Tests fixture is required before interpreting the permission regressions. This setup failure is retained in the task evidence.
+
+Earlier bilingual MCP and UI evidence carries forward for this source-analysis repair, which changes no supported request behaviour. Licence-path checks remain NOT_RUN per the standing ruling. Exact-head paired CI is required after the amendment is pushed.
+
+Amendment verification on is29-10: English targeted tests (96215/96216/96251/96265/96281/96297), **78 passed / 0 failed / 0 skipped**. Icelandic local rerun: **NOT_RUN to completion** — `testPage 130455 failed: ClientSession State is InError (Wait time 0 seconds)` after a server transaction rollback and HTTP 500; partial results are not counted. The first direct MCP call also lost its response; the raw serial retry confirms the Client Services failure. No further retry in this task. Earlier completed 1039 evidence remains the previous-head evidence.
