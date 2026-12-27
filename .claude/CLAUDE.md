@@ -269,3 +269,5 @@ Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Stor
 #304 (23.12.2026, Óinn worker-36): codeunit **10035208** `DataExch Csv Writer ori` (next free codeunit 10035209); test codeunit **96272** `DataExch Csv Writer 304 ori`. It maps further lines with `MapFurtherLine` of 10035207.
 
 #305 (23.12.2026, Nýráðr worker-27): codeunit **10035209** `DataExch Xml Writer ori` (next free codeunit 10035210); test codeunit **96271** `DataExch Xml Writer 305 ori`. It maps further lines with `MapFurtherLine` of 10035207 and writes columns as Base Application codeunit 1283 does; keep that output the same.
+
+#321 (27.12.2026, Óinn worker-36): test codeunit **96277** `Storage Guard Rights 321 ori`; test permission set **96297** `Att321 Reader ori` (codeunit 96297 is a different object). No new product objects. A codeunit with automatic subscribers on Foundation's `Message Argument ori` needs `InherentPermissions = X` and `InherentEntitlements = X`, because the events run in the session of the calling user.
