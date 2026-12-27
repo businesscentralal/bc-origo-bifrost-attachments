@@ -1365,13 +1365,12 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     local procedure CheckSourceParameterTypes(var Argument: Record "Message Argument ori"; RequestJson: JsonObject) AllUsable: Boolean
     var
         Reader: Codeunit "Storage Request Reader ori";
-        ParameterName: Text;
         Value: Text;
     begin
-        AllUsable := true;
-        foreach ParameterName in 'contentBase64,content,storageCode,path'.Split(',') do
-            if not Reader.ReadText(Argument, RequestJson, ParameterName, false, Value) then
-                AllUsable := false;
+        AllUsable := Reader.ReadText(Argument, RequestJson, 'contentBase64', false, Value);
+        AllUsable := Reader.ReadText(Argument, RequestJson, 'content', false, Value) and AllUsable;
+        AllUsable := Reader.ReadText(Argument, RequestJson, 'storageCode', false, Value) and AllUsable;
+        AllUsable := Reader.ReadText(Argument, RequestJson, 'path', false, Value) and AllUsable;
     end;
 
     /// <summary>
