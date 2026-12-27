@@ -24,6 +24,20 @@ codeunit 96284 "Storage FromStaging 244 ori"
         Staging: Codeunit "Blob Staging ori";
         MockState: Codeunit "Storage Mock State";
 
+    /// <summary>Issue 315 AC01: direct and public help describe the DocumentAttachment response in English.</summary>
+    [Test]
+    procedure Scenario_315_AC01_ResponseHelp_1033()
+    begin
+        CheckAttachmentResponseHelp(1033);
+    end;
+
+    /// <summary>Issue 315 AC01: the Icelandic session returns the same English response chapter.</summary>
+    [Test]
+    procedure Scenario_315_AC01_ResponseHelp_1039()
+    begin
+        CheckAttachmentResponseHelp(1039);
+    end;
+
     /// <summary>AC02/AC04: the staged bytes are written to the path and the staging row is taken (1033).</summary>
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
@@ -423,9 +437,76 @@ codeunit 96284 "Storage FromStaging 244 ori"
         LibraryAssert.IsTrue(Link.Get(Database::"Document Attachment", RecSystemId), 'A storage link exists.');
         LibraryAssert.IsTrue(DocumentAttachment.GetBySystemId(RecSystemId), 'The attachment exists.');
         LibraryAssert.AreEqual(CustomerNo, DocumentAttachment."No.", 'The attachment is on the customer.');
+        // Issue 315 AC01: the five advertised fields match the persisted DocumentAttachment row.
+        LibraryAssert.AreEqual(DocumentAttachment."Table ID", Fixture.ReadInt(DataObject, 'tableId'), 'tableId');
+        LibraryAssert.AreEqual(DocumentAttachment."No.", Fixture.ReadText(DataObject, 'no'), 'no');
+        LibraryAssert.AreEqual(DocumentAttachment."Document Type".Names().Get(DocumentAttachment."Document Type".Ordinals().IndexOf(DocumentAttachment."Document Type".AsInteger())), Fixture.ReadText(DataObject, 'documentType'), 'documentType');
+        LibraryAssert.AreEqual(DocumentAttachment."Line No.", Fixture.ReadInt(DataObject, 'lineNo'), 'lineNo');
+        LibraryAssert.AreEqual(DocumentAttachment.ID, Fixture.ReadInt(DataObject, 'attachmentId'), 'attachmentId');
         LibraryAssert.IsFalse(Staging.Exists(StagingId), 'The staging row is taken.');
         Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
         DeleteCustomer(CustomerNo);
+    end;
+
+    local procedure CheckAttachmentResponseHelp(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        DirectResponse: JsonObject;
+        HelpResponse: JsonObject;
+        Request: JsonObject;
+        Token: JsonToken;
+        Row: JsonToken;
+        SavedLanguage: Integer;
+    begin
+        // [GIVEN] The registered contract and a caller requesting only its response chapter.
+        Fixture.InitializeStorage();
+        Contract := "Message Type ori"::"Storage.Attachment.CreateFromStaging";
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        LibraryAssert.IsTrue(Contract.GetResponse(DirectResponse), 'The registered response chapter exists.');
+        GlobalLanguage(SavedLanguage);
+        Request.ReadFrom('{"messageTypes":["Storage.Attachment.CreateFromStaging"],"chapters":["response"]}');
+        Request.Add('lcid', LanguageId);
+
+        // [WHEN] Help.Implementation.Get resolves the same registered type through the public dispatcher.
+        HelpResponse := Fixture.Dispatch("Message Type ori"::"Help.Implementation.Get", Request);
+
+        // [THEN] Both surfaces declare each field exactly once with its wire type and English target scope.
+        AssertAttachmentResponseFields(DirectResponse);
+        LibraryAssert.IsTrue(HelpResponse.Get('result', Token), 'Public help returns result rows.');
+        LibraryAssert.AreEqual(1, Token.AsArray().Count(), 'Exactly one message type was requested.');
+        Token.AsArray().Get(0, Row);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Row.AsObject(), 'status'), 'The help row succeeds.');
+        LibraryAssert.IsTrue(Row.AsObject().Get('response', Token), 'Public help contains the response chapter.');
+        AssertAttachmentResponseFields(Token.AsObject());
+    end;
+
+    local procedure AssertAttachmentResponseFields(Response: JsonObject)
+    begin
+        AssertResponseField(Response, 'tableId', 'integer', 'Only for DocumentAttachment.');
+        AssertResponseField(Response, 'no', 'string', 'Only for DocumentAttachment.');
+        AssertResponseField(Response, 'documentType', 'string', 'Only for DocumentAttachment.');
+        AssertResponseField(Response, 'attachmentId', 'integer', 'Only for DocumentAttachment.');
+        AssertResponseField(Response, 'lineNo', 'integer', 'The host record line number for DocumentAttachment; the Incoming Document attachment line number for IncomingDocument.');
+    end;
+
+    local procedure AssertResponseField(Response: JsonObject; FieldName: Text; FieldType: Text; DescriptionPart: Text)
+    var
+        FieldsToken: JsonToken;
+        FieldToken: JsonToken;
+        Field: JsonObject;
+        Matches: Integer;
+    begin
+        LibraryAssert.IsTrue(Response.Get('fields', FieldsToken), 'Response fields exist.');
+        foreach FieldToken in FieldsToken.AsArray() do begin
+            Field := FieldToken.AsObject();
+            if Fixture.ReadText(Field, 'name') = FieldName then begin
+                Matches += 1;
+                LibraryAssert.AreEqual(FieldType, Fixture.ReadText(Field, 'type'), FieldName + ' wire type');
+                LibraryAssert.IsTrue(Fixture.ReadText(Field, 'description').Contains(DescriptionPart), FieldName + ' English target scope');
+            end;
+        end;
+        LibraryAssert.AreEqual(1, Matches, FieldName + ' is described exactly once.');
     end;
 
     local procedure AssertWriteContract(TypeName: Text; MessageType: Enum "Message Type ori")
