@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #313
+
+### Fixed
+- `Storage.Attachment.CreateForRecord` refuses a JSON object or array in `storageCode`, `path`, `contentBase64` or `content` with `InvalidParameterFormat` on that parameter, one error per wrong parameter, and creates nothing. Before, such a value was ignored when another content source was valid, so the attachment was stored in the database without a warning. Omitted, null and empty values still count as not sent. The help says so. No new object IDs.
+
 ## [Unreleased] — #289
 
 ### Changed

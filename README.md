@@ -58,7 +58,8 @@ value; an empty string clears it.
 For uploads destined for a record, omit `storageCode` in `Storage.Upload.Begin` and finish with
 `Storage.Upload.CommitToRecord`. A storage destination requires a connection.
 `Storage.Attachment.CreateForRecord` accepts one content source: `contentBase64` (or `content`),
-`storageCode` with `path`, or `sourceTarget` with `sourceSystemId`.
+`storageCode` with `path`, or `sourceTarget` with `sourceSystemId`. A JSON object or array in
+`contentBase64`, `content`, `storageCode` or `path` is refused with `InvalidParameterFormat`.
 
 
 1. **Configure a connection.** An administrator opens **Bifröst viðhengi Setup** (`Attachments Setup ori`),
