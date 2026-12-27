@@ -11,6 +11,7 @@ permissionset 96289 "Storage238 Test ori"
     Permissions =
         tabledata "Setup ori" = R,
         codeunit "Storage ListForRecord 238 ori" = X,
+        codeunit "Storage Image Content 317 ori" = X,
         codeunit "DataExch Fixture ori" = X,
         codeunit "Storage Test Confirmation ori" = X,
         codeunit "Storage Mock Impl" = X,

@@ -1438,6 +1438,8 @@ codeunit 10035183 "Storage Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'expectedCount is not 1.', 'Send expectedCount 1 or omit it.'));
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The storage provider could not write the file; the staging row is kept.', 'Check the storage connection, then retry with the same stagingId.'));
         end;
+        if MessageType = 'Storage.Attachment.CreateFromStaging' then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'The file name has an image extension and the content is not a readable image (target DocumentAttachment); the staging row is kept.', 'Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.'));
         if MessageType = 'Storage.File.CopyToStaging' then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, 'The file is larger than the 251,658,240 bytes (240 MiB) that one staging row accepts from this message type. Nothing was staged.', 'Choose a smaller file.'));
         if MessageType in ['Storage.Upload.Begin', 'Storage.Upload.Append'] then
@@ -1502,6 +1504,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The host record, its table, the source attachment or the stored file was not found.', 'Check tableId or tableName with recordSystemId or no, sourceSystemId, or path.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The source attachment has no content, the stored file already backs another attachment, or the table has no attachment key.', 'Choose a source that holds content, copy the stored file first, or attach to a table that supports attachments.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'The file name has an image extension and the content is not a readable image.', 'Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or write Document Attachment.', 'Ask an administrator for permission on the tables named in the error.'));
                 end;
             'Storage.Attachment.ListForRecord':
@@ -1513,6 +1516,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The host record, its table, the incomingDocumentEntryNo or the dataExchangeType was not found.', 'Check the identifiers sent for the target.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The table of the host record has no attachment key.', 'Attach to a table that supports attachments.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'The file name has an image extension and the content is not a readable image (target DocumentAttachment); the session stays open.', 'Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or write Document Attachment or Incoming Document.', 'Ask an administrator for permission on the tables named in the error.'));
                 end;
             'Storage.File.Move':
