@@ -52,16 +52,14 @@ codeunit 96228 "Storage Refusal122 Tests ori"
     var
         StorageSetup: Record "Storage Setup ori";
         MockState: Codeunit "Storage Mock State";
-        Response: JsonObject;
     begin
         // [GIVEN] An isolated connector containing a directory and a file.
         Initialize(StorageSetup);
         MockState.AddDirectory('X122');
         MockState.PutFile('X122/Xfile.txt', 'WE==');
-        // [WHEN] The real directory operation is attempted.
-        Response := DeleteDirectory(StorageSetup, 'X122');
+        // [WHEN] The real directory operation is attempted in English and in Icelandic.
         // [THEN] The named precondition refusal preserves both directory and content.
-        AssertDirectoryNotEmpty(Response);
+        AssertDirectoryNotEmptyRefused(StorageSetup, 'X122');
         LibraryAssert.IsTrue(MockState.HasDirectory('X122'), 'Refusal must preserve the parent.');
         LibraryAssert.AreEqual('WE==', MockState.GetFileContent('X122/Xfile.txt'), 'Refusal must preserve the file bytes.');
     end;
@@ -72,16 +70,14 @@ codeunit 96228 "Storage Refusal122 Tests ori"
     var
         StorageSetup: Record "Storage Setup ori";
         MockState: Codeunit "Storage Mock State";
-        Response: JsonObject;
     begin
         // [GIVEN] A directory with an empty subdirectory.
         Initialize(StorageSetup);
         MockState.AddDirectory('X122');
         MockState.AddDirectory('X122/Xchild');
-        // [WHEN] The parent is deleted.
-        Response := DeleteDirectory(StorageSetup, 'X122');
+        // [WHEN] The parent is deleted in English and in Icelandic.
         // [THEN] An empty child directory still makes the parent non-empty.
-        AssertDirectoryNotEmpty(Response);
+        AssertDirectoryNotEmptyRefused(StorageSetup, 'X122');
         LibraryAssert.IsTrue(MockState.HasDirectory('X122'), 'The parent must survive.');
         LibraryAssert.IsTrue(MockState.HasDirectory('X122/Xchild'), 'The child must survive.');
     end;
@@ -92,7 +88,6 @@ codeunit 96228 "Storage Refusal122 Tests ori"
     var
         StorageSetup: Record "Storage Setup ori";
         MockState: Codeunit "Storage Mock State";
-        Response: JsonObject;
     begin
         // [GIVEN] Files below a configured base path, with an outer-slash request spelling.
         Initialize(StorageSetup);
@@ -100,10 +95,9 @@ codeunit 96228 "Storage Refusal122 Tests ori"
         StorageSetup.Modify();
         MockState.AddDirectory('Xbase/X122');
         MockState.PutFile('Xbase/X122/Xfile.txt', 'WE==');
-        // [WHEN] The relative directory is deleted.
-        Response := DeleteDirectory(StorageSetup, '/X122/');
+        // [WHEN] The relative directory is deleted in English and in Icelandic.
         // [THEN] Preflight and provider address the same directory.
-        AssertDirectoryNotEmpty(Response);
+        AssertDirectoryNotEmptyRefused(StorageSetup, '/X122/');
         LibraryAssert.IsTrue(MockState.HasFile('Xbase/X122/Xfile.txt'), 'The base-path file must survive.');
     end;
 
@@ -189,7 +183,7 @@ codeunit 96228 "Storage Refusal122 Tests ori"
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1039);
         // [WHEN] The action is attempted; restore session language even on a native error.
-        Succeeded := TryDeleteDirectory(StorageSetup, Response);
+        Succeeded := TryDeleteDirectory(StorageSetup, 'X122', Response);
         GlobalLanguage(PreviousLanguage);
         // [THEN] The stable code has translated explanatory details and preserves data.
         LibraryAssert.IsTrue(Succeeded, 'The non-empty refusal must return a structured response.');
@@ -361,21 +355,34 @@ codeunit 96228 "Storage Refusal122 Tests ori"
     end;
 
     [TryFunction]
-    local procedure TryDeleteDirectory(StorageSetup: Record "Storage Setup ori"; var Response: JsonObject)
+    local procedure TryDeleteDirectory(StorageSetup: Record "Storage Setup ori"; Path: Text; var Response: JsonObject)
     begin
-        Response := DeleteDirectory(StorageSetup, 'X122');
+        Response := DeleteDirectory(StorageSetup, Path);
     end;
 
-    local procedure AssertDirectoryNotEmpty(Response: JsonObject)
-    var
-        ResponseText: Text;
+    local procedure AssertDirectoryNotEmptyRefused(StorageSetup: Record "Storage Setup ori"; Path: Text)
     begin
+        AssertDirectoryNotEmpty(StorageSetup, Path, 1033, 'an empty directory', 'List the files and subdirectories, remove those entries, then retry.');
+        AssertDirectoryNotEmpty(StorageSetup, Path, 1039, 'tóm mappa', 'Sýndu skrár og undirmöppur, fjarlægðu þær og reyndu svo aftur.');
+    end;
+
+    local procedure AssertDirectoryNotEmpty(StorageSetup: Record "Storage Setup ori"; Path: Text; LanguageId: Integer; Expected: Text; NextStep: Text)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Response: JsonObject;
+        SavedLanguageId: Integer;
+        Succeeded: Boolean;
+    begin
+        SavedLanguageId := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Succeeded := TryDeleteDirectory(StorageSetup, Path, Response);
+        GlobalLanguage(SavedLanguageId);
+        LibraryAssert.IsTrue(Succeeded, 'The non-empty refusal must return a structured response.');
         LibraryAssert.AreEqual('Error', TextProperty(Response, 'status'), 'Non-empty directory must refuse.');
         LibraryAssert.AreEqual('PreconditionFailed', TextProperty(Response, 'code'), 'Use a documented precondition code, not BusinessCentralError.');
-        Response.WriteTo(ResponseText);
-        LibraryAssert.IsTrue(ResponseText.Contains('path'), 'Identify the rejected path.');
-        LibraryAssert.IsTrue(ResponseText.Contains('empty directory'), 'Explain the expected precondition.');
-        LibraryAssert.IsTrue(ResponseText.Contains('subdirectories'), 'Give an actionable recovery step.');
+        LibraryAssert.AreEqual('path', TextProperty(Response, 'parameter'), 'Identify the rejected path.');
+        LibraryAssert.AreEqual(Expected, TextProperty(Response, 'expected'), 'Explain the expected precondition.');
+        LibraryAssert.AreEqual(NextStep, TextProperty(Response, 'nextStep'), 'Give an actionable recovery step.');
     end;
 
     local procedure TextProperty(Response: JsonObject; PropertyName: Text): Text

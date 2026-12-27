@@ -416,14 +416,21 @@ codeunit 96211 "Storage Msg Conformance Tests"
     var
         MsgInterface: Interface "Msg Interface ori";
         Ordinal: Integer;
+        SavedLanguageId: Integer;
+        LanguageId: Integer;
         Offenders: Text;
     begin
-        // [SCENARIO] Rule 3: 20-200 characters, a third-person verb first, no implementation detail.
+        // [SCENARIO] Rule 3: 20-200 characters, a third-person verb first (English only), no implementation detail.
         Initialize();
-        foreach Ordinal in AppOrdinals() do begin
-            MsgInterface := Enum::"Message Type ori".FromInteger(Ordinal);
-            Offenders += SentenceOffenders(TypeName(Ordinal), 'description', MsgInterface.GetDescription());
+        SavedLanguageId := GlobalLanguage();
+        foreach LanguageId in TestLanguages() do begin
+            GlobalLanguage(LanguageId);
+            foreach Ordinal in AppOrdinals() do begin
+                MsgInterface := Enum::"Message Type ori".FromInteger(Ordinal);
+                Offenders += SentenceOffenders(TypeName(Ordinal), 'description ' + Format(LanguageId), MsgInterface.GetDescription(), LanguageId = 1033);
+            end;
         end;
+        GlobalLanguage(SavedLanguageId);
         LibraryAssert.AreEqual('', Offenders, 'Description conformance: ' + Offenders);
     end;
 
@@ -510,18 +517,25 @@ codeunit 96211 "Storage Msg Conformance Tests"
         Discovery: Interface "Msg Discovery ori";
         MsgInterface: Interface "Msg Interface ori";
         Ordinal: Integer;
+        SavedLanguageId: Integer;
+        LanguageId: Integer;
         Offenders: Text;
     begin
         // [SCENARIO] Every business type returns its own selection text, written like a description.
         Initialize();
-        foreach Ordinal in AppOrdinals() do
-            if not IsHelpType(Ordinal) then begin
-                Discovery := Enum::"Message Type ori".FromInteger(Ordinal);
-                MsgInterface := Enum::"Message Type ori".FromInteger(Ordinal);
-                Offenders += SentenceOffenders(TypeName(Ordinal), 'selection', Discovery.GetSelectionDescription());
-                if Discovery.GetSelectionDescription() = MsgInterface.GetDescription() then
-                    Offenders += TypeName(Ordinal) + '|selection repeats description ';
-            end;
+        SavedLanguageId := GlobalLanguage();
+        foreach LanguageId in TestLanguages() do begin
+            GlobalLanguage(LanguageId);
+            foreach Ordinal in AppOrdinals() do
+                if not IsHelpType(Ordinal) then begin
+                    Discovery := Enum::"Message Type ori".FromInteger(Ordinal);
+                    MsgInterface := Enum::"Message Type ori".FromInteger(Ordinal);
+                    Offenders += SentenceOffenders(TypeName(Ordinal), 'selection ' + Format(LanguageId), Discovery.GetSelectionDescription(), LanguageId = 1033);
+                    if Discovery.GetSelectionDescription() = MsgInterface.GetDescription() then
+                        Offenders += TypeName(Ordinal) + '|selection ' + Format(LanguageId) + ' repeats description ';
+                end;
+        end;
+        GlobalLanguage(SavedLanguageId);
         LibraryAssert.AreEqual('', Offenders, 'Selection descriptions: ' + Offenders);
     end;
 
@@ -551,7 +565,13 @@ codeunit 96211 "Storage Msg Conformance Tests"
         exit(ContractChapterOffenders(Ordinal));
     end;
 
-    local procedure SentenceOffenders(Name: Text; Kind: Text; Sentence: Text) Offenders: Text
+    local procedure TestLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure SentenceOffenders(Name: Text; Kind: Text; Sentence: Text; CheckVerb: Boolean) Offenders: Text
     var
         FirstWord: Text;
     begin
@@ -560,7 +580,10 @@ codeunit 96211 "Storage Msg Conformance Tests"
         FirstWord := Sentence;
         if StrPos(FirstWord, ' ') > 0 then
             FirstWord := CopyStr(FirstWord, 1, StrPos(FirstWord, ' ') - 1);
-        if (FirstWord = '') or (UpperCase(CopyStr(FirstWord, 1, 1)) <> CopyStr(FirstWord, 1, 1)) or (not FirstWord.EndsWith('s')) then
+        if (FirstWord = '') or (UpperCase(CopyStr(FirstWord, 1, 1)) <> CopyStr(FirstWord, 1, 1)) then
+            Offenders += Name + '|' + Kind + ' capital ';
+        // "The first word ends with s" is a rule for English verbs only.
+        if CheckVerb and (not FirstWord.EndsWith('s')) then
             Offenders += Name + '|' + Kind + ' verb ';
         if LowerCase(Sentence).Contains('codeunit') or Sentence.Contains('CU ') or Sentence.Contains('=') then
             Offenders += Name + '|' + Kind + ' implementation detail ';

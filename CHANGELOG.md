@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #318
+
+### Fixed
+- Tests only: storage tests that expected English text now check the message in English (1033) and Icelandic (1039).
+
 ## [Unreleased] — #313
 
 ### Fixed
