@@ -200,6 +200,7 @@ codeunit 10035151 "Storage Attach Link Impl ori" implements "Msg Interface ori",
     /// <param name="Argument">In: request and message context. Out: success response when the manager succeeds; otherwise the manager supplies the error response. Raised failures propagate to the caller.</param>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
+        Reader: Codeunit "Storage Request Reader ori";
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
         RequestMgt: Codeunit "Storage Request Mgt ori";
         ResultData: JsonObject;
@@ -208,6 +209,8 @@ codeunit 10035151 "Storage Attach Link Impl ori" implements "Msg Interface ori",
         // A failure after a write (for example the storage upload) is raised, so the write rolls back.
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Storage Setup ori", false) then
+            exit;
         if AttachmentMgt.CreateLinked(Argument, ResultData) then
             RequestMgt.RespondSuccess(Argument, ResultData);
     end;

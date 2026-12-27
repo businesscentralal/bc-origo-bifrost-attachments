@@ -4,6 +4,16 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #314
+
+### Fixed
+- Storage operations and the Data Exchange definition/type/entry lists check effective table permissions at the public dispatcher boundary. A missing right returns `PermissionDenied` with an actionable `nextStep` before reading or changing data. Callers that matched the former platform `BusinessCentralError` for missing Storage Setup read must handle `PermissionDenied` instead.
+- Upload.Begin checks setup read only when `storageCode` is given; Upload.Commit checks it after own-session and ready-state validation. Open upload operations and `IsEnabled` stay as designed. Restore also checks link write before delegation. The errors chapters name these refusals.
+
+### Added
+- Test codeunit 96251 `Storage Permission 314 ori`: one named dispatcher test per guarded type, eight separate Data Exchange table omissions, restored-right retries, unchanged fixture and byte checks, open upload and unknown-id cases, and read/write refusals in 1033 and 1039.
+- Test permission set 96251 `Storage314 NoSet ori` isolates Storage Setup read without changing shipped permission sets.
+
 ## [Unreleased] — #289
 
 ### Changed

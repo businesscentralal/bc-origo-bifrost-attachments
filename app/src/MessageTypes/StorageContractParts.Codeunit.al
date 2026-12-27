@@ -1361,8 +1361,21 @@ codeunit 10035183 "Storage Contract Parts ori"
         ImportFormatLbl: Label 'The file cannot be read in the definition file type. The refusal identifies contentBase64, stagingId, path or uploadId and reports only the file name or size, never its content.', Locked = true;
         ImportFormatNextLbl: Label 'Supply the required XML, CSV or fixed width file and retry. Inspect the definition with DataExchange.Definition.Get; use DataExchange.Definition.Export for the definition XML format.', Locked = true;
         ImportBoundaryLbl: Label 'Business Central errors caught while reading the source before writes include parameter and nextStep. Unexpected reader or database errors after writes retain the Foundation BusinessCentralError response; the failed import is rolled back with no entry.', Locked = true;
+        SetupPermissionLbl: Label 'The caller cannot read Storage Setup ori. Upload.Begin checks this only when storageCode is given.', Locked = true;
+        RestorePermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot write Storage Attachment Link ori.', Locked = true;
+        ListPermissionLbl: Label 'The caller cannot read a table used by this list. Definition.List reads Data Exch. Def, Data Exch. Line Def, Data Exch. Mapping and Data Exchange Type; Type.List reads Data Exchange Type and Data Exch. Def; Entry.List reads Data Exch. and Data Exch. Field.', Locked = true;
+        PermissionNextLbl: Label 'Ask an administrator for the missing read or write permission on the table named in the refusal.', Locked = true;
         ImportBoundaryNextLbl: Label 'Check the source and definition before retrying. Post-write errors may lack parameter and nextStep until Foundation supports rollback-safe error context.', Locked = true;
     begin
+        if MessageType in ['Storage.Account.List', 'Storage.Attachment.CreateFromStaging',
+            'Storage.Directory.Create', 'Storage.Directory.Delete', 'Storage.Directory.Exists', 'Storage.Directory.List',
+            'Storage.File.Copy', 'Storage.File.CopyToStaging', 'Storage.File.Create', 'Storage.File.CreateFromStaging', 'Storage.File.Delete', 'Storage.File.Exists', 'Storage.File.Get', 'Storage.File.List',
+            'Storage.Upload.Begin', 'Storage.Upload.Commit'] then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SetupPermissionLbl, PermissionNextLbl));
+        if MessageType = 'Storage.Attachment.Restore' then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RestorePermissionLbl, PermissionNextLbl));
+        if MessageType in ['DataExchange.Definition.List', 'DataExchange.Type.List', 'DataExchange.Entry.List'] then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ListPermissionLbl, PermissionNextLbl));
         if MessageType in ['DataExchange.Import.Run', 'Storage.Upload.CommitToDataExchange'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ProcessTransactionLbl, ProcessTransactionLbl));
         if MessageType = 'DataExchange.Definition.Delete' then begin
@@ -1479,6 +1492,9 @@ codeunit 10035183 "Storage Contract Parts ori"
     local procedure AddAttachmentErrors(MessageType: Text; var Errors: JsonArray)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        LinkedPermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot write Incoming Document.', Locked = true;
+        MovePermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot update the links of the attachments that the file backs.', Locked = true;
+        PermissionNextLbl: Label 'Ask an administrator for permission on the table named in the refusal.', Locked = true;
     begin
         case MessageType of
             'Storage.Attachment.Offload':
@@ -1496,7 +1512,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The incomingDocumentEntryNo or the dataExchangeType does not exist.', 'Omit incomingDocumentEntryNo to create a new Incoming Document, or send an existing number or Data Exchange Type code.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The storage file already backs another attachment.', 'Copy the file with Storage.File.Copy and link the copy.'));
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write Incoming Document.', 'Ask an administrator for permission on Incoming Document.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, LinkedPermissionLbl, PermissionNextLbl));
                 end;
             'Storage.Attachment.CreateForRecord':
                 begin
@@ -1516,7 +1532,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or write Document Attachment or Incoming Document.', 'Ask an administrator for permission on the tables named in the error.'));
                 end;
             'Storage.File.Move':
-                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot update the links of the attachments that the file backs.', 'Ask an administrator for read and write permission on those attachments.'));
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, MovePermissionLbl, PermissionNextLbl));
         end;
     end;
 
