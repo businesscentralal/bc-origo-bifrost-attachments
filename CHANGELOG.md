@@ -10,6 +10,11 @@ Business Central release versioning (`major.minor.build.revision`).
 - Tests: storage tests that expected English text now check the message in English (1033) and Icelandic (1039).
 - The Icelandic selection text of `Storage.Attachment.Restore` is shortened to fit the 200-character limit.
 
+## [Unreleased] — #315
+
+### Fixed
+- `Storage.Attachment.CreateFromStaging` response help now describes `tableId`, `no`, `documentType`, `lineNo` and `attachmentId`, including which fields apply only to DocumentAttachment and the meaning of `lineNo` for each target. Both locales return the English chapter. No new object IDs or runtime changes.
+
 ## [Unreleased] — #313
 
 ### Fixed
