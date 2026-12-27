@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #312
+
+### Fixed
+- `DataExchange.Entry.Process` marks a successful named-line run processed when all mappings belong to that line, preventing duplicate rows on retries with or without `mappingLineDef`. Extra unmapped lines and several mappings on the same line do not prevent completion. Mapping failures still roll back and remain retryable.
+- The English help notes explain the existing partial-processing limitation when several line definitions have mappings. No new object IDs.
+
 ## [Unreleased] — #289
 
 ### Changed
