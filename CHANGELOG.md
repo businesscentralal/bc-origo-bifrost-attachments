@@ -8,6 +8,11 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ### Fixed
 - `Storage.Attachment.CreateFromStaging` response help now describes `tableId`, `no`, `documentType`, `lineNo` and `attachmentId`, including which fields apply only to DocumentAttachment and the meaning of `lineNo` for each target. Both locales return the English chapter. No new object IDs or runtime changes.
+## [Unreleased] — #312
+
+- `DataExchange.Entry.Process` marks a successful named-line run processed when all mappings belong to that line, preventing duplicate rows on retries with or without `mappingLineDef`. Extra unmapped lines and several mappings on the same line do not prevent completion. Mapping failures still roll back and remain retryable.
+- The English help notes explain the existing partial-processing limitation when several line definitions have mappings. No new object IDs.
+- Permission regression tests recognize platform denials in both English and Icelandic while retaining the permission and unchanged-data checks. Local BC 29 fixtures use their own purchase-invoice number series and explicitly allow the base page instruction helper in the existing UI test plumbing role.
 
 ## [Unreleased] — #313
 

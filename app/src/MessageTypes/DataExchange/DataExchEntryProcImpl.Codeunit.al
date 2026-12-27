@@ -185,7 +185,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
     /// <returns>True; the chapter was supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. An entry is processed once. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
+        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. An entry is processed once. When several line definitions have mappings, a run with mappingLineDef does not mark the entry as processed, so do not send the same line again and do not omit mappingLineDef afterwards. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -286,7 +286,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
         ImportMgt.SnapshotTargets(DataExch, CopyStr(LineDefText, 1, 20), Counts, StartTime);
         // A mapping error is raised and rolls back the processing; the entry stays.
         ImportMgt.RunMappings(DataExch, CopyStr(LineDefText, 1, 20));
-        if LineDefText = '' then
+        if (LineDefText = '') or HasNoOtherMappedLine(DataExch."Data Exch. Def Code", CopyStr(LineDefText, 1, 20)) then
             ImportMgt.MarkProcessed(EntryNo);
         DataObject.Add('entryNo', EntryNo);
         DataObject.Add('dataExchDefCode', DataExch."Data Exch. Def Code");
@@ -294,5 +294,14 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
             DataObject.Add('mappingLineDef', LineDefText);
         ImportMgt.BuildProcessResult(DataExch, CopyStr(LineDefText, 1, 20), Counts, StartTime, true, DataObject);
         RequestMgt.RespondSuccess(Argument, DataObject);
+    end;
+    local procedure HasNoOtherMappedLine(DefCode: Code[20]; LineDefCode: Code[20]): Boolean
+    var
+        Mapping: Record "Data Exch. Mapping";
+    begin
+        Mapping.ReadIsolation := IsolationLevel::ReadCommitted;
+        Mapping.SetRange("Data Exch. Def Code", DefCode);
+        Mapping.SetFilter("Data Exch. Line Def Code", '<>%1', LineDefCode);
+        exit(Mapping.IsEmpty());
     end;
 }
