@@ -9,6 +9,7 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Fixed
 - `DataExchange.Entry.Process` marks a successful named-line run processed when all mappings belong to that line, preventing duplicate rows on retries with or without `mappingLineDef`. Extra unmapped lines and several mappings on the same line do not prevent completion. Mapping failures still roll back and remain retryable.
 - The English help notes explain the existing partial-processing limitation when several line definitions have mappings. No new object IDs.
+- Permission regression tests recognize platform denials in both English and Icelandic while retaining the permission and unchanged-data checks.
 
 ## [Unreleased] — #289
 

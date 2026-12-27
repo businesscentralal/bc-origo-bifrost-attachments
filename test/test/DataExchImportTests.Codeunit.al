@@ -533,42 +533,49 @@ codeunit 96242 "DataExch Import Tests ori"
     end;
 
     [Test]
+    /// <summary>A named-line success refuses a named retry without duplicating its target.</summary>
     procedure Issue312_NamedThenNamed_IsRefused()
     begin
         AssertRetry312(true, true);
     end;
 
     [Test]
+    /// <summary>A named-line success refuses an unfiltered retry without duplicating its target.</summary>
     procedure Issue312_NamedThenOmitted_IsRefused()
     begin
         AssertRetry312(true, false);
     end;
 
     [Test]
+    /// <summary>An unfiltered success refuses a named retry without duplicating its target.</summary>
     procedure Issue312_OmittedThenNamed_IsRefused()
     begin
         AssertRetry312(false, true);
     end;
 
     [Test]
+    /// <summary>An unfiltered success refuses another unfiltered retry.</summary>
     procedure Issue312_OmittedThenOmitted_IsRefused()
     begin
         AssertRetry312(false, false);
     end;
 
     [Test]
+    /// <summary>Automatic import completion refuses both explicit processing forms.</summary>
     procedure Issue312_AutomaticImport_RefusesBothRetries()
     begin
         AssertAutomaticRetries312(false);
     end;
 
     [Test]
+    /// <summary>Automatic upload completion refuses both explicit processing forms.</summary>
     procedure Issue312_AutomaticUpload_RefusesBothRetries()
     begin
         AssertAutomaticRetries312(true);
     end;
 
     [Test]
+    /// <summary>An unmapped extra line does not prevent entry completion.</summary>
     procedure Issue312_UnmappedExtraLine_MarksProcessed()
     var
         DefCode: Code[20];
@@ -586,6 +593,7 @@ codeunit 96242 "DataExch Import Tests ori"
     end;
 
     [Test]
+    /// <summary>Several mappings on one line still complete the entry.</summary>
     procedure Issue312_SeveralMappingsOnOneLine_MarksProcessed()
     var
         Mapping: Record "Data Exch. Mapping";
@@ -608,6 +616,7 @@ codeunit 96242 "DataExch Import Tests ori"
     end;
 
     [Test]
+    /// <summary>Different mapped lines remain independently selectable on one entry.</summary>
     procedure Issue312_TwoMappedLines_CanProcessAThenB()
     var
         EntryLink: Record "DataExch Entry Link ori";
@@ -635,6 +644,7 @@ codeunit 96242 "DataExch Import Tests ori"
     end;
 
     [Test]
+    /// <summary>A mapping failure rolls back writes and completion before a corrected retry.</summary>
     procedure Issue312_MappingFailure_RollsBackAndCanRetry()
     var
         DataExch: Record "Data Exch.";
@@ -799,6 +809,7 @@ codeunit 96242 "DataExch Import Tests ori"
     end;
 
     [Test]
+    /// <summary>Removes only the reserved caller-owned MCP fixtures for issue 312.</summary>
     procedure Issue312_CleanupMcpFixtures()
     var
         Definition: Record "Data Exch. Def";
