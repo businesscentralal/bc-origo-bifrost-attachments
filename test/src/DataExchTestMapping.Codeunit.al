@@ -16,6 +16,7 @@ codeunit 96240 "DataExch Test Mapping ori"
         LineDef: Record "Data Exch. Line Def";
         ProcessDataExch: Codeunit "Process Data Exch.";
         TargetRef: RecordRef;
+        MappingFailureErr: Label 'The selected test mapping failed after writing its target.', Locked = true;
     begin
         Target."Data Exch. No." := Rec."Entry No.";
         TargetRef.GetTable(Target);
@@ -24,5 +25,7 @@ codeunit 96240 "DataExch Test Mapping ori"
             ProcessDataExch.ProcessColumnMapping(Rec, LineDef, TargetRef);
         end else
             ProcessDataExch.ProcessAllLinesColumnMapping(Rec, TargetRef);
+        if Rec."File Name" = 'X312-fail.csv' then
+            Error(MappingFailureErr);
     end;
 }

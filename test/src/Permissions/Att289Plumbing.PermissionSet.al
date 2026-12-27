@@ -21,6 +21,7 @@ permissionset 96296 "Att289 Plumbing ori"
         tabledata "NAV App Installed App" = r,
         codeunit "Background Error Handling Mgt." = X,
         codeunit "Document Errors Mgt." = X,
+        codeunit "Instruction Mgt." = X,
         codeunit System.TestLibraries.Utilities."Library Assert" = X,
         codeunit System.TestLibraries.Security.AccessControl."Permissions Mock" = X,
         codeunit "Library - Lower Permissions" = X;

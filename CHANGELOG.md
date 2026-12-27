@@ -4,9 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
-## [Unreleased] — #314
+## [Unreleased] — #321
 
 ### Fixed
+- A user without any permission set of this app can use the generic `Data.Records.*` types on other tables again. Foundation raises the data guard events in the caller's session, and codeunit 10035195 `Storage Data Restriction ori` needed an execute right that user does not have, so the whole call failed. The codeunit now has `InherentPermissions = X` and `InherentEntitlements = X`. Permission sets do not change, and the same tables and fields are refused as before.
+- Tests (test app): codeunit 96277 `Storage Guard Rights 321 ori` and permission set 96297 `Att321 Reader ori`. One test fails when a codeunit of this app with an automatic subscriber on `Message Argument ori` lacks the two properties.
+## [Unreleased] — #314
+
 - Storage operations and the Data Exchange definition/type/entry lists check effective table permissions at the public dispatcher boundary. A missing right returns `PermissionDenied` with an actionable `nextStep` before reading or changing data. Callers that matched the former platform `BusinessCentralError` for missing Storage Setup read must handle `PermissionDenied` instead.
 - Upload.Begin checks setup read only when `storageCode` is given; Upload.Commit checks it after own-session and ready-state validation. Open upload operations and `IsEnabled` stay as designed. Restore also checks link write before delegation. The errors chapters name these refusals.
 
@@ -18,6 +22,11 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ### Fixed
 - `Storage.Attachment.CreateFromStaging` response help now describes `tableId`, `no`, `documentType`, `lineNo` and `attachmentId`, including which fields apply only to DocumentAttachment and the meaning of `lineNo` for each target. Both locales return the English chapter. No new object IDs or runtime changes.
+## [Unreleased] — #312
+
+- `DataExchange.Entry.Process` marks a successful named-line run processed when all mappings belong to that line, preventing duplicate rows on retries with or without `mappingLineDef`. Extra unmapped lines and several mappings on the same line do not prevent completion. Mapping failures still roll back and remain retryable.
+- The English help notes explain the existing partial-processing limitation when several line definitions have mappings. No new object IDs.
+- Permission regression tests recognize platform denials in both English and Icelandic while retaining the permission and unchanged-data checks. Local BC 29 fixtures use their own purchase-invoice number series and explicitly allow the base page instruction helper in the existing UI test plumbing role.
 
 ## [Unreleased] — #313
 
