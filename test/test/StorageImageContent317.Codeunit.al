@@ -246,8 +246,8 @@ codeunit 96296 "Storage Image Content 317 ori"
 
     local procedure CheckCreateFromStaging(Lcid: Integer)
     var
-        Request: JsonObject;
         TempBlob: Codeunit "Temp Blob";
+        Request: JsonObject;
         CustomerNo: Code[20];
         StagingId: Guid;
         OutStr: OutStream;
