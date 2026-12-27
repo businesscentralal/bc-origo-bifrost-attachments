@@ -1659,16 +1659,34 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         ImageExpectedLbl: Label 'The bytes of a valid image, or a fileName whose extension matches the content.', Comment = 'is-IS=Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.';
         ImageNextStepLbl: Label 'Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.', Comment = 'is-IS=Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.';
     begin
-        if not (LowerCase(FileExtensionOf(FileName)) in
-            ['png', 'jpg', 'jpeg', 'jpe', 'jfif', 'gif', 'bmp', 'dib', 'tif', 'tiff', 'ico', 'wmf', 'emf', 'art', 'cmx', 'cod', 'ief',
-             'pbm', 'pgm', 'pnm', 'pnz', 'ppm', 'ras', 'rf', 'rgb', 'wbmp', 'xbm', 'xpm', 'xwd'])
-        then
+        if not PlatformLoadsImage(LowerCase(FileExtensionOf(FileName))) then
             exit;
         if not TempBlob.HasValue() then
             exit;
         if TryLoadImage(TempBlob) then
             exit;
         Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(UnreadableImageErr, FileName), ParameterName, '', ImageExpectedLbl, ImageNextStepLbl);
+    end;
+
+    /// <summary>True when the platform import loads the content of a file with this lower case extension as an image.</summary>
+    local procedure PlatformLoadsImage(Extension: Text): Boolean
+    begin
+        case Extension of
+            'png', 'jpg', 'jpeg', 'jpe', 'jfif', 'gif', 'bmp', 'dib', 'tif', 'tiff', 'ico', 'wmf', 'emf', 'art', 'cmx', 'cod', 'ief',
+            'pbm', 'pgm', 'pnm', 'pnz', 'ppm', 'ras', 'rf', 'rgb', 'wbmp', 'xbm', 'xpm', 'xwd':
+                exit(true);
+            'webp':
+                exit(PlatformMajorVersion() < 29); // Measured: platform 28 refuses unreadable webp content, platform 29 accepts it.
+            else
+                exit(false);
+        end;
+    end;
+
+    local procedure PlatformMajorVersion() Major: Integer
+    var
+        ApplicationSystemConstants: Codeunit "Application System Constants";
+    begin
+        Evaluate(Major, ApplicationSystemConstants.PlatformFileVersion().Split('.').Get(1));
     end;
 
     [TryFunction]

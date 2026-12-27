@@ -6,6 +6,7 @@ using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
 using System.Environment;
 using System.TestLibraries.Utilities;
+using System.Text;
 using System.Utilities;
 
 /// <summary>
@@ -26,13 +27,14 @@ codeunit 96296 "Storage Image Content 317 ori"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         PngBase64Tok: Label 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', Locked = true;
         TruncatedPngBase64Tok: Label 'iVBORw0KGgoAAAANSUhEUgAAAAE=', Locked = true;
+        WebpBase64Tok: Label 'UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoBAAEAAgA0JaACdLoB+AADsAD+8MQL/yC5YXXI1/8gP+QH/ID/+PIAAAA=', Locked = true;
         PlainTextTok: Label 'This is plain text, not an image.', Locked = true;
         ImageExtensionsTok: Label 'png,jpg,jpeg,jpe,jfif,gif,bmp,dib,tif,tiff,ico,wmf,emf,art,cmx,cod,ief,pbm,pgm,pnm,pnz,ppm,ras,rf,rgb,wbmp,xbm,xpm,xwd', Locked = true;
         VersionDependentExtensionsTok: Label 'svg,svgz,webp,heic,heif,avif,hdp,jxr,wdp,jp2,jpx,jpm,jxl,pct,pic,pict,pnt,pntg,mac,qti,qtif,rp,tga,apng,cur,ai,eps,psd', Locked = true;
         AcceptedTok: Label 'STOP317-ACCEPTED', Locked = true;
         RefusedTok: Label 'STOP317-REFUSED', Locked = true;
         ImageLoadErrorCodeTok: Label 'ImageLoadError:Argument', Locked = true;
-        MismatchTok: Label '%1: platform %2, message type %3; ', Locked = true, Comment = '%1 = extension, %2 = platform answer, %3 = message type answer';
+        MismatchTok: Label '%1 with %2 content: platform %3, message type %4; ', Locked = true, Comment = '%1 = extension, %2 = content, %3 = platform answer, %4 = message type answer';
 
     /// <summary>AC1-AC3 for CreateForRecord in 1033: refusal, nothing written, and both next steps work.</summary>
     [Test]
@@ -94,29 +96,24 @@ codeunit 96296 "Storage Image Content 317 ori"
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure TextContent_RefusedExactlyWhenPlatformRefuses()
-    var
-        ApplicationSystemConstants: Codeunit "Application System Constants";
-        Mismatches: TextBuilder;
-        CustomerNo: Code[20];
-        Extension: Text;
-        PlatformAnswer: Text;
-        MessageTypeAnswer: Text;
     begin
-        CustomerNo := Initialize();
-        foreach Extension in (ImageExtensionsTok + ',' + VersionDependentExtensionsTok).Split(',') do begin
-            asserterror ImportDirectlyAndStop(CustomerNo, 'parity317.' + Extension);
-            PlatformAnswer := AnswerOfStop(GetLastErrorText());
-            if PlatformAnswer <> AcceptedTok then begin
-                LibraryAssert.ExpectedErrorCode(ImageLoadErrorCodeTok);
-                PlatformAnswer := RefusedTok;
-            end;
-            asserterror CreateAndStop(CustomerNo, 'parity317.' + Extension);
-            MessageTypeAnswer := AnswerOfStop(GetLastErrorText());
-            if MessageTypeAnswer <> PlatformAnswer then
-                Mismatches.Append(StrSubstNo(MismatchTok, Extension, PlatformAnswer, MessageTypeAnswer));
-        end;
-        DeleteCustomer(CustomerNo);
-        LibraryAssert.AreEqual('', Mismatches.ToText(), 'The message type must follow the platform import of ' + ApplicationSystemConstants.PlatformFileVersion() + '.');
+        CheckParityWithPlatform('text', Fixture.Encode(PlainTextTok));
+    end;
+
+    /// <summary>AC4: the same comparison with a readable PNG, so nothing the platform import accepts is refused.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure PngContent_RefusedExactlyWhenPlatformRefuses()
+    begin
+        CheckParityWithPlatform('PNG', PngBase64Tok);
+    end;
+
+    /// <summary>AC4: the same comparison with a readable WebP image.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure WebpContent_RefusedExactlyWhenPlatformRefuses()
+    begin
+        CheckParityWithPlatform('WebP', WebpBase64Tok);
     end;
 
     /// <summary>AC1: the alias key and a copied attachment are named by the key that was sent.</summary>
@@ -364,11 +361,43 @@ codeunit 96296 "Storage Image Content 317 ori"
         Fixture.Dispatch("Message Type ori"::"Storage.Attachment.CreateFromStaging", Request);
     end;
 
-    /// <summary>Imports text as the platform does, without the message type, and always ends in an error so that it rolls back.</summary>
-    local procedure ImportDirectlyAndStop(CustomerNo: Code[20]; FileName: Text)
+    /// <summary>
+    /// Imports the content under every extension directly and through the message type and lists every difference.
+    /// The platform answer is the outcome of its import: finished, or stopped with the image load error code. Any other error fails the test.
+    /// </summary>
+    local procedure CheckParityWithPlatform(ContentName: Text; ContentBase64: Text)
+    var
+        ApplicationSystemConstants: Codeunit "Application System Constants";
+        Mismatches: TextBuilder;
+        CustomerNo: Code[20];
+        Extension: Text;
+        PlatformAnswer: Text;
+        MessageTypeAnswer: Text;
+    begin
+        CustomerNo := Initialize();
+        foreach Extension in (ImageExtensionsTok + ',' + VersionDependentExtensionsTok).Split(',') do begin
+            asserterror ImportDirectlyAndStop(CustomerNo, 'parity317.' + Extension, ContentBase64);
+            if GetLastErrorCode() = ImageLoadErrorCodeTok then
+                PlatformAnswer := RefusedTok
+            else begin
+                LibraryAssert.ExpectedError(AcceptedTok);
+                PlatformAnswer := AcceptedTok;
+            end;
+            asserterror CreateAndStop(CustomerNo, 'parity317.' + Extension, ContentBase64);
+            MessageTypeAnswer := AnswerOfStop(GetLastErrorText());
+            if MessageTypeAnswer <> PlatformAnswer then
+                Mismatches.Append(StrSubstNo(MismatchTok, Extension, ContentName, PlatformAnswer, MessageTypeAnswer));
+        end;
+        DeleteCustomer(CustomerNo);
+        LibraryAssert.AreEqual('', Mismatches.ToText(), 'The message type must follow the platform import of ' + ApplicationSystemConstants.PlatformFileVersion() + '.');
+    end;
+
+    /// <summary>Imports the content as the platform does, without the message type, and always ends in an error so that it rolls back.</summary>
+    local procedure ImportDirectlyAndStop(CustomerNo: Code[20]; FileName: Text; ContentBase64: Text)
     var
         Customer: Record Customer;
         DocumentAttachment: Record "Document Attachment";
+        Base64Convert: Codeunit "Base64 Convert";
         TempBlob: Codeunit "Temp Blob";
         RecordRef: RecordRef;
         ContentInStream: InStream;
@@ -377,19 +406,19 @@ codeunit 96296 "Storage Image Content 317 ori"
         Customer.Get(CustomerNo);
         RecordRef.GetTable(Customer);
         TempBlob.CreateOutStream(ContentOutStream);
-        ContentOutStream.WriteText(PlainTextTok);
+        Base64Convert.FromBase64(ContentBase64, ContentOutStream);
         TempBlob.CreateInStream(ContentInStream);
         DocumentAttachment.Init();
         DocumentAttachment.SaveAttachmentFromStream(ContentInStream, RecordRef, FileName);
         Error(AcceptedTok);
     end;
 
-    /// <summary>Sends text through the message type and always ends in an error that carries its answer.</summary>
-    local procedure CreateAndStop(CustomerNo: Code[20]; FileName: Text)
+    /// <summary>Sends the content through the message type and always ends in an error that carries its answer.</summary>
+    local procedure CreateAndStop(CustomerNo: Code[20]; FileName: Text; ContentBase64: Text)
     var
         Response: JsonObject;
     begin
-        Response := Create(CustomerNo, FileName, Fixture.Encode(PlainTextTok));
+        Response := Create(CustomerNo, FileName, ContentBase64);
         if Response.GetText('status') = 'Success' then
             Error(AcceptedTok);
         Fixture.AssertRefusal(Response, 'InvalidParameterFormat', 'contentBase64');
