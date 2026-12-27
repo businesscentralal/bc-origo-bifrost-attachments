@@ -88,8 +88,15 @@ table 10035137 "Storage Setup ori"
     var
         MockEntry: Record "Storage Mock Entry ori";
     begin
+        // Before the Mock content is deleted, so a refused delete changes nothing.
+        CheckNoAttachmentLinks("Code", ConnectionInUseDeleteErr);
         MockEntry.SetRange("Storage Code", Code);
         MockEntry.DeleteAll(true);
+    end;
+
+    trigger OnRename()
+    begin
+        CheckNoAttachmentLinks(xRec."Code", ConnectionInUseRenameErr);
     end;
 
     /// <summary>Clears the selected file account when the connector changes.</summary>
@@ -120,6 +127,34 @@ table 10035137 "Storage Setup ori"
         Message(ConnectionOkMsg, "Code");
     end;
 
+    local procedure CheckNoAttachmentLinks(StorageCode: Code[20]; ConnectionInUseErr: Text)
     var
+        LinkCount: Integer;
+        ErrorText: Text;
+    begin
+        LinkCount := CountAttachmentLinks(StorageCode);
+        if LinkCount = 0 then
+            exit;
+        ErrorText := StrSubstNo(ConnectionInUseErr, StorageCode, LinkCount);
+        // Storage.Attachment.Restore refuses a disabled connection.
+        if not Enabled then
+            ErrorText += ' ' + EnableBeforeRestoreErr;
+        Error(ErrorText);
+    end;
+
+    /// <summary>Counts the attachments that keep their content in a connection, also for a user without any right on the links.</summary>
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'r')]
+    local procedure CountAttachmentLinks(StorageCode: Code[20]): Integer
+    var
+        Link: Record "Storage Attachment Link ori";
+    begin
+        Link.SetRange("Storage Code", StorageCode);
+        exit(Link.Count());
+    end;
+
+    var
+        ConnectionInUseDeleteErr: Label 'Storage connection "%1" cannot be deleted because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.', Comment = '%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.';
+        ConnectionInUseRenameErr: Label 'The code of storage connection "%1" cannot be changed because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.', Comment = '%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.';
+        EnableBeforeRestoreErr: Label 'The connection is disabled. Enable it before you restore the attachments.', Comment = 'is-IS=Tengingin er óvirk. Virkjaðu hana áður en þú endurheimtir viðhengin.';
         NoAccountErr: Label 'Select a file account before testing the connection.', Comment = 'is-IS=Veldu skráareikning áður en tengingin er prófuð.';
 }

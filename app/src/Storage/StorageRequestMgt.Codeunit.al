@@ -60,7 +60,8 @@ codeunit 10035193 "Storage Request Mgt ori"
         if Argument.HasCollectedErrors() then
             exit;
         if AttachmentMgt.IsStorageFileLinked(StorageSetup.Code, Path) then begin
-            Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LinkedFileWriteErr, Path), ParameterName, Path, UnlinkedExpectedLbl, LinkedWriteNextStepLbl);
+            if not AttachmentMgt.AddOrphanLinkError(Argument, StorageSetup.Code, Path, ParameterName) then
+                Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LinkedFileWriteErr, Path), ParameterName, Path, UnlinkedExpectedLbl, LinkedWriteNextStepLbl);
             exit;
         end;
         if not TryExists(StorageSetup, Connector, Enum::"Ext. File Storage File Type"::File, Path, Existing) then begin
@@ -190,6 +191,10 @@ codeunit 10035193 "Storage Request Mgt ori"
             exit(false);
         if not AttachmentMgt.IsStorageFileLinked(StorageCode, Path) then
             exit(true);
+        if AttachmentMgt.AddOrphanLinkError(Argument, StorageCode, Path, ParameterName) then begin
+            Reader.RespondIfErrors(Argument);
+            exit(false);
+        end;
         Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LinkedFileWriteErr, Path), ParameterName, Path, UnlinkedExpectedLbl, LinkedWriteNextStepLbl);
         exit(false);
     end;
@@ -626,11 +631,15 @@ codeunit 10035193 "Storage Request Mgt ori"
     procedure ExecuteDeleteFile(var Argument: Record "Message Argument ori"; StorageSetup: Record "Storage Setup ori"; Connector: Interface "Storage Connector ori"; Path: Text)
     var
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
+        Reader: Codeunit "Storage Request Reader ori";
     begin
         if not CheckOperationPath(Argument, StorageSetup, 'path', Path, false) then
             exit;
         if AttachmentMgt.IsStorageFileLinked(StorageSetup."Code", Path) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LinkedFileDeleteErr, Path), 'path', Path, UnlinkedExpectedLbl, LinkedDeleteNextStepLbl);
+            if AttachmentMgt.AddOrphanLinkError(Argument, StorageSetup."Code", Path, 'path') then
+                Reader.RespondIfErrors(Argument)
+            else
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LinkedFileDeleteErr, Path), 'path', Path, UnlinkedExpectedLbl, LinkedDeleteNextStepLbl);
             exit;
         end;
         if WritesInTransaction(Connector) then begin
@@ -742,6 +751,10 @@ codeunit 10035193 "Storage Request Mgt ori"
             exit;
         if not CheckUnlinkedDestination(Argument, StorageSetup.Code, TargetPath, 'targetPath') then
             exit;
+        if AttachmentMgt.AddOrphanLinkError(Argument, StorageSetup.Code, SourcePath, 'sourcePath') then begin
+            Reader.RespondIfErrors(Argument);
+            exit;
+        end;
         if not AttachmentMgt.CanUpdateLinksOf(StorageSetup."Code", SourcePath, BlockReason) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, BlockReason, 'sourcePath', SourcePath, LinkPermissionsExpectedLbl, LinkPermissionsNextStepLbl);
             exit;
