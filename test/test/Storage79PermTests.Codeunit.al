@@ -719,6 +719,7 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         LowerPermissions.AddPermissionSet('DX Test Target ori');
         LibraryAssert.IsFalse(DataExch.WritePermission(), 'The actor holds no Data Exch. mutation.');
         RequestJson.Add('entryNo', EntryNo);
+        RequestJson.Add('mappingLineDef', 'LINES');
         AssertSuccess(Dispatch(MessageType::"DataExchange.Entry.Process", RequestJson));
         Observe();
         LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'Both parsed lines reach the mapping target.');
@@ -1113,7 +1114,10 @@ codeunit 96218 "Storage 79 Perm Tests ori"
 
     local procedure AssertPlatformPermissionError()
     begin
-        LibraryAssert.IsTrue(LowerCase(GetLastErrorText()).Contains('permission'), 'Failure must identify a genuine platform permission denial.');
+        // Platform permission errors follow the session language, including Icelandic.
+        LibraryAssert.IsTrue(
+            LowerCase(GetLastErrorText()).Contains('permission') or LowerCase(GetLastErrorText()).Contains('heimild'),
+            'Failure must identify a genuine platform permission denial: ' + GetLastErrorText());
     end;
 
     local procedure Dispatch(MessageType: Enum "Message Type ori"; RequestJson: JsonObject) ResponseJson: JsonObject

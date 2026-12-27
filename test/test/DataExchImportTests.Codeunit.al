@@ -488,12 +488,16 @@ codeunit 96242 "DataExch Import Tests ori"
 
     local procedure CommitToDataExchange(UploadId: Text; DefCode: Code[20]; Process: Boolean; KeepFile: Boolean): JsonObject
     var
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
         Request: JsonObject;
     begin
         Request.Add('uploadId', UploadId);
         Request.Add('dataExchDefCode', DefCode);
         Request.Add('process', Process);
         Request.Add('keepFileInStorage', KeepFile);
+        if Process then
+            exit(Confirmation.Dispatch(Dispatcher, "Message Type ori"::"Storage.Upload.CommitToDataExchange", Request, 0, true));
         exit(Fixture.Dispatch("Message Type ori"::"Storage.Upload.CommitToDataExchange", Request));
     end;
 
@@ -526,6 +530,305 @@ codeunit 96242 "DataExch Import Tests ori"
 
         Fixture.AssertRefusal(Response, 'RecordNotFound', 'entryNo');
         LibraryAssert.AreEqual(1, EntryCount(DefCode), 'The entry stays for inspection.');
+    end;
+
+    [Test]
+    /// <summary>A named-line success refuses a named retry without duplicating its target.</summary>
+    procedure Issue312_NamedThenNamed_IsRefused()
+    begin
+        AssertRetry312(true, true);
+    end;
+
+    [Test]
+    /// <summary>A named-line success refuses an unfiltered retry without duplicating its target.</summary>
+    procedure Issue312_NamedThenOmitted_IsRefused()
+    begin
+        AssertRetry312(true, false);
+    end;
+
+    [Test]
+    /// <summary>An unfiltered success refuses a named retry without duplicating its target.</summary>
+    procedure Issue312_OmittedThenNamed_IsRefused()
+    begin
+        AssertRetry312(false, true);
+    end;
+
+    [Test]
+    /// <summary>An unfiltered success refuses another unfiltered retry.</summary>
+    procedure Issue312_OmittedThenOmitted_IsRefused()
+    begin
+        AssertRetry312(false, false);
+    end;
+
+    [Test]
+    /// <summary>Automatic import completion refuses both explicit processing forms.</summary>
+    procedure Issue312_AutomaticImport_RefusesBothRetries()
+    begin
+        AssertAutomaticRetries312(false);
+    end;
+
+    [Test]
+    /// <summary>Automatic upload completion refuses both explicit processing forms.</summary>
+    procedure Issue312_AutomaticUpload_RefusesBothRetries()
+    begin
+        AssertAutomaticRetries312(true);
+    end;
+
+    [Test]
+    /// <summary>An unmapped extra line does not prevent entry completion.</summary>
+    procedure Issue312_UnmappedExtraLine_MarksProcessed()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportOneRow312(DefCode);
+        AddSecondLine312(DefCode, EntryNo, false);
+
+        AssertProcessed312(Process312(EntryNo, true), EntryNo);
+        AssertRetryRefused312(EntryNo, true);
+        AssertRetryRefused312(EntryNo, false);
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>Several mappings on one line still complete the entry.</summary>
+    procedure Issue312_SeveralMappingsOnOneLine_MarksProcessed()
+    var
+        Mapping: Record "Data Exch. Mapping";
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        // A second target on the same line must not be counted as another mapped line.
+        Mapping.Init();
+        Mapping."Data Exch. Def Code" := DefCode;
+        Mapping."Data Exch. Line Def Code" := 'LINES';
+        Mapping."Table ID" := Database::"Data Exch. Field";
+        Mapping.Insert();
+        EntryNo := ImportOneRow312(DefCode);
+
+        AssertProcessed312(Process312(EntryNo, true), EntryNo);
+        AssertRetryRefused312(EntryNo, false);
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>Different mapped lines remain independently selectable on one entry.</summary>
+    procedure Issue312_TwoMappedLines_CanProcessAThenB()
+    var
+        EntryLink: Record "DataExch Entry Link ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportOneRow312(DefCode);
+        AddSecondLine312(DefCode, EntryNo, true);
+
+        AssertProcessed312(Process312(EntryNo, true), EntryNo);
+        EntryLink.Get(EntryNo);
+        LibraryAssert.IsFalse(EntryLink.Processed, 'A selected line does not consume another mapped line.');
+        Request.Add('entryNo', EntryNo);
+        Request.Add('mappingLineDef', 'XOTHER');
+        Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Entry.Process", Request);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'B still runs after A.');
+        LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'A and B each write their own row.');
+        EntryLink.Get(EntryNo);
+        LibraryAssert.IsFalse(EntryLink.Processed, 'Selected-line workflow is preserved.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>A mapping failure rolls back writes and completion before a corrected retry.</summary>
+    procedure Issue312_MappingFailure_RollsBackAndCanRetry()
+    var
+        DataExch: Record "Data Exch.";
+        EntryLink: Record "DataExch Entry Link ori";
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportOneRow312(DefCode);
+        DataExch.Get(EntryNo);
+        // The test mapper raises after writing for this explicitly selected failure fixture.
+        DataExch."File Name" := 'X312-fail.csv';
+        DataExch.Modify();
+        Commit();
+
+        asserterror Process312(EntryNo, true);
+        LibraryAssert.IsTrue(GetLastErrorText() <> '', 'The post-mapping failed.');
+        LibraryAssert.AreEqual(0, Fixture.TargetCount(EntryNo), 'Every mapping write is rolled back.');
+        EntryLink.Get(EntryNo);
+        LibraryAssert.IsFalse(EntryLink.Processed, 'Failure does not mark the entry.');
+        AssertEntryFields(EntryNo, 3);
+        DataExch.Get(EntryNo);
+        DataExch."File Name" := 'X312.csv';
+        DataExch.Modify();
+
+        AssertProcessed312(Process312(EntryNo, true), EntryNo);
+        AssertRetryRefused312(EntryNo, true);
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    local procedure AssertRetry312(FirstNamed: Boolean; RetryNamed: Boolean)
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportOneRow312(DefCode);
+        AssertProcessed312(Process312(EntryNo, FirstNamed), EntryNo);
+        AssertRetryRefused312(EntryNo, RetryNamed);
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    local procedure AssertAutomaticRetries312(Upload: Boolean)
+    var
+        Response: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        if Upload then
+            Response := CommitToDataExchange(BeginAndAppend('X312.csv', 'X1,Example,10.5'), DefCode, true, false)
+        else
+            Response := ImportInline(DefCode, 'X1,Example,10.5', true);
+        EntryNo := Fixture.ReadInt(Fixture.Data(Response), 'entryNo');
+        LibraryAssert.IsTrue(Fixture.ReadBool(Fixture.Data(Response), 'processed'), 'Automatic processing succeeds.');
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'Automatic processing inserts one row.');
+        AssertRetryRefused312(EntryNo, true);
+        AssertRetryRefused312(EntryNo, false);
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    local procedure ImportOneRow312(DefCode: Code[20]): Integer
+    begin
+        exit(Fixture.ReadInt(Fixture.Data(ImportInline(DefCode, 'X1,Example,10.5', false)), 'entryNo'));
+    end;
+
+    local procedure Process312(EntryNo: Integer; Named: Boolean): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('entryNo', EntryNo);
+        if Named then
+            Request.Add('mappingLineDef', 'LINES');
+        exit(Fixture.Dispatch("Message Type ori"::"DataExchange.Entry.Process", Request));
+    end;
+
+    local procedure AssertProcessed312(Response: JsonObject; EntryNo: Integer)
+    var
+        Target: JsonToken;
+        FoundTarget: Boolean;
+    begin
+        LibraryAssert.IsTrue(Fixture.ReadBool(Fixture.Data(Response), 'processed'), 'The response reports a successful run.');
+        foreach Target in Fixture.ReadArray(Fixture.Data(Response), 'targets') do
+            if Fixture.ReadInt(Target.AsObject(), 'tableId') = Database::"DataExch Test Target ori" then begin
+                LibraryAssert.AreEqual(1, Fixture.ReadInt(Target.AsObject(), 'recordsInserted'), 'One data row inserts one target.');
+                FoundTarget := true;
+            end;
+        LibraryAssert.IsTrue(FoundTarget, 'The response includes the mapped target.');
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'Exactly one target row exists for this entry.');
+    end;
+
+    local procedure AssertRetryRefused312(EntryNo: Integer; Named: Boolean)
+    begin
+        Fixture.AssertRefusal(Process312(EntryNo, Named), 'PreconditionFailed', 'entryNo');
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'Every refusal leaves exactly one target row.');
+        AssertEntryFields(EntryNo, 3);
+    end;
+
+    local procedure AddSecondLine312(DefCode: Code[20]; EntryNo: Integer; WithMapping: Boolean)
+    var
+        LineDef: Record "Data Exch. Line Def";
+        ColumnDef: Record "Data Exch. Column Def";
+        ColumnDefCopy: Record "Data Exch. Column Def";
+        Mapping: Record "Data Exch. Mapping";
+        FieldMapping: Record "Data Exch. Field Mapping";
+        FieldMappingCopy: Record "Data Exch. Field Mapping";
+        ExchField: Record "Data Exch. Field";
+        ExchFieldCopy: Record "Data Exch. Field";
+    begin
+        LineDef.Get(DefCode, 'LINES');
+        LineDef.Code := 'XOTHER';
+        LineDef.Insert();
+        if not WithMapping then
+            exit;
+        ColumnDef.SetRange("Data Exch. Def Code", DefCode);
+        ColumnDef.SetRange("Data Exch. Line Def Code", 'LINES');
+        if ColumnDef.FindSet() then
+            repeat
+                ColumnDefCopy := ColumnDef;
+                ColumnDefCopy."Data Exch. Line Def Code" := 'XOTHER';
+                ColumnDefCopy.Insert();
+            until ColumnDef.Next() = 0;
+        Mapping.Get(DefCode, 'LINES', Database::"DataExch Test Target ori");
+        Mapping."Data Exch. Line Def Code" := 'XOTHER';
+        Mapping.Insert();
+        FieldMapping.SetRange("Data Exch. Def Code", DefCode);
+        FieldMapping.SetRange("Data Exch. Line Def Code", 'LINES');
+        if FieldMapping.FindSet() then
+            repeat
+                FieldMappingCopy := FieldMapping;
+                FieldMappingCopy."Data Exch. Line Def Code" := 'XOTHER';
+                FieldMappingCopy.Insert();
+            until FieldMapping.Next() = 0;
+        ExchField.SetRange("Data Exch. No.", EntryNo);
+        ExchField.SetRange("Data Exch. Line Def Code", 'LINES');
+        if ExchField.FindSet() then
+            repeat
+                ExchFieldCopy := ExchField;
+                ExchFieldCopy."Data Exch. Line Def Code" := 'XOTHER';
+                ExchFieldCopy."Line No." := 2;
+                ExchFieldCopy.Insert();
+            until ExchField.Next() = 0;
+    end;
+
+    local procedure Cleanup312(DefCode: Code[20]; EntryNo: Integer)
+    var
+        Definition: Record "Data Exch. Def";
+        Target: Record "DataExch Test Target ori";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Target.SetRange("Data Exch. No.", EntryNo);
+        Target.DeleteAll();
+        Request.Add('entryNo', EntryNo);
+        Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Entry.Delete", Request);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'Clean up the caller-owned entry.');
+        Definition.Get(DefCode);
+        Definition.Delete(true);
+    end;
+
+    [Test]
+    /// <summary>Removes only the reserved caller-owned MCP fixtures for issue 312.</summary>
+    procedure Issue312_CleanupMcpFixtures()
+    var
+        Definition: Record "Data Exch. Def";
+        DataExch: Record "Data Exch.";
+        Target: Record "DataExch Test Target ori";
+    begin
+        // The MCP runner uses this reserved prefix; delete only this caller's synthetic entries.
+        Definition.SetFilter(Code, 'X312MCP*');
+        while Definition.FindFirst() do begin
+            DataExch.SetRange("Data Exch. Def Code", Definition.Code);
+            DataExch.SetRange(SystemCreatedBy, UserSecurityId());
+            while DataExch.FindFirst() do begin
+                Target.SetRange("Data Exch. No.", DataExch."Entry No.");
+                Target.DeleteAll();
+                DataExch.Delete(true);
+            end;
+            LibraryAssert.IsTrue(DataExch.IsEmpty(), 'Every caller-owned MCP entry was removed.');
+            Definition.Delete(true);
+        end;
     end;
 
     local procedure EntryCount(DefCode: Code[20]): Integer
