@@ -1314,6 +1314,9 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     begin
         Clear(TempBlob);
         FromStorage := false;
+        // A JSON object or array reads as an empty text below, so it would count as a source that was not sent.
+        if not CheckSourceParameterTypes(Argument, RequestJson) then
+            exit(false);
         // contentBase64 is canonical; content remains an accepted alias. Both names in one request is an error.
         HasContentBase64 := RequestMgt.GetText(RequestJson, 'contentBase64') <> '';
         HasContentAlias := RequestMgt.GetText(RequestJson, 'content') <> '';
@@ -1353,6 +1356,22 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         if not Reader.ReadPath(Argument, RequestJson, 'path', true, StoragePath) then
             exit(false);
         exit(Reader.CheckStoragePath(Argument, StorageSetup, 'path', StoragePath, false));
+    end;
+
+    /// <summary>
+    /// Refuses a JSON object or array in each text parameter that names a content source, one
+    /// <c>InvalidParameterFormat</c> per parameter. An omitted, null or empty value is accepted.
+    /// </summary>
+    local procedure CheckSourceParameterTypes(var Argument: Record "Message Argument ori"; RequestJson: JsonObject) AllUsable: Boolean
+    var
+        Reader: Codeunit "Storage Request Reader ori";
+        ParameterName: Text;
+        Value: Text;
+    begin
+        AllUsable := true;
+        foreach ParameterName in 'contentBase64,content,storageCode,path'.Split(',') do
+            if not Reader.ReadText(Argument, RequestJson, ParameterName, false, Value) then
+                AllUsable := false;
     end;
 
     /// <summary>

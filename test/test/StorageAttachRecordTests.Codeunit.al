@@ -277,6 +277,141 @@ codeunit 96206 "Storage Attach Record Tests"
     end;
 
     [Test]
+    procedure CreateForRecord_StorageCodeObject_IsRefusedAndCreatesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        WrongValue: JsonObject;
+    begin
+        // [SCENARIO] #313 AC1, AC2 — a storageCode of the wrong type is not taken for "not sent".
+        Initialize();
+
+        // [GIVEN] Valid inline content, capture metadata and a JSON object in storageCode
+        RequestJson := InlineRequest();
+        RequestJson.Add('kind', 'photo');
+        WrongValue.Add('bad', true);
+        RequestJson.Add('storageCode', WrongValue);
+
+        // [WHEN] The attachment is created
+        // [THEN] The call names storageCode and nothing is created
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameterFormat', 'storageCode');
+        LibraryAssert.AreNotEqual('', ReadText(TempArgument.GetResponseJson(), 'nextStep'), 'The refusal should tell the caller what to do next.');
+    end;
+
+    [Test]
+    procedure CreateForRecord_StorageCodeArray_IsRefusedAndCreatesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        WrongValue: JsonArray;
+    begin
+        // [SCENARIO] #313 AC1, AC2 — an array is refused like an object, also an empty one.
+        Initialize();
+        RequestJson := InlineRequest();
+        RequestJson.Add('storageCode', WrongValue);
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameterFormat', 'storageCode');
+
+        WrongValue.Add(MockCodeTok);
+        RequestJson.Replace('storageCode', WrongValue);
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameterFormat', 'storageCode');
+    end;
+
+    [Test]
+    procedure CreateForRecord_OtherSourceParametersOfWrongType_AreRefused()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        MockState: Codeunit "Storage Mock State";
+        RequestJson: JsonObject;
+        WrongValue: JsonObject;
+    begin
+        // [SCENARIO] #313 clarification 2 — path, content and contentBase64 had the same fault.
+        Initialize();
+        WrongValue.Add('bad', true);
+
+        RequestJson := InlineRequest();
+        RequestJson.Add('path', WrongValue);
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameterFormat', 'path');
+
+        RequestJson := InlineRequest();
+        RequestJson.Add('content', WrongValue);
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameterFormat', 'content');
+
+        // [GIVEN] A valid storage source next to inline content of the wrong type
+        MockState.PutFile('bifrost-uploads/wrong-type.txt', ToBase64('stored'));
+        RequestJson := InlineRequest();
+        RequestJson.Replace('contentBase64', WrongValue);
+        RequestJson.Add('storageCode', MockCodeTok);
+        RequestJson.Add('path', 'bifrost-uploads/wrong-type.txt');
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameterFormat', 'contentBase64');
+    end;
+
+    [Test]
+    procedure CreateForRecord_TwoSourceParametersOfWrongType_AreBothNamed()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        WrongValue: JsonObject;
+        ErrorsToken: JsonToken;
+        ErrorToken: JsonToken;
+        Parameters: List of [Text];
+    begin
+        // [SCENARIO] #313 clarification 4 — one error per wrong parameter and no "exactly one source" error.
+        Initialize();
+        WrongValue.Add('bad', true);
+        RequestJson := InlineRequest();
+        RequestJson.Add('storageCode', WrongValue);
+        RequestJson.Add('path', WrongValue);
+
+        AssertCreatesNothing(TempArgument, RequestJson, 'MultipleErrors', '');
+
+        LibraryAssert.IsTrue(TempArgument.GetResponseJson().Get('errors', ErrorsToken), 'Several problems should be listed in errors.');
+        foreach ErrorToken in ErrorsToken.AsArray() do begin
+            LibraryAssert.AreEqual('InvalidParameterFormat', ReadText(ErrorToken.AsObject(), 'code'), 'Only the wrong types should be reported.');
+            Parameters.Add(ReadText(ErrorToken.AsObject(), 'parameter'));
+        end;
+        LibraryAssert.AreEqual(2, Parameters.Count(), 'Each wrong parameter should give one error.');
+        LibraryAssert.IsTrue(Parameters.Contains('storageCode'), 'storageCode should be named.');
+        LibraryAssert.IsTrue(Parameters.Contains('path'), 'path should be named.');
+    end;
+
+    [Test]
+    procedure CreateForRecord_StorageCodeStringOrNumberWithContent_IsASecondSource()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+    begin
+        // [SCENARIO] #313 AC3, clarification 3 — a single value next to inline content is still two sources.
+        Initialize();
+        RequestJson := InlineRequest();
+        RequestJson.Add('storageCode', MockCodeTok);
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameter', 'contentBase64, storageCode, sourceSystemId');
+
+        RequestJson.Replace('storageCode', 123);
+        AssertCreatesNothing(TempArgument, RequestJson, 'InvalidParameter', 'contentBase64, storageCode, sourceSystemId');
+    end;
+
+    [Test]
+    procedure CreateForRecord_NullOrEmptyStorageCode_CountsAsNotSent()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        NullValue: JsonValue;
+    begin
+        // [SCENARIO] #313 AC4 — null and an empty string still mean "not sent".
+        Initialize();
+        NullValue.SetValueToNull();
+        RequestJson := InlineRequest();
+        RequestJson.Add('storageCode', NullValue);
+        ExecuteTypeWithRequest(TempArgument, TempArgument."Type"::"Storage.Attachment.CreateForRecord", RequestJson);
+        LibraryAssert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'A null storageCode should count as not sent.');
+
+        Initialize();
+        RequestJson.Replace('storageCode', '');
+        ExecuteTypeWithRequest(TempArgument, TempArgument."Type"::"Storage.Attachment.CreateForRecord", RequestJson);
+        LibraryAssert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'An empty storageCode should count as not sent.');
+    end;
+
+    [Test]
     procedure CreateForRecord_RejectsUnknownRecord()
     var
         TempArgument: Record "Message Argument ori" temporary;
@@ -295,6 +430,33 @@ codeunit 96206 "Storage Attach Record Tests"
     end;
 
     // ————— Helpers —————
+
+    local procedure InlineRequest() RequestJson: JsonObject
+    begin
+        RequestJson.Add('tableId', Database::Customer);
+        RequestJson.Add('no', TestCustNoTok);
+        RequestJson.Add('fileName', 'source-type.txt');
+        RequestJson.Add('contentBase64', ToBase64('inline'));
+    end;
+
+    local procedure AssertCreatesNothing(var TempArgument: Record "Message Argument ori" temporary; RequestJson: JsonObject; ExpectedCode: Text; ExpectedParameter: Text)
+    var
+        DocAttachment: Record "Document Attachment";
+        AttachmentLink: Record "Storage Attachment Link ori";
+        AttachmentMeta: Record "Storage Attach. Meta ori";
+        MetaCount: Integer;
+    begin
+        MetaCount := AttachmentMeta.Count();
+        ExecuteTypeWithRequest(TempArgument, TempArgument."Type"::"Storage.Attachment.CreateForRecord", RequestJson);
+        AssertErrorResponse(TempArgument, ExpectedCode, ExpectedParameter);
+
+        DocAttachment.SetRange("Table ID", Database::Customer);
+        DocAttachment.SetRange("No.", TestCustNoTok);
+        LibraryAssert.AreEqual(0, DocAttachment.Count(), 'A refused request should create no attachment.');
+        AttachmentLink.SetRange("Storage Code", MockCodeTok);
+        LibraryAssert.AreEqual(0, AttachmentLink.Count(), 'A refused request should create no storage link.');
+        LibraryAssert.AreEqual(MetaCount, AttachmentMeta.Count(), 'A refused request should create no capture metadata.');
+    end;
 
     local procedure Initialize()
     var
