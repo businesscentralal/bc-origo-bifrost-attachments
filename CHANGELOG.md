@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #316
+
+### Fixed
+- `DataExchange.Definition.Import` refuses a definition column that lacks a value Business Central requires at insert (Data Formatting Culture, Data Format or Length) with `InvalidParameter`, one error per column, naming the column (definition code/line definition code/column number) and the attribute to set. Before, the answer was the raw `BusinessCentralError` without `parameter` and `nextStep`. Nothing is installed and an uploadId is not consumed. Import never supplies a default. No new object IDs.
+
 ## [Unreleased] — #289
 
 ### Changed

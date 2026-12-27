@@ -77,6 +77,8 @@ codeunit 10035183 "Storage Contract Parts ori"
         ExportLineDefLbl: Label 'Optional line definition whose mapping is used. Default: the first mapping of the definition.', Locked = true;
         EntryNoLbl: Label 'The Data Exchange entry number.', Locked = true;
         MappingLineDefLbl: Label 'Optional line definition whose mappings run alone. Default: every mapping of the definition.', Locked = true;
+        RequiredColumnLbl: Label 'A column of the definition XML lacks a value that Business Central requires: Data Formatting Culture (Date, Decimal, DateTime and Boolean columns of Variable Text and Fixed Text definitions, except Payment Export), Data Format (Date columns, or non-Text columns other than Date in Payment Export, of those definitions) or Length (every column of a Fixed Text definition). parameter is the source that was sent, received is definition code/line definition code/column number, one error per column. Nothing was installed and an uploadId is not consumed.', Locked = true;
+        RequiredColumnNextLbl: Label 'Set the named attribute (DataFormattingCulture, DataFormat or Length) on that DataExchColumnDef element and send the file again.', Locked = true;
         DefinitionUploadLbl: Label 'The uploadId of a complete chunked upload that holds the XML. The upload is consumed.', Locked = true;
         StorageOverwriteLbl: Label 'Default false. An existing destination is refused with PreconditionFailed on path. Set overwrite true to replace it explicitly. Files backing attachments remain protected.', Locked = true;
         StorageOverwriteNextLbl: Label 'Choose a new path or send overwrite true. Restore or remove any linked attachment before replacing its file.', Locked = true;
@@ -1460,6 +1462,8 @@ codeunit 10035183 "Storage Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The upload session is no longer open (already committed or aborted).', 'Begin a new session and send the file again.'));
         if MessageType in ['Storage.Upload.Commit', 'Storage.Upload.CommitToRecord', 'Storage.Upload.CommitToDataExchange', 'Storage.Upload.CommitToStaging', 'DataExchange.Definition.Import'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The session has no chunks, its sequence numbers are not contiguous, or the received size differs from declaredSize.', 'Call Storage.Upload.Status, append the missing or wrong chunks, then commit again.'));
+        if MessageType = 'DataExchange.Definition.Import' then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RequiredColumnLbl, RequiredColumnNextLbl));
         if MessageType in ['DataExchange.Definition.Get'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The definition code does not exist.', 'Use DataExchange.Definition.List first.'));
         if MessageType in ['DataExchange.Entry.Get'] then
