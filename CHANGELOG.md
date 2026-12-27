@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #315
+
+### Fixed
+- `Storage.Attachment.CreateFromStaging` response help now describes `tableId`, `no`, `documentType`, `lineNo` and `attachmentId`, including which fields apply only to DocumentAttachment and the meaning of `lineNo` for each target. Both locales return the English chapter. No new object IDs or runtime changes.
+
 ## [Unreleased] — #289
 
 ### Changed
