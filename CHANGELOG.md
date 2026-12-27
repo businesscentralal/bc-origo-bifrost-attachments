@@ -10,6 +10,11 @@ Business Central release versioning (`major.minor.build.revision`).
 - `Storage.Attachment.CreateForRecord`, `Storage.Upload.CommitToRecord` and `Storage.Attachment.CreateFromStaging` (target DocumentAttachment) refuse content that is not a readable image under an image file name with `InvalidParameterFormat`, naming the parameter and a next step, instead of the raw platform error. Nothing is written; the upload session stays open and the staging row is kept. The extensions are those for which the platform import loads the content (png, jpg, jpeg, gif, bmp, tif, tiff, ico, wmf, emf and their other image aliases such as jfif and dib). Requests that succeed today are unchanged.
 - Tests (test app): codeunit 96296 `Storage Image Content 317 ori`.
 
+## [Unreleased] — #313
+
+### Fixed
+- `Storage.Attachment.CreateForRecord` refuses a JSON object or array in `storageCode`, `path`, `contentBase64` or `content` with `InvalidParameterFormat` on that parameter, one error per wrong parameter, and creates nothing. Before, such a value was ignored when another content source was valid, so the attachment was stored in the database without a warning. Omitted, null and empty values still count as not sent. The help says so. No new object IDs.
+
 ## [Unreleased] — #289
 
 ### Changed
