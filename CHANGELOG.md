@@ -7,7 +7,8 @@ Business Central release versioning (`major.minor.build.revision`).
 ## [Unreleased] — #318
 
 ### Fixed
-- Tests only: storage tests that expected English text now check the message in English (1033) and Icelandic (1039).
+- Tests: storage tests that expected English text now check the message in English (1033) and Icelandic (1039).
+- The Icelandic selection text of `Storage.Attachment.Restore` is shortened to fit the 200-character limit.
 
 ## [Unreleased] — #313
 
