@@ -10,6 +10,11 @@ Business Central release versioning (`major.minor.build.revision`).
 - A user without any permission set of this app can use the generic `Data.Records.*` types on other tables again. Foundation raises the data guard events in the caller's session, and codeunit 10035195 `Storage Data Restriction ori` needed an execute right that user does not have, so the whole call failed. The codeunit now has `InherentPermissions = X` and `InherentEntitlements = X`. Permission sets do not change, and the same tables and fields are refused as before.
 - Tests (test app): codeunit 96277 `Storage Guard Rights 321 ori` and permission set 96297 `Att321 Reader ori`. One test fails when a codeunit of this app with an automatic subscriber on `Message Argument ori` lacks the two properties.
 
+## [Unreleased] — #313
+
+### Fixed
+- `Storage.Attachment.CreateForRecord` refuses a JSON object or array in `storageCode`, `path`, `contentBase64` or `content` with `InvalidParameterFormat` on that parameter, one error per wrong parameter, and creates nothing. Before, such a value was ignored when another content source was valid, so the attachment was stored in the database without a warning. Omitted, null and empty values still count as not sent. The help says so. No new object IDs.
+
 ## [Unreleased] — #289
 
 ### Changed

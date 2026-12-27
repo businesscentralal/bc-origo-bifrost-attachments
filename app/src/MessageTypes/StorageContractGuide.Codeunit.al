@@ -407,6 +407,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                     '- ' + PathRules());
             'Storage.Attachment.CreateForRecord':
                 exit('- Send exactly one content source: `contentBase64` (or its alias `content`, never both), `storageCode` with `path`, or `sourceTarget` with `sourceSystemId`. Any other combination is refused with InvalidParameter.' + Lf() +
+                    '- A JSON object or array in `contentBase64`, `content`, `storageCode` or `path` is refused with InvalidParameterFormat, also when another source is valid, and nothing is created.' + Lf() +
                     '- The host record is identified by `tableId` (it wins) or `tableName`, and by `recordSystemId` (it wins) or `no`. `no` works only for a table whose primary key is a single code or text field of at most 20 characters.' + Lf() +
                     '- Content from a stored file makes the attachment born offloaded: it links to the file, which stays in storage. A file that already backs another attachment is refused.' + Lf() +
                     '- `fileName` is optional only when the content is copied from another attachment, which supplies its name.' + Lf() +
