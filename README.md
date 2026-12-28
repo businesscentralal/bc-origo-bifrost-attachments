@@ -199,6 +199,9 @@ through `Storage Full ori` and need no second assignment.
 Raw file create, copy, move destinations and upload commit refuse a destination referenced by an attachment link.
 Use `Storage.Attachment.*` to mutate attachments. A rejected upload commit retains the open session and its chunks.
 Copy or move to the same canonical source path is refused before writing.
+A connection that attachments keep their content in cannot be deleted or renamed; the message gives the number of attachments.
+A link whose connection no longer exists does not stop file calls on other connections. A write, delete, move or link on a
+non-Mock connection is refused with `PreconditionFailed` only when its full path equals the link path or ends with `/` plus it.
 A permitted linked-source move updates the matching link and available native path metadata before the remote move.
 
 Directory `/` denotes the connection root; a file path cannot denote that root. Relative segments,

@@ -333,6 +333,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning Bifröst geymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 3959677966 - NamedType 1330804354" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Storage connection "%1" cannot be deleted because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.</source>
+          <target>Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - NamedType ConnectionInUseDeleteErr</note>
+        </trans-unit>
+        <trans-unit id="Table 3959677966 - NamedType 380054545" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The code of storage connection "%1" cannot be changed because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.</source>
+          <target>Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - NamedType ConnectionInUseRenameErr</note>
+        </trans-unit>
+        <trans-unit id="Table 3959677966 - NamedType 765969295" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The connection is disabled. Enable it before you restore the attachments.</source>
+          <target>Tengingin er óvirk. Virkjaðu hana áður en þú endurheimtir viðhengin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tengingin er óvirk. Virkjaðu hana áður en þú endurheimtir viðhengin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - NamedType EnableBeforeRestoreErr</note>
+        </trans-unit>
         <trans-unit id="Table 3959677966 - NamedType 4100786335" size-unit="char" translate="yes" xml:space="preserve">
           <source>Select a file account before testing the connection.</source>
           <target>Veldu skráareikning áður en tengingin er prófuð.</target>
@@ -2931,6 +2949,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=útvistað viðhengi</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - NamedType OffloadedExpectedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - NamedType 4007921945" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File "%1" may hold the content of an attachment linked to storage connection "%2", which no longer exists. Nothing was changed.</source>
+          <target>Skráin "%1" gæti geymt innihald viðhengis sem er tengt við geymslutenginguna "%2", en sú tenging er ekki lengur til. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage path, %2 = storage code of the deleted connection||is-IS=Skráin "%1" gæti geymt innihald viðhengis sem er tengt við geymslutenginguna "%2", en sú tenging er ekki lengur til. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - NamedType OrphanLinkErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - NamedType 2158877215" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Create storage connection "%1" again with the storage type, file account and base path it had, or use another path.</source>
+          <target>Stofnaðu geymslutenginguna "%1" aftur með sömu geymslutegund, skráareikningi og grunnslóð og hún hafði eða notaðu aðra slóð.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage code of the deleted connection||is-IS=Stofnaðu geymslutenginguna "%1" aftur með sömu geymslutegund, skráareikningi og grunnslóð og hún hafði eða notaðu aðra slóð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - NamedType OrphanLinkNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4170002622 - NamedType 3907704377" size-unit="char" translate="yes" xml:space="preserve">
           <source>The storage path "%1" on connection "%2" already backs another attachment. Each storage file can back only one attachment.</source>
           <target>Geymsluslóðin "%1" á tengingunni "%2" geymir þegar annað viðhengi. Hver skrá í geymslunni getur aðeins geymt eitt viðhengi.</target>
@@ -3200,6 +3230,12 @@
           <target>Sendu capturedAt sem dagsetningu og tíma á ISO 8601 sniði, eða slepptu því.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu capturedAt sem dagsetningu og tíma á ISO 8601 sniði, eða slepptu því.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method ReadCaptureMeta - NamedType CapturedAtNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 496511085 - NamedType 3956927666" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The file may back an attachment of a storage connection that no longer exists. Nothing was changed.</source>
+          <target>Skráin gæti geymt viðhengi geymslutengingar sem er ekki lengur til. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráin gæti geymt viðhengi geymslutengingar sem er ekki lengur til. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method UpdateMovedStorageFile - NamedType OrphanMoveErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 4170002622 - Method 496511085 - NamedType 1067445849" size-unit="char" translate="yes" xml:space="preserve">
           <source>The destination path exceeds the attachment link capacity.</source>
@@ -4910,6 +4946,36 @@
           <target>Bifröst gagnaskipti</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst gagnaskipti</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST DataExch ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 2988597523" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %1 of line definition %2 in definition %3 has no value for %4.</source>
+          <target>Dálkur %1 í línuskilgreiningu %2 í skilgreiningu %3 hefur ekkert gildi fyrir %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = column number, %2 = line definition code, %3 = definition code, %4 = field captions||is-IS=Dálkur %1 í línuskilgreiningu %2 í skilgreiningu %3 hefur ekkert gildi fyrir %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType ColumnFieldErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 1273016957" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set %1 on that DataExchColumnDef element and send the file again.</source>
+          <target>Settu %1 á það DataExchColumnDef-stak og sendu skrána aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = XML attribute names||is-IS=Settu %1 á það DataExchColumnDef-stak og sendu skrána aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType ColumnFieldNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 1667682132" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a culture name such as en-US</source>
+          <target>heiti menningarsvæðis, t.d. en-US</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=heiti menningarsvæðis, t.d. en-US</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType CultureExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 126475409" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a data format for the data type of the column, such as yyyy-MM-dd for a date</source>
+          <target>gagnasnið fyrir gagnategund dálksins, t.d. yyyy-MM-dd fyrir dagsetningu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gagnasnið fyrir gagnategund dálksins, t.d. yyyy-MM-dd fyrir dagsetningu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType DataFormatExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 1417116820" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a length greater than 0</source>
+          <target>lengd stærri en 0</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=lengd stærri en 0</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType LengthExpectedLbl</note>
         </trans-unit>
       </group>
     </body>

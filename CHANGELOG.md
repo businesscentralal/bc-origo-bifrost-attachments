@@ -4,9 +4,14 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
-## [Unreleased] — #330
+## [Unreleased] — #329
 
 ### Fixed
+- A storage connection that attachments keep their content in cannot be deleted, and its code cannot be changed. The message gives the number of attachments and says to restore or delete them first; for a disabled connection it also says to enable it. Before, one ordinary confirmation deleted the connection, and on a Mock connection the content too.
+- An attachment link whose connection no longer exists no longer stops `Storage.File.Create`, `Copy`, `Move`, `Delete` and `Storage.Directory.Delete` on other connections. A Mock connection skips such links. Another connection refuses a write, delete, move or link with `PreconditionFailed` and a `nextStep` only when the full path of the file equals the link path or ends with `/` plus it, because the file can then be the only copy of the attachment.
+- No new product object IDs. Tests (test app): codeunit 96252 `Storage Orphan Links 329 ori` and permission set 96252 `Att329 SetupOnly ori`.
+## [Unreleased] — #330
+
 - On a Mock connection, `Storage.File.Delete`, `Storage.File.Copy` and `Storage.Directory.Delete` of a file or folder that does not exist now give the same `RecordNotFound` answer as `Storage.File.Get`, in English and Icelandic, instead of an untranslated `BusinessCentralError` about an internal table.
 - `Storage.File.Move` answers a missing source with `RecordNotFound` on `sourcePath` for every storage type, before any attachment link changes. This costs one more read-only call to the provider per move. An error raised by the provider during the move still rolls everything back.
 - The errors and notes chapters of `Storage.File.Move` name this refusal.
@@ -26,9 +31,10 @@ Business Central release versioning (`major.minor.build.revision`).
 - Test codeunit 96251 `Storage Permission 314 ori`: one named dispatcher test per guarded type, eight separate Data Exchange table omissions, restored-right retries, unchanged fixture and byte checks, open upload and unknown-id cases, and read/write refusals in 1033 and 1039.
 - Test permission set 96251 `Storage314 NoSet ori` isolates Storage Setup read without changing shipped permission sets.
 
-## [Unreleased] — #315
+## [Unreleased] — #316, #315
 
 ### Fixed
+- `DataExchange.Definition.Import` refuses a definition column that lacks a value Business Central requires at insert (Data Formatting Culture, Data Format or Length) with `InvalidParameter`, one error per column, naming the column (definition code/line definition code/column number) and the attribute to set. Before, the answer was the raw `BusinessCentralError` without `parameter` and `nextStep`. Nothing is installed and an uploadId is not consumed. Import never supplies a default. No new object IDs.
 - `Storage.Attachment.CreateFromStaging` response help now describes `tableId`, `no`, `documentType`, `lineNo` and `attachmentId`, including which fields apply only to DocumentAttachment and the meaning of `lineNo` for each target. Both locales return the English chapter. No new object IDs or runtime changes.
 ## [Unreleased] — #312
 
