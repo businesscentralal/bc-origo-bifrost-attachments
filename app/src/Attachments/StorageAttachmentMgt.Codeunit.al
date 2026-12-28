@@ -426,6 +426,11 @@ codeunit 10035136 "Storage Attachment Mgt ori"
             RecordRef.Close();
             exit(false);
         end;
+        CheckImageContent(Argument, TempBlob, FileName, ContentParameterName(RequestJson, FromStorage));
+        if Reader.RespondIfErrors(Argument) then begin
+            RecordRef.Close();
+            exit(false);
+        end;
         if FromStorage then begin
             CheckNativePathLength(Argument, Database::"Document Attachment", StorageSetup.Code, StoragePath, 'path');
             if Reader.RespondIfErrors(Argument) then
@@ -496,6 +501,11 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         if Reader.RespondIfErrors(Argument) then
             exit(false);
         if Reader.RespondIfTablePermissionDenied(Argument, Database::"Document Attachment", true) then begin
+            RecordRef.Close();
+            exit(false);
+        end;
+        CheckImageContent(Argument, TempBlob, FileName, 'fileName');
+        if Reader.RespondIfErrors(Argument) then begin
             RecordRef.Close();
             exit(false);
         end;
@@ -945,6 +955,12 @@ codeunit 10035136 "Storage Attachment Mgt ori"
             CheckAttachmentFileName(Argument, FileName);
             if Argument.HasCollectedErrors() then
                 Argument.RaiseCollectedErrors("Bifrost Error Code ori"::InvalidParameter, RefusedAfterTakeErr);
+        end;
+
+        if Target = Target::DocumentAttachment then begin
+            CheckImageContent(Argument, TempBlob, FileName, 'stagingId');
+            if Argument.HasCollectedErrors() then
+                Argument.RaiseCollectedErrors("Bifrost Error Code ori"::InvalidParameterFormat, RefusedAfterTakeErr);
         end;
 
         TempBlob.CreateInStream(ContentInStream);
@@ -1654,6 +1670,71 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     begin
         Reader.CheckFileName(Argument, FileName);
         Reader.CheckTextLength(Argument, 'fileName', FileExtensionOf(FileName), MaxStrLen(DocumentAttachment."File Extension"));
+    end;
+
+    /// <summary>The request key that carried the content of CreateForRecord, for the image content refusal.</summary>
+    local procedure ContentParameterName(RequestJson: JsonObject; FromStorage: Boolean): Text
+    var
+        RequestMgt: Codeunit "Storage Request Mgt ori";
+    begin
+        if FromStorage then
+            exit('path');
+        if RequestJson.Contains('sourceSystemId') then
+            exit('sourceSystemId');
+        if RequestMgt.GetText(RequestJson, 'contentBase64') <> '' then
+            exit('contentBase64');
+        exit('content');
+    end;
+
+    /// <summary>
+    /// Collects a refusal when the file name has an image extension and the content is not a readable image.
+    /// The platform loads the content of such a file when it imports the attachment and fails with a raw error.
+    /// The extensions are the ones for which the platform import does so; every other file name is left alone.
+    /// </summary>
+    local procedure CheckImageContent(var Argument: Record "Message Argument ori"; var TempBlob: Codeunit "Temp Blob"; FileName: Text; ParameterName: Text)
+    var
+        UnreadableImageErr: Label 'The content of "%1" is not a readable image.', Comment = '%1 = file name, is-IS=Innihald "%1" er ekki læsileg mynd.';
+        ImageExpectedLbl: Label 'The bytes of a valid image, or a fileName whose extension matches the content.', Comment = 'is-IS=Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.';
+        ImageNextStepLbl: Label 'Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.', Comment = 'is-IS=Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.';
+    begin
+        if not PlatformLoadsImage(LowerCase(FileExtensionOf(FileName))) then
+            exit;
+        if not TempBlob.HasValue() then
+            exit;
+        if TryLoadImage(TempBlob) then
+            exit;
+        Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(UnreadableImageErr, FileName), ParameterName, '', ImageExpectedLbl, ImageNextStepLbl);
+    end;
+
+    /// <summary>True when the platform import loads the content of a file with this lower case extension as an image.</summary>
+    local procedure PlatformLoadsImage(Extension: Text): Boolean
+    begin
+        case Extension of
+            'png', 'jpg', 'jpeg', 'jpe', 'jfif', 'gif', 'bmp', 'dib', 'tif', 'tiff', 'ico', 'wmf', 'emf', 'art', 'cmx', 'cod', 'ief',
+            'pbm', 'pgm', 'pnm', 'pnz', 'ppm', 'ras', 'rf', 'rgb', 'wbmp', 'xbm', 'xpm', 'xwd':
+                exit(true);
+            'webp':
+                exit(PlatformMajorVersion() < 29); // Measured: platform 28 refuses unreadable webp content, platform 29 accepts it.
+            else
+                exit(false);
+        end;
+    end;
+
+    local procedure PlatformMajorVersion() Major: Integer
+    var
+        ApplicationSystemConstants: Codeunit "Application System Constants";
+    begin
+        Evaluate(Major, ApplicationSystemConstants.PlatformFileVersion().Split('.').Get(1));
+    end;
+
+    [TryFunction]
+    local procedure TryLoadImage(var TempBlob: Codeunit "Temp Blob")
+    var
+        Image: Codeunit Image;
+        ContentInStream: InStream;
+    begin
+        TempBlob.CreateInStream(ContentInStream);
+        Image.FromStream(ContentInStream);
     end;
 
     local procedure CheckNativePathLength(var Argument: Record "Message Argument ori"; TableId: Integer; StorageCode: Code[20]; Path: Text; ParameterName: Text)

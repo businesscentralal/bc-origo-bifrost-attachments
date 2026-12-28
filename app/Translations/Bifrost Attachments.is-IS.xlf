@@ -3,6 +3,24 @@
   <file datatype="xml" source-language="en-US" target-language="is-IS" original="Bifrost Attachments">
     <body>
       <group id="body">
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3032635652" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.</source>
+          <target>Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3412026405" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The bytes of a valid image, or a fileName whose extension matches the content.</source>
+          <target>Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 4045643515" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The content of "%1" is not a readable image.</source>
+          <target>Innihald "%1" er ekki læsileg mynd.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = file name, is-IS=Innihald "%1" er ekki læsileg mynd.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType UnreadableImageErr</note>
+        </trans-unit>
         <trans-unit id="Table 2145257034 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Data Exchange Entry</source>
           <target>Gagnaskiptafærsla Bifröst</target>
