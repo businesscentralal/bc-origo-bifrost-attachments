@@ -186,7 +186,9 @@ codeunit 96253 "Storage Mock Missing 330 ori"
         // [WHEN] The check of the source fails. [THEN] The connector decides: missing stays an error, existing is moved.
         PlatformFake.SetFailExistencePath(SourcePathTok);
         AssertRaised(MessageType::"Storage.File.Move", TransferRequest(SourcePathTok, TargetPathTok), 'Response Code: 404', 1033);
+        PlatformFake.SetFailExistencePath('');
         PutFile(SourcePathTok);
+        PlatformFake.SetFailExistencePath(SourcePathTok);
         AssertSuccess(Execute(MessageType::"Storage.File.Move", TransferRequest(SourcePathTok, TargetPathTok), 1033));
         PlatformFake.SetFailExistencePath('');
         LibraryAssert.IsTrue(EntryExists(MessageType::"Storage.File.Exists", TargetPathTok), 'The file must be at the target.');
