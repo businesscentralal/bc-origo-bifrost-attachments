@@ -729,6 +729,33 @@ codeunit 96218 "Storage 79 Perm Tests ori"
     end;
 
     [Test]
+    /// <summary>A line run records its completion with only the Data Exchange role and write on the mapping target.</summary>
+    procedure Scenario_AC17_RestrictedUser_RecordsLine()
+    var
+        DataExch: Record "Data Exch.";
+        EntryLine: Record "DataExch Entry Line ori";
+        Fixture: Codeunit "DataExch Fixture ori";
+        ImportDefinitionCode: Code[20];
+        EntryNo: Integer;
+        RequestJson: JsonObject;
+        MessageType: Enum "Message Type ori";
+    begin
+        // Story320 AC17 | Time: none | Risk: the completion row is written through inherent permissions only.
+        Initialize();
+        ImportDefinitionCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportFixtureEntry(ImportDefinitionCode);
+        LowerActor('BIFROST DataExch ori');
+        LowerPermissions.AddPermissionSet('DX Test Target ori');
+        LibraryAssert.IsFalse(DataExch.WritePermission(), 'The actor holds no Data Exch. mutation.');
+        RequestJson.Add('entryNo', EntryNo);
+        RequestJson.Add('mappingLineDef', 'LINES');
+        AssertSuccess(Dispatch(MessageType::"DataExchange.Entry.Process", RequestJson));
+        Observe();
+        EntryLine.ReadIsolation := IsolationLevel::ReadCommitted;
+        LibraryAssert.IsTrue(EntryLine.Get(EntryNo, 'LINES'), 'Line A is recorded as completed.');
+    end;
+
+    [Test]
     /// <summary>Entry.Delete under the read-only Data Exchange role refuses before deleting the entry or its fields.</summary>
     procedure Scenario_AC02_ReadOnlyEntryDelete_PreservesEntry()
     var

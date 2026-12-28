@@ -219,6 +219,7 @@ codeunit 10035160 "DataExch Entry Delete Impl ori" implements "Msg Interface ori
     var
         DataExch: Record "Data Exch.";
         EntryLink: Record "DataExch Entry Link ori";
+        EntryLine: Record "DataExch Entry Line ori";
         ImportMgt: Codeunit "DataExch Import Mgt ori";
         Reader: Codeunit "Storage Request Reader ori";
         RequestMgt: Codeunit "Storage Request Mgt ori";
@@ -257,6 +258,9 @@ codeunit 10035160 "DataExch Entry Delete Impl ori" implements "Msg Interface ori
             exit;
         end;
         FieldCount := ImportMgt.FieldCount(EntryNo);
+        // The marker is deleted without its trigger, so the completed lines are removed here.
+        EntryLine.SetRange("Entry No.", EntryNo);
+        EntryLine.DeleteAll();
         if EntryLink.Get(EntryNo) then
             EntryLink.Delete(false);
         DataExch.Delete(true);

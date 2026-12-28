@@ -185,7 +185,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
     /// <returns>True; the chapter was supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. An entry is processed once. When several line definitions have mappings, a run with mappingLineDef does not mark the entry as processed, so do not send the same line again and do not omit mappingLineDef afterwards. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
+        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. Each line definition with mappings is processed once. A run with mappingLineDef records that line as completed; a completed line is refused and nextStep names the lines that remain. After a line has completed, a call without mappingLineDef is refused as well. When no mapped line remains, the entry is marked as processed and every call is refused; import the file again to process it again. On an entry with no completed line, a call without mappingLineDef (or with a blank one) runs every mapping and marks the entry. mappingLineDef is refused while another mapped line definition has no code. The Data Handling Codeunit of the definition runs on every accepted call, so it runs again for each line. A mapping codeunit that calls Commit itself is outside the rollback. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -225,6 +225,9 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
         RequestJson: JsonObject;
         DataObject: JsonObject;
         Counts: Dictionary of [Integer, Integer];
+        Remaining: List of [Code[20]];
+        LineDefCode: Code[20];
+        AnyCompleted: Boolean;
         ErrorCode: Enum "Bifrost Error Code ori";
         LineDefText: Text;
         ErrorText: Text;
@@ -244,6 +247,14 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
         IncomingErr: Label 'Data Exch. entry %1 belongs to incoming document %2.', Comment = '%1 = entry number, %2 = incoming document entry number||is-IS=Gagnaskiptafærsla %1 tilheyrir skjali í innleið %2.';
         IncomingExpectedLbl: Label 'an entry that is not part of an incoming document', Comment = 'is-IS=færsla sem er ekki hluti af skjali í innleið';
         IncomingNextStepLbl: Label 'Process the incoming document with Incoming.Document.Process.', Comment = 'is-IS=Vinndu skjalið í innleið með Incoming.Document.Process.';
+        LineProcessedErr: Label 'Line definition %1 of Data Exch. entry %2 has already been processed.', Comment = '%1 = line definition code, %2 = entry number||is-IS=Línuskilgreining %1 í gagnaskiptafærslu %2 hefur þegar verið unnin.';
+        PartlyProcessedErr: Label 'Data Exch. entry %1 has processed line definitions, so every mapping cannot be run again.', Comment = '%1 = entry number||is-IS=Línuskilgreiningar hafa verið unnar í gagnaskiptafærslu %1, svo ekki er hægt að keyra allar varpanir aftur.';
+        UnprocessedLineExpectedLbl: Label 'a line definition that has not been processed', Comment = 'is-IS=línuskilgreining sem hefur ekki verið unnin';
+        RemainingLinesLbl: Label 'Send mappingLineDef with a line definition that is still to be processed: %1.', Comment = '%1 = comma-separated line definition codes||is-IS=Sendu mappingLineDef með línuskilgreiningu sem á eftir að vinna: %1.';
+        BlankLineErr: Label 'Data Exchange definition %1 has a mapped line definition without a code, so line definitions cannot be processed one at a time.', Comment = '%1 = definition code||is-IS=Skilgreining gagnaskipta %1 hefur varpaða línuskilgreiningu án kóða og því er ekki hægt að vinna eina línuskilgreiningu í einu.';
+        BlankLineExpectedLbl: Label 'a code on every mapped line definition', Comment = 'is-IS=kóði á hverri varpaðri línuskilgreiningu';
+        BlankLineCodeLbl: Label 'Give that line definition a code in Business Central.', Comment = 'is-IS=Gefðu þeirri línuskilgreiningu kóða í Business Central.';
+        BlankLineCodeOrOmitLbl: Label 'Give that line definition a code in Business Central, or omit mappingLineDef and run every mapping on the fresh entry.', Comment = 'is-IS=Gefðu þeirri línuskilgreiningu kóða í Business Central eða slepptu mappingLineDef og keyrðu allar varpanir á óunnu færslunni.';
     begin
         RequestJson := Argument.GetRequestJson();
         if Reader.ReadInteger(Argument, RequestJson, 'entryNo', true, EntryNo) then
@@ -273,35 +284,67 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
                 Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(AlreadyProcessedErr, EntryNo), 'entryNo', Format(EntryNo, 0, 9), UnprocessedExpectedLbl, ImportAgainLbl);
                 exit;
             end;
-        if ImportMgt.FindProcessBlocker(DataExch, CopyStr(LineDefText, 1, 20), ErrorCode, ErrorText, Expected, NextStep) then begin
+        // A blank value converts to an empty code, which means omitted.
+        LineDefCode := CopyStr(LineDefText, 1, MaxStrLen(LineDefCode));
+        AnyCompleted := ImportMgt.FindRemainingLines(EntryNo, DataExch."Data Exch. Def Code", Remaining);
+        if AnyCompleted and (Remaining.Count() = 0) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(AlreadyProcessedErr, EntryNo), 'entryNo', Format(EntryNo, 0, 9), UnprocessedExpectedLbl, ImportAgainLbl);
+            exit;
+        end;
+        // A mapped line without a code cannot be named, so no line may run alone beside it.
+        if Remaining.Contains('') and (AnyCompleted or ((LineDefCode <> '') and (Remaining.Count() > 1))) then begin
+            NextStep := BlankLineCodeOrOmitLbl;
+            if AnyCompleted then
+                NextStep := BlankLineCodeLbl;
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(BlankLineErr, DataExch."Data Exch. Def Code"), 'mappingLineDef', LineDefText, BlankLineExpectedLbl, NextStep);
+            exit;
+        end;
+        if AnyCompleted then begin
+            if LineDefCode = '' then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(PartlyProcessedErr, EntryNo), 'mappingLineDef', LineDefText, UnprocessedLineExpectedLbl, StrSubstNo(RemainingLinesLbl, JoinCodes(Remaining)));
+                exit;
+            end;
+            if ImportMgt.IsLineCompleted(EntryNo, LineDefCode) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LineProcessedErr, LineDefCode, EntryNo), 'mappingLineDef', LineDefText, UnprocessedLineExpectedLbl, StrSubstNo(RemainingLinesLbl, JoinCodes(Remaining)));
+                exit;
+            end;
+        end;
+        if ImportMgt.FindProcessBlocker(DataExch, LineDefCode, ErrorCode, ErrorText, Expected, NextStep) then begin
             ParameterName := 'entryNo';
             ReceivedValue := Format(EntryNo, 0, 9);
-            if LineDefText <> '' then begin
+            if LineDefCode <> '' then begin
                 ParameterName := 'mappingLineDef';
                 ReceivedValue := LineDefText;
             end;
             Argument.RespondWithError(ErrorCode, ErrorText, ParameterName, ReceivedValue, Expected, NextStep);
             exit;
         end;
-        ImportMgt.SnapshotTargets(DataExch, CopyStr(LineDefText, 1, 20), Counts, StartTime);
+        ImportMgt.SnapshotTargets(DataExch, LineDefCode, Counts, StartTime);
         // A mapping error is raised and rolls back the processing; the entry stays.
-        ImportMgt.RunMappings(DataExch, CopyStr(LineDefText, 1, 20));
-        if (LineDefText = '') or HasNoOtherMappedLine(DataExch."Data Exch. Def Code", CopyStr(LineDefText, 1, 20)) then
+        ImportMgt.RunMappings(DataExch, LineDefCode);
+        if LineDefCode <> '' then begin
+            ImportMgt.RecordCompletedLine(EntryNo, LineDefCode);
+            ImportMgt.FindRemainingLines(EntryNo, DataExch."Data Exch. Def Code", Remaining);
+        end else
+            Clear(Remaining);
+        if Remaining.Count() = 0 then
             ImportMgt.MarkProcessed(EntryNo);
         DataObject.Add('entryNo', EntryNo);
         DataObject.Add('dataExchDefCode', DataExch."Data Exch. Def Code");
-        if LineDefText <> '' then
+        if LineDefCode <> '' then
             DataObject.Add('mappingLineDef', LineDefText);
-        ImportMgt.BuildProcessResult(DataExch, CopyStr(LineDefText, 1, 20), Counts, StartTime, true, DataObject);
+        ImportMgt.BuildProcessResult(DataExch, LineDefCode, Counts, StartTime, true, DataObject);
         RequestMgt.RespondSuccess(Argument, DataObject);
     end;
-    local procedure HasNoOtherMappedLine(DefCode: Code[20]; LineDefCode: Code[20]): Boolean
+
+    local procedure JoinCodes(Codes: List of [Code[20]]) Joined: Text
     var
-        Mapping: Record "Data Exch. Mapping";
+        LineDefCode: Code[20];
     begin
-        Mapping.ReadIsolation := IsolationLevel::ReadCommitted;
-        Mapping.SetRange("Data Exch. Def Code", DefCode);
-        Mapping.SetFilter("Data Exch. Line Def Code", '<>%1', LineDefCode);
-        exit(Mapping.IsEmpty());
+        foreach LineDefCode in Codes do begin
+            if Joined <> '' then
+                Joined += ', ';
+            Joined += LineDefCode;
+        end;
     end;
 }
