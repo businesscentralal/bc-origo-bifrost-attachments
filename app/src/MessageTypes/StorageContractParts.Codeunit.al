@@ -77,6 +77,8 @@ codeunit 10035183 "Storage Contract Parts ori"
         ExportLineDefLbl: Label 'Optional line definition whose mapping is used. Default: the first mapping of the definition.', Locked = true;
         EntryNoLbl: Label 'The Data Exchange entry number.', Locked = true;
         MappingLineDefLbl: Label 'Optional line definition whose mappings run alone. Default: every mapping of the definition.', Locked = true;
+        RequiredColumnLbl: Label 'A column of the definition XML lacks a value that Business Central requires: Data Formatting Culture (Date, Decimal, DateTime and Boolean columns of Variable Text and Fixed Text definitions, except Payment Export), Data Format (Date columns, or non-Text columns other than Date in Payment Export, of those definitions) or Length (every column of a Fixed Text definition). parameter is the source that was sent, received is definition code/line definition code/column number, one error per column. Nothing was installed and an uploadId is not consumed.', Locked = true;
+        RequiredColumnNextLbl: Label 'Set the named attribute (DataFormattingCulture, DataFormat or Length) on that DataExchColumnDef element and send the file again.', Locked = true;
         DefinitionUploadLbl: Label 'The uploadId of a complete chunked upload that holds the XML. The upload is consumed.', Locked = true;
         StorageOverwriteLbl: Label 'Default false. An existing destination is refused with PreconditionFailed on path. Set overwrite true to replace it explicitly. Files backing attachments remain protected.', Locked = true;
         StorageOverwriteNextLbl: Label 'Choose a new path or send overwrite true. Restore or remove any linked attachment before replacing its file.', Locked = true;
@@ -152,7 +154,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     + 'ttachment uses. |\r\n| Directories | `Storage.Directory.List` | Lists the subfolders of a folder. |\r\n| Directories | `Storage.Directory.Exists` | Tells whether a folder exists. |\r\n| Directories | `Storage.Directory.Create` | Creates a folder. |\r\n| Directories | `Storage.Directory.Delete` | Deletes a folder that holds no linked file. |\r\n| Attachments | `Storage.Attachment.Offload` | Moves the content of a document attachment to storage and links it. |\r\n| Attachments | `Storage.Attachment.Restore` | Writes linked content back into the attachment. Deletes only a file newly created by that attachment; pre-existing files and legacy links are preserved. |\r\n| Attachments | `Storage.Attachment.CreateLinked` | Attaches a stored file to a new or existing incoming document. Optional `dataExchangeType`, `process` and `vendorNo`. |\r\n| Attachments | `Storage.Attachment.CreateForRecord` | Creates an attachment on a record from base64 content. |\r\n| Uploads | `Sto'
                     + 'rage.Upload.Begin` | Opens a chunked upload session. |\r\n| Uploads | `Storage.Upload.Append` | Adds the next chunk to an open session. |\r\n| Uploads | `Storage.Upload.Status` | Returns the state of a session. |\r\n| Uploads | `Storage.Upload.Commit` | Assembles the chunks and writes the file to storage. |\r\n| Uploads | `Storage.Upload.CommitToRecord` | Assembles the chunks and attaches the file to a record or incoming document. IncomingDocument accepts `dataExchangeType`, `process` and `vendorNo`. |\r\n| Uploads | `Storage.Upload.CommitToDataExchange` | Assembles the chunks into a parsed Data Exch. entry of an import definition; optional `process` and `keepFileInStorage`. See `Help.DataExchange.Get`. |\r\n| Uploads | `Storage.Upload.Abort` | Discards an open session and its chunks. |\r\n\r\n## Chunked uploads\r\n\r\nUse an upload session when a file is larger than one request can carr'
                     + 'y: `Storage.Upload.Begin`, then `Storage.Upload.Append` once per chunk in order, then `Storage.Upload.Commit`, `Storage.Upload.CommitToRecord` or `Storage.Upload.CommitToDataExchange`. `Storage.Upload.Begin` returns `chunkSizeHint` and `maxChunkBytes`. Files are written under the `bifrost-uploads/` root unless the request names a folder. A session belongs to the user who opened it.\r\n\r\nTo feed an incoming document: `Storage.Upload.Begin` → `Storage.Upload.Append` → `Storage.Upload.CommitToRecord` with `target` IncomingDocument and optional `dataExchangeType`, `process` and `vendorNo`. Wire the type first with `DataExchange.Type.Set`. Processing errors stay on the incoming document as `processErrors`; the commit still returns Success. A file already in storage uses `Storage.Attachment.CreateLinked` with the same parameters.\r\n\r\n## Linked files\r\n\r\nA stored file that backs a docum'
-                    + 'ent attachment is protected. Deleting it and writing a create, copy, move or upload commit onto its path are refused with `PreconditionFailed`; use `Storage.Attachment.Restore` to bring the content back first.\r\n\r\n## Errors\r\n\r\nA refused call answers `status = Error` with `code`, `parameter`, `received`, `expected` and `nextStep` for every problem found, so all problems can be fixed in one retry.\r\n\r\n`Storage.Directory.Delete` refuses the connection root path with `InvalidParameter` before the connector is called; name a folder below the root to delete.\r\n\r\n## Permissions\r\n\r\nAssign the `BIFROST Attach ori` permission set. The Data Exchange message types are described by `Help.DataExchange.Get` and need `BIFROST DataExch ori`.\r\n"}}'));
+                    + 'ent attachment is protected. Deleting it and writing a create, copy, move or upload commit onto its path are refused with `PreconditionFailed`; use `Storage.Attachment.Restore` to bring the content back first. When the storage connection of the attachment no longer exists, a file on another external connection that may hold its content is protected in the same way; create the connection again or use another path. A connection that attachments keep their content in cannot be deleted or given another code.\r\n\r\n## Errors\r\n\r\nA refused call answers `status = Error` with `code`, `parameter`, `received`, `expected` and `nextStep` for every problem found, so all problems can be fixed in one retry.\r\n\r\n`Storage.Directory.Delete` refuses the connection root path with `InvalidParameter` before the connector is called; name a folder below the root to delete.\r\n\r\n## Permissions\r\n\r\nAssign the `BIFROST Attach ori` permission set. The Data Exchange message types are described by `Help.DataExchange.Get` and need `BIFROST DataExch ori`.\r\n"}}'));
             'Storage.Account.List':
                 Examples.Add(ContractMgt.Example('Inspect the response with no configured prerequisites',
                         '{"type":"Storage.Account.List","data":{},"lcid":1033}',
@@ -1366,8 +1368,21 @@ codeunit 10035183 "Storage Contract Parts ori"
         ImportFormatLbl: Label 'The file cannot be read in the definition file type. The refusal identifies contentBase64, stagingId, path or uploadId and reports only the file name or size, never its content.', Locked = true;
         ImportFormatNextLbl: Label 'Supply the required XML, CSV or fixed width file and retry. Inspect the definition with DataExchange.Definition.Get; use DataExchange.Definition.Export for the definition XML format.', Locked = true;
         ImportBoundaryLbl: Label 'Business Central errors caught while reading the source before writes include parameter and nextStep. Unexpected reader or database errors after writes retain the Foundation BusinessCentralError response; the failed import is rolled back with no entry.', Locked = true;
+        SetupPermissionLbl: Label 'The caller cannot read Storage Setup ori. Upload.Begin checks this only when storageCode is given.', Locked = true;
+        RestorePermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot write Storage Attachment Link ori.', Locked = true;
+        ListPermissionLbl: Label 'The caller cannot read a table used by this list. Definition.List reads Data Exch. Def, Data Exch. Line Def, Data Exch. Mapping and Data Exchange Type; Type.List reads Data Exchange Type and Data Exch. Def; Entry.List reads Data Exch. and Data Exch. Field.', Locked = true;
+        PermissionNextLbl: Label 'Ask an administrator for the missing read or write permission on the table named in the refusal.', Locked = true;
         ImportBoundaryNextLbl: Label 'Check the source and definition before retrying. Post-write errors may lack parameter and nextStep until Foundation supports rollback-safe error context.', Locked = true;
     begin
+        if MessageType in ['Storage.Account.List', 'Storage.Attachment.CreateFromStaging',
+            'Storage.Directory.Create', 'Storage.Directory.Delete', 'Storage.Directory.Exists', 'Storage.Directory.List',
+            'Storage.File.Copy', 'Storage.File.CopyToStaging', 'Storage.File.Create', 'Storage.File.CreateFromStaging', 'Storage.File.Delete', 'Storage.File.Exists', 'Storage.File.Get', 'Storage.File.List',
+            'Storage.Upload.Begin', 'Storage.Upload.Commit'] then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, SetupPermissionLbl, PermissionNextLbl));
+        if MessageType = 'Storage.Attachment.Restore' then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, RestorePermissionLbl, PermissionNextLbl));
+        if MessageType in ['DataExchange.Definition.List', 'DataExchange.Type.List', 'DataExchange.Entry.List'] then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ListPermissionLbl, PermissionNextLbl));
         if MessageType in ['DataExchange.Import.Run', 'Storage.Upload.CommitToDataExchange'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ProcessTransactionLbl, ProcessTransactionLbl));
         if MessageType = 'DataExchange.Definition.Delete' then begin
@@ -1467,6 +1482,8 @@ codeunit 10035183 "Storage Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The upload session is no longer open (already committed or aborted).', 'Begin a new session and send the file again.'));
         if MessageType in ['Storage.Upload.Commit', 'Storage.Upload.CommitToRecord', 'Storage.Upload.CommitToDataExchange', 'Storage.Upload.CommitToStaging', 'DataExchange.Definition.Import'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The session has no chunks, its sequence numbers are not contiguous, or the received size differs from declaredSize.', 'Call Storage.Upload.Status, append the missing or wrong chunks, then commit again.'));
+        if MessageType = 'DataExchange.Definition.Import' then
+            Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, RequiredColumnLbl, RequiredColumnNextLbl));
         if MessageType in ['DataExchange.Definition.Get'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The definition code does not exist.', 'Use DataExchange.Definition.List first.'));
         if MessageType in ['DataExchange.Entry.Get'] then
@@ -1486,6 +1503,10 @@ codeunit 10035183 "Storage Contract Parts ori"
     local procedure AddAttachmentErrors(MessageType: Text; var Errors: JsonArray)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        LinkedPermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot write Incoming Document.', Locked = true;
+        MovePermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot update the links of the attachments that the file backs.', Locked = true;
+        MovePermissionNextLbl: Label 'Ask an administrator for read permission on Storage Setup ori, or for read and write permission on the attachments and their links.', Locked = true;
+        PermissionNextLbl: Label 'Ask an administrator for permission on the table named in the refusal.', Locked = true;
     begin
         case MessageType of
             'Storage.Attachment.Offload':
@@ -1503,7 +1524,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The incomingDocumentEntryNo or the dataExchangeType does not exist.', 'Omit incomingDocumentEntryNo to create a new Incoming Document, or send an existing number or Data Exchange Type code.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The storage file already backs another attachment.', 'Copy the file with Storage.File.Copy and link the copy.'));
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write Incoming Document.', 'Ask an administrator for permission on Incoming Document.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, LinkedPermissionLbl, PermissionNextLbl));
                 end;
             'Storage.Attachment.CreateForRecord':
                 begin
@@ -1525,7 +1546,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or write Document Attachment or Incoming Document.', 'Ask an administrator for permission on the tables named in the error.'));
                 end;
             'Storage.File.Move':
-                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot update the links of the attachments that the file backs.', 'Ask an administrator for read and write permission on those attachments.'));
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, MovePermissionLbl, MovePermissionNextLbl));
         end;
     end;
 

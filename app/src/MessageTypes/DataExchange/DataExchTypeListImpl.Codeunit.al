@@ -158,10 +158,15 @@ codeunit 10035169 "DataExch Type List Impl ori" implements "Msg Interface ori", 
     /// <summary>Executes the registered read operation through Foundation.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
+        Reader: Codeunit "Storage Request Reader ori";
         Query: Codeunit "Data Exchange Query ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exchange Type", false) then
+            exit;
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Data Exch. Def", false) then
+            exit;
         Query.ListTypes(Argument);
     end;
 }

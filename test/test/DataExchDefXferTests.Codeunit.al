@@ -18,6 +18,10 @@ codeunit 96244 "DataExch Def Xfer Tests ori"
     var
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
+        CultureAttributeTok: Label ' DataFormattingCulture="en-US"', Locked = true;
+        SetAttributesTok: Label 'Set %1 on', Locked = true;
+        DefinitionTok: Label '<?xml version="1.0" encoding="utf-8"?><root><DataExchDef Code="%1" Name="Test 316" Type="%2" FileType="%3"><DataExchLineDef Code="LINES" Name="Lines" ColumnCount="3">%4</DataExchLineDef></DataExchDef></root>', Locked = true;
+        ColumnTok: Label '<DataExchColumnDef ColumnNo="%1" Name="C%1" Show="false" DataType="%2"%3 />', Locked = true;
 
     [Test]
     procedure AC01_ImportFromStorage_CreatesDefinitionTree()
@@ -309,6 +313,343 @@ codeunit 96244 "DataExch Def Xfer Tests ori"
         LibraryAssert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Data Exch. Field Mapping", false), 'Field mappings are restricted.');
         LibraryAssert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Data Exch. Field", false), 'Parsed fields are restricted.');
         LibraryAssert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"DataExch Entry Link ori", false), 'Entry markers are restricted.');
+    end;
+
+    [Test]
+    procedure Import316_CsvWithoutCulture_RefusedThenImportsWithCulture()
+    var
+        DataExchDef: Record "Data Exch. Def";
+        Request: JsonObject;
+        Response: JsonObject;
+        DefCode: Code[20];
+        CopyCode: Code[20];
+        Xml: Text;
+    begin
+        // [SCENARIO] #316: an exported CSV definition whose Decimal column has no culture is refused without a write; the same XML with en-US imports under the same code.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        CopyCode := Fixture.NewCode('DXK');
+        Xml := Fixture.Decode(ExportInline(DefCode));
+        LibraryAssert.IsTrue(Xml.Contains(CultureAttributeTok), 'The export carries the culture.');
+        Request.Add('contentBase64', Fixture.Encode(Xml.Replace(CultureAttributeTok, '')));
+        Request.Add('newCode', CopyCode);
+
+        Response := ImportDefinition(Request);
+
+        AssertColumnRefusal(Response, 'contentBase64', CopyCode + '/LINES/3', 'DataFormattingCulture');
+        LibraryAssert.IsTrue(Fixture.ReadText(Response, 'error').Contains('Data Formatting Culture'), 'The error names the field.');
+        LibraryAssert.IsTrue(Fixture.ReadText(Response, 'expected').Contains('en-US'), 'Expected names a culture.');
+        LibraryAssert.IsFalse(DataExchDef.Get(CopyCode), 'Nothing is installed.');
+        AssertDefinitionNotFound(CopyCode);
+
+        Request.Replace('contentBase64', Fixture.Encode(Xml));
+        AssertImported(ImportDefinition(Request));
+        LibraryAssert.IsTrue(DataExchDef.Get(CopyCode), 'The corrected file installs the code.');
+    end;
+
+    [Test]
+    procedure Import316_EmptyCultureWithOverwrite_KeepsExistingDefinition()
+    var
+        DataExchDef: Record "Data Exch. Def";
+        ColumnDef: Record "Data Exch. Column Def";
+        MockState: Codeunit "Storage Mock State";
+        Request: JsonObject;
+        DefCode: Code[20];
+        Xml: Text;
+    begin
+        // [SCENARIO] #316: an empty culture from a stored file with overwrite true is refused on path and the existing definition stays.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        Xml := Fixture.Decode(ExportInline(DefCode)).Replace(CultureAttributeTok, ' DataFormattingCulture=""');
+        Xml := Xml.Replace('Test CSV import', 'Replaced name');
+        MockState.PutFile('defs/316.xml', Fixture.Encode(Xml));
+        Request.Add('storageCode', Fixture.StorageCode());
+        Request.Add('path', 'defs/316.xml');
+        Request.Add('overwrite', true);
+
+        AssertColumnRefusal(ImportDefinition(Request), 'path', DefCode + '/LINES/3', 'DataFormattingCulture');
+
+        DataExchDef.Get(DefCode);
+        LibraryAssert.AreEqual('Test CSV import', DataExchDef.Name, 'The definition is unchanged.');
+        ColumnDef.Get(DefCode, 'LINES', 3);
+        LibraryAssert.AreEqual('en-US', ColumnDef."Data Formatting Culture", 'The column is unchanged.');
+    end;
+
+    [Test]
+    procedure Import316_UploadRefused_SessionStaysOpen()
+    var
+        Session: Record "Storage Upload Session ori";
+        Request: JsonObject;
+        CopyCode: Code[20];
+        UploadId: Text;
+        UploadGuid: Guid;
+    begin
+        // [SCENARIO] #316: a refused upload is not consumed.
+        Fixture.InitializeStorage();
+        CopyCode := Fixture.NewCode('DXN');
+        UploadId := BeginAndAppend('def.xml', Fixture.Encode(Definition(CopyCode, VariableText(), GenericImport(), Column(1, DataTypeDecimal(), ''))));
+        Request.Add('uploadId', UploadId);
+
+        AssertColumnRefusal(ImportDefinition(Request), 'uploadId', CopyCode + '/LINES/1', 'DataFormattingCulture');
+
+        Evaluate(UploadGuid, UploadId);
+        Session.Get(UploadGuid);
+        LibraryAssert.AreEqual(Session.Status::Open, Session.Status, 'The session is still open.');
+    end;
+
+    [Test]
+    procedure Import316_RequiredColumnValues_AreRefusedByName()
+    begin
+        // [SCENARIO] #316: every column Business Central would refuse at insert is refused first, naming each missing attribute.
+        AssertRefused(VariableText(), GenericImport(), DataTypeDate(), '', 'DataFormat, DataFormattingCulture');
+        AssertRefused(VariableText(), GenericImport(), DataTypeDate(), ' DataFormat="yyyy-MM-dd"', 'DataFormattingCulture');
+        AssertRefused(VariableText(), GenericImport(), DataTypeDateTime(), '', 'DataFormattingCulture');
+        AssertRefused(VariableText(), GenericImport(), DataTypeBoolean(), '', 'DataFormattingCulture');
+        AssertRefused(FixedText(), GenericImport(), DataTypeText(), '', 'Length');
+        AssertRefused(FixedText(), GenericImport(), DataTypeText(), ' Length="0"', 'Length');
+        AssertRefused(FixedText(), GenericImport(), DataTypeDecimal(), '', 'Length, DataFormattingCulture');
+        AssertRefused(FixedText(), PaymentExport(), DataTypeText(), '', 'Length');
+        AssertRefused(VariableText(), PaymentExport(), DataTypeDecimal(), '', 'DataFormat');
+    end;
+
+    [Test]
+    procedure Import316_ColumnsThatNeedNoValue_Import()
+    begin
+        // [SCENARIO] #316: definitions that Business Central accepts still import.
+        AssertAccepted(VariableText(), GenericImport(), DataTypeText(), '');
+        AssertAccepted(VariableText(), GenericImport(), DataTypeDecimal(), ' DataFormattingCulture="is-IS"');
+        AssertAccepted(FixedText(), GenericImport(), DataTypeText(), ' Length="5"');
+        AssertAccepted(XmlFile(), GenericImport(), DataTypeDecimal(), '');
+        AssertAccepted(XmlFile(), GenericImport(), DataTypeDate(), '');
+        AssertAccepted(JsonFile(), GenericImport(), DataTypeDecimal(), '');
+        AssertAccepted(VariableText(), PaymentExport(), DataTypeDate(), '');
+        AssertAccepted(VariableText(), PaymentExport(), DataTypeDecimal(), ' DataFormat="0.00"');
+    end;
+
+    [Test]
+    procedure Import316_TwoFaultyColumns_OneErrorEach()
+    var
+        DataExchDef: Record "Data Exch. Def";
+        Request: JsonObject;
+        Response: JsonObject;
+        ErrorsToken: JsonToken;
+        ErrorToken: JsonToken;
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] #316: several faulty columns answer MultipleErrors with one error per column.
+        DefCode := Fixture.NewCode('DXM');
+        Request.Add('contentBase64', Fixture.Encode(Definition(DefCode, VariableText(), GenericImport(),
+            Column(1, DataTypeDecimal(), '') + Column(2, DataTypeText(), '') + Column(3, DataTypeDate(), ''))));
+
+        Response := ImportDefinition(Request);
+
+        LibraryAssert.AreEqual('MultipleErrors', Fixture.ReadText(Response, 'code'), 'Two faults. ' + Fixture.ReadText(Response, 'error'));
+        LibraryAssert.IsTrue(Response.Get('errors', ErrorsToken), 'errors');
+        LibraryAssert.AreEqual(2, ErrorsToken.AsArray().Count(), 'One error per faulty column.');
+        ErrorsToken.AsArray().Get(0, ErrorToken);
+        LibraryAssert.AreEqual(DefCode + '/LINES/1', Fixture.ReadText(ErrorToken.AsObject(), 'received'), 'First column.');
+        ErrorsToken.AsArray().Get(1, ErrorToken);
+        LibraryAssert.AreEqual(DefCode + '/LINES/3', Fixture.ReadText(ErrorToken.AsObject(), 'received'), 'Third column.');
+        LibraryAssert.IsFalse(DataExchDef.Get(DefCode), 'Nothing is installed.');
+    end;
+
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Import316_TwoLocales_TranslatedTextSameCode()
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+        Payload: JsonObject;
+        PayloadText: Text;
+        DefCode: Code[20];
+        PropertyName: Text;
+    begin
+        // [SCENARIO] #316: error and nextStep follow the language; code, parameter and received do not.
+        DefCode := Fixture.NewCode('DXL');
+        Payload.Add('contentBase64', Fixture.Encode(Definition(DefCode, VariableText(), GenericImport(), Column(1, DataTypeDecimal(), ''))));
+        Payload.WriteTo(PayloadText);
+
+        English := DispatchImportLocale(PayloadText, 1033);
+        Icelandic := DispatchImportLocale(PayloadText, 1039);
+
+        foreach PropertyName in 'code,parameter,received'.Split(',') do
+            LibraryAssert.AreEqual(Fixture.ReadText(English, PropertyName), Fixture.ReadText(Icelandic, PropertyName), PropertyName);
+        LibraryAssert.AreEqual('InvalidParameter', Fixture.ReadText(English, 'code'), 'code. ' + Fixture.ReadText(English, 'error'));
+        foreach PropertyName in 'error,nextStep,expected'.Split(',') do
+            LibraryAssert.AreNotEqual(Fixture.ReadText(English, PropertyName), Fixture.ReadText(Icelandic, PropertyName), PropertyName + ' is translated.');
+    end;
+
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Import316_RestrictedCaller_GetsColumnRefusal()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+        Response: JsonObject;
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] #316: a caller with the Bifröst roles and definition write rights gets the same refusal.
+        DefCode := Fixture.NewCode('DXR');
+        Request.Add('contentBase64', Fixture.Encode(Definition(DefCode, VariableText(), GenericImport(), Column(1, DataTypeDecimal(), ''))));
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('Storage79 Test ori');
+        LowerPermissions.AddPermissionSet('BIFROST API ori');
+        LowerPermissions.AddPermissionSet('BIFROST DataExch ori');
+        LowerPermissions.AddPermissionSet('Storage79 DxDef ori');
+
+        Response := ImportDefinition(Request);
+        LowerPermissions.StopLoggingNAVPermissions();
+
+        AssertColumnRefusal(Response, 'contentBase64', DefCode + '/LINES/1', 'DataFormattingCulture');
+    end;
+
+    local procedure ImportDefinition(Request: JsonObject): JsonObject
+    begin
+        exit(Fixture.Dispatch("Message Type ori"::"DataExchange.Definition.Import", Request));
+    end;
+
+    local procedure DispatchImportLocale(Payload: Text; LanguageId: Integer) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        TaskId: Guid;
+        MessageId: Guid;
+        ResponseTime: Duration;
+        ResponseType: Text[100];
+        ResponseText: Text;
+    begin
+        RequestContent.AddText(Payload);
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"DataExchange.Definition.Import", "Message Version ori"::"1.0", '', '', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        LibraryAssert.IsTrue(Response.ReadFrom(ResponseText), 'The public queue path must return JSON.');
+    end;
+
+    local procedure AssertImported(Response: JsonObject)
+    begin
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'Import status. ' + Fixture.ReadText(Response, 'error'));
+    end;
+
+    local procedure AssertColumnRefusal(Response: JsonObject; ParameterName: Text; Received: Text; Attributes: Text)
+    begin
+        Fixture.AssertRefusal(Response, 'InvalidParameter', ParameterName);
+        LibraryAssert.AreEqual(Received, Fixture.ReadText(Response, 'received'), 'received');
+        LibraryAssert.IsTrue(Fixture.ReadText(Response, 'nextStep').Contains(StrSubstNo(SetAttributesTok, Attributes)), 'nextStep names the attributes: ' + Fixture.ReadText(Response, 'nextStep'));
+    end;
+
+    local procedure AssertDefinitionNotFound(DefCode: Code[20])
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('code', DefCode);
+        Fixture.AssertRefusal(Fixture.Dispatch("Message Type ori"::"DataExchange.Definition.Get", Request), 'RecordNotFound', 'code');
+    end;
+
+    local procedure AssertRefused(FileType: Integer; DefinitionType: Integer; DataType: Integer; Extra: Text; Attributes: Text)
+    var
+        DataExchDef: Record "Data Exch. Def";
+        Request: JsonObject;
+        DefCode: Code[20];
+    begin
+        DefCode := Fixture.NewCode('DXF');
+        Request.Add('contentBase64', Fixture.Encode(Definition(DefCode, FileType, DefinitionType, Column(1, DataType, Extra))));
+        AssertColumnRefusal(ImportDefinition(Request), 'contentBase64', DefCode + '/LINES/1', Attributes);
+        LibraryAssert.IsFalse(DataExchDef.Get(DefCode), 'Nothing is installed.');
+    end;
+
+    local procedure AssertAccepted(FileType: Integer; DefinitionType: Integer; DataType: Integer; Extra: Text)
+    var
+        DataExchDef: Record "Data Exch. Def";
+        Request: JsonObject;
+        DefCode: Code[20];
+    begin
+        DefCode := Fixture.NewCode('DXA');
+        Request.Add('contentBase64', Fixture.Encode(Definition(DefCode, FileType, DefinitionType, Column(1, DataType, Extra))));
+        AssertImported(ImportDefinition(Request));
+        LibraryAssert.IsTrue(DataExchDef.Get(DefCode), 'Installed.');
+    end;
+
+    local procedure Definition(DefCode: Code[20]; FileType: Integer; DefinitionType: Integer; Columns: Text): Text
+    begin
+        exit(StrSubstNo(DefinitionTok, DefCode, DefinitionType, FileType, Columns));
+    end;
+
+    local procedure Column(ColumnNo: Integer; DataType: Integer; Extra: Text): Text
+    begin
+        exit(StrSubstNo(ColumnTok, ColumnNo, DataType, Extra));
+    end;
+
+    local procedure XmlFile(): Integer
+    var
+        DataExchDef: Record "Data Exch. Def";
+    begin
+        exit(DataExchDef."File Type"::Xml);
+    end;
+
+    local procedure VariableText(): Integer
+    var
+        DataExchDef: Record "Data Exch. Def";
+    begin
+        exit(DataExchDef."File Type"::"Variable Text");
+    end;
+
+    local procedure FixedText(): Integer
+    var
+        DataExchDef: Record "Data Exch. Def";
+    begin
+        exit(DataExchDef."File Type"::"Fixed Text");
+    end;
+
+    local procedure JsonFile(): Integer
+    var
+        DataExchDef: Record "Data Exch. Def";
+    begin
+        exit(DataExchDef."File Type"::Json);
+    end;
+
+    local procedure GenericImport(): Integer
+    begin
+        exit(Enum::"Data Exchange Definition Type"::"Generic Import".AsInteger());
+    end;
+
+    local procedure PaymentExport(): Integer
+    begin
+        exit(Enum::"Data Exchange Definition Type"::"Payment Export".AsInteger());
+    end;
+
+    local procedure DataTypeText(): Integer
+    var
+        ColumnDef: Record "Data Exch. Column Def";
+    begin
+        exit(ColumnDef."Data Type"::Text);
+    end;
+
+    local procedure DataTypeDate(): Integer
+    var
+        ColumnDef: Record "Data Exch. Column Def";
+    begin
+        exit(ColumnDef."Data Type"::Date);
+    end;
+
+    local procedure DataTypeDecimal(): Integer
+    var
+        ColumnDef: Record "Data Exch. Column Def";
+    begin
+        exit(ColumnDef."Data Type"::Decimal);
+    end;
+
+    local procedure DataTypeDateTime(): Integer
+    var
+        ColumnDef: Record "Data Exch. Column Def";
+    begin
+        exit(ColumnDef."Data Type"::DateTime);
+    end;
+
+    local procedure DataTypeBoolean(): Integer
+    var
+        ColumnDef: Record "Data Exch. Column Def";
+    begin
+        exit(ColumnDef."Data Type"::Boolean);
     end;
 
     local procedure ExportInline(DefCode: Code[20]) ContentBase64: Text

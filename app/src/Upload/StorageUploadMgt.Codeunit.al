@@ -91,8 +91,11 @@ codeunit 10035197 "Storage Upload Mgt ori"
     begin
         RequestJson := Argument.GetRequestJson();
         Reader.ReadText(Argument, RequestJson, 'storageCode', false, StorageCode);
-        if StorageCode <> '' then
+        if StorageCode <> '' then begin
+            if Reader.RespondIfTablePermissionDenied(Argument, Database::"Storage Setup ori", false) then
+                exit(false);
             RequestMgt.ResolveSetup(Argument, StorageCode, 'storageCode', StorageSetup, Connector);
+        end;
         // The shared reader already reports an absent fileName, a JSON null and an empty string
         // as a single MissingParameter; only validate and resolve the name when it is usable.
         if Reader.ReadText(Argument, RequestJson, 'fileName', true, FileName) then
@@ -211,6 +214,8 @@ codeunit 10035197 "Storage Upload Mgt ori"
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NoStorageCodeErr, 'uploadId', Format(UploadId, 0, 4), '', NoStorageCodeNextStepLbl);
             exit(false);
         end;
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Storage Setup ori", false) then
+            exit(false);
         // The connection is the one named when the session began, not a request value.
         if not RequestMgt.ResolveSetup(Argument, Session."Storage Code", '', StorageSetup, Connector) then begin
             Reader.RespondIfErrors(Argument);

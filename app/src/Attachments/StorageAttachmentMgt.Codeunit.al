@@ -56,6 +56,8 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         UnlinkedExpectedLbl: Label 'a file that no attachment is linked to', Comment = 'is-IS=skrá sem ekkert viðhengi er tengt við';
         NativePermissionExpectedLbl: Label 'read and write permission on every linked attachment', Comment = 'is-IS=les- og skrifheimild á öllum tengdum viðhengjum';
         NativePermissionNextStepLbl: Label 'Ask the administrator to grant attachment access before retrying.', Comment = 'is-IS=Biddu kerfisstjóra um að veita aðgang að viðhengjum áður en þú reynir aftur.';
+        OrphanLinkErr: Label 'File "%1" may hold the content of an attachment linked to storage connection "%2", which no longer exists. Nothing was changed.', Comment = '%1 = storage path, %2 = storage code of the deleted connection||is-IS=Skráin "%1" gæti geymt innihald viðhengis sem er tengt við geymslutenginguna "%2", en sú tenging er ekki lengur til. Engu var breytt.';
+        OrphanLinkNextStepLbl: Label 'Create storage connection "%1" again with the storage type, file account and base path it had, or use another path.', Comment = '%1 = storage code of the deleted connection||is-IS=Stofnaðu geymslutenginguna "%1" aftur með sömu geymslutegund, skráareikningi og grunnslóð og hún hafði eða notaðu aðra slóð.';
         AliasMoveErr: Label 'The destination cannot be represented by every linked storage connection. Nothing was changed.', Comment = 'is-IS=Ekki er hægt að tákna áfangastaðinn með öllum tengdum geymslutengingum. Engu var breytt.';
         AliasRootExpectedLbl: Label 'a destination inside every linked connection base path', Comment = 'is-IS=áfangastaður innan grunnslóðar allra tengdra geymslutenginga';
         AliasMoveNextStepLbl: Label 'Choose a destination inside all linked roots, or restore the attachments before moving the file.', Comment = 'is-IS=Veldu áfangastað innan allra tengdra rótarslóða eða endurheimtu viðhengin áður en skráin er færð.';
@@ -300,7 +302,10 @@ codeunit 10035136 "Storage Attachment Mgt ori"
                 exit(false);
             end;
         if IsStorageFileLinked(StorageSetup."Code", StoragePath) then begin
-            RespondPathAlreadyLinked(Argument, StorageSetup."Code", StoragePath);
+            if AddOrphanLinkError(Argument, StorageSetup."Code", StoragePath, 'path') then
+                Reader.RespondIfErrors(Argument)
+            else
+                RespondPathAlreadyLinked(Argument, StorageSetup."Code", StoragePath);
             exit(false);
         end;
         if not RequestMgt.TryReadStorageFile(StorageSetup, Connector, StoragePath, TempBlob) then begin
@@ -1398,13 +1403,17 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     /// </summary>
     local procedure LoadContent(var Argument: Record "Message Argument ori"; var TempBlob: Codeunit "Temp Blob"; StorageSetup: Record "Storage Setup ori"; var Connector: Interface "Storage Connector ori"; StoragePath: Text; SourceTarget: Enum "Storage Attachment Target ori"; SourceSystemId: Guid; FromStorage: Boolean; var SourceFileName: Text): Boolean
     var
+        Reader: Codeunit "Storage Request Reader ori";
         SourceEntryNo: Integer;
         SourceLineNo: Integer;
     begin
         SourceFileName := '';
         if FromStorage then begin
             if IsStorageFileLinked(StorageSetup."Code", StoragePath) then begin
-                RespondPathAlreadyLinked(Argument, StorageSetup."Code", StoragePath);
+                if AddOrphanLinkError(Argument, StorageSetup."Code", StoragePath, 'path') then
+                    Reader.RespondIfErrors(Argument)
+                else
+                    RespondPathAlreadyLinked(Argument, StorageSetup."Code", StoragePath);
                 exit(false);
             end;
             Connector.GetFile(StorageSetup, StoragePath, TempBlob);
@@ -1514,12 +1523,37 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     /// <summary>Tells whether a storage file backs an attachment, so it must not be deleted directly.</summary>
     /// <param name="StorageCode">The storage connection that holds the file.</param>
     /// <param name="Path">The storage path.</param>
-    /// <returns>True when an attachment link points at the file.</returns>
+    /// <returns>True when an attachment link points at the file, or may point at it because the connection of the link no longer exists.</returns>
     procedure IsStorageFileLinked(StorageCode: Code[20]; Path: Text): Boolean
     var
         Link: Record "Storage Attachment Link ori";
+        OrphanCode: Code[20];
     begin
-        exit(FindLinkedStorageFile(StorageCode, Path, Link));
+        if FindLinkedStorageFile(StorageCode, Path, Link) then
+            exit(true);
+        exit(FindOrphanLink(StorageCode, Path, OrphanCode));
+    end;
+
+    /// <summary>
+    /// Collects a refusal when a file may back an attachment whose storage connection no longer exists.
+    /// A link to an existing connection wins: the caller then keeps its own answer for linked files.
+    /// </summary>
+    /// <param name="Argument">The argument collecting the refusal.</param>
+    /// <param name="StorageCode">The storage connection of the request.</param>
+    /// <param name="Path">The storage path of the request.</param>
+    /// <param name="ParameterName">The request parameter that holds the path.</param>
+    /// <returns>True when the refusal was added.</returns>
+    internal procedure AddOrphanLinkError(var Argument: Record "Message Argument ori"; StorageCode: Code[20]; Path: Text; ParameterName: Text): Boolean
+    var
+        Link: Record "Storage Attachment Link ori";
+        OrphanCode: Code[20];
+    begin
+        if FindLinkedStorageFile(StorageCode, Path, Link) then
+            exit(false);
+        if not FindOrphanLink(StorageCode, Path, OrphanCode) then
+            exit(false);
+        Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(OrphanLinkErr, Path, OrphanCode), ParameterName, Path, UnlinkedExpectedLbl, StrSubstNo(OrphanLinkNextStepLbl, OrphanCode));
+        exit(true);
     end;
 
     /// <summary>Tells whether any file inside a storage directory backs an attachment.</summary>
@@ -1568,8 +1602,12 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         TempArgument: Record "Message Argument ori" temporary;
         Reader: Codeunit "Storage Request Reader ori";
         LinkTargetPath: Text;
+        OrphanMoveErr: Label 'The file may back an attachment of a storage connection that no longer exists. Nothing was changed.', Comment = 'is-IS=Skráin gæti geymt viðhengi geymslutengingar sem er ekki lengur til. Engu var breytt.';
         MovePathTooLongErr: Label 'The destination path exceeds the attachment link capacity.', Comment = 'is-IS=Áfangaslóðin er lengri en viðhengjatengingin leyfir.';
     begin
+        // The content of a deleted connection may be in this file; its link cannot follow the move.
+        if AddOrphanLinkError(TempArgument, StorageCode, SourcePath, 'sourcePath') then
+            TempArgument.RaiseCollectedErrors("Bifrost Error Code ori"::PreconditionFailed, OrphanMoveErr);
         // Validate every affected link before a direct AL caller can change the first row.
         CheckMovedPath(TempArgument, StorageCode, SourcePath, TargetPath);
         if TempArgument.HasCollectedErrors() then
@@ -1804,7 +1842,9 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         LinkAddress: Text;
     begin
         SelectedSetup.Get(StorageCode);
-        LinkSetup.Get(Link."Storage Code");
+        // A link whose connection was deleted never matches here; see FindOrphanLink.
+        if not LinkSetup.Get(Link."Storage Code") then
+            exit(false);
         if not SameRegisteredAccount(SelectedSetup, LinkSetup) then
             exit(false);
         SelectedAddress := RequestMgt.CombinedPath(SelectedSetup."Base Path", Path);
@@ -1816,6 +1856,48 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         if SelectedAddress = '' then
             exit(LinkAddress <> '');
         exit(RequestMgt.PathsEqual(CopyStr(LinkAddress, 1, StrLen(SelectedAddress) + 1), SelectedAddress + '/', true));
+    end;
+
+    /// <summary>
+    /// Finds a link to a deleted connection that may point at a file of the selected connection. The account and base path
+    /// of the deleted connection are unknown. On the same account the full path of its file is that base path plus the link
+    /// path, so only a full path that equals the link path or ends with "/" plus the link path can be that file.
+    /// Mock content is separate for each connection code, so a Mock connection never reaches the file of another one.
+    /// </summary>
+    local procedure FindOrphanLink(StorageCode: Code[20]; Path: Text; var OrphanCode: Code[20]): Boolean
+    var
+        Link: Record "Storage Attachment Link ori";
+        SelectedSetup: Record "Storage Setup ori";
+        LinkSetup: Record "Storage Setup ori";
+        RequestMgt: Codeunit "Storage Request Mgt ori";
+        SelectedAddress: Text;
+    begin
+        OrphanCode := '';
+        if not Link.FindSet() then
+            exit(false);
+        SelectedSetup.Get(StorageCode);
+        if SelectedSetup."Storage Type" = SelectedSetup."Storage Type"::Mock then
+            exit(false);
+        SelectedAddress := RequestMgt.CombinedPath(SelectedSetup."Base Path", Path);
+        repeat
+            if AddressMayBePath(SelectedAddress, RequestMgt.CanonicalPath(Link."Storage Path")) then
+                if not LinkSetup.Get(Link."Storage Code") then begin
+                    OrphanCode := Link."Storage Code";
+                    exit(true);
+                end;
+        until Link.Next() = 0;
+        exit(false);
+    end;
+
+    local procedure AddressMayBePath(Address: Text; LinkPath: Text): Boolean
+    var
+        RequestMgt: Codeunit "Storage Request Mgt ori";
+    begin
+        if (LinkPath = '') or (StrLen(Address) < StrLen(LinkPath)) then
+            exit(false);
+        if StrLen(Address) = StrLen(LinkPath) then
+            exit(RequestMgt.PathsEqual(Address, LinkPath, true));
+        exit(RequestMgt.PathsEqual(CopyStr(Address, StrLen(Address) - StrLen(LinkPath)), '/' + LinkPath, true));
     end;
 
     local procedure RelativeMovedPath(Link: Record "Storage Attachment Link ori"; StorageCode: Code[20]; TargetPath: Text): Text

@@ -30,6 +30,12 @@ codeunit 10035139 "DataExch Def Transfer ori"
         NewCodeManyErr: Label 'newCode can rename only a file with one definition; this file has %1.', Comment = '%1 = count||is-IS=newCode getur aðeins endurnefnt skrá með einni skilgreiningu; þessi skrá hefur %1.';
         NewCodeExpectedLbl: Label 'a file with exactly one DataExchDef element', Comment = 'is-IS=skrá með nákvæmlega einu DataExchDef-staki';
         NewCodeNextStepLbl: Label 'Omit newCode, or install the definitions one file at a time.', Comment = 'is-IS=Slepptu newCode eða settu skilgreiningarnar upp eina skrá í einu.';
+        ColumnFieldErr: Label 'Column %1 of line definition %2 in definition %3 has no value for %4.', Comment = '%1 = column number, %2 = line definition code, %3 = definition code, %4 = field captions||is-IS=Dálkur %1 í línuskilgreiningu %2 í skilgreiningu %3 hefur ekkert gildi fyrir %4.';
+        ColumnFieldNextStepLbl: Label 'Set %1 on that DataExchColumnDef element and send the file again.', Comment = '%1 = XML attribute names||is-IS=Settu %1 á það DataExchColumnDef-stak og sendu skrána aftur.';
+        CultureExpectedLbl: Label 'a culture name such as en-US', Comment = 'is-IS=heiti menningarsvæðis, t.d. en-US';
+        DataFormatExpectedLbl: Label 'a data format for the data type of the column, such as yyyy-MM-dd for a date', Comment = 'is-IS=gagnasnið fyrir gagnategund dálksins, t.d. yyyy-MM-dd fyrir dagsetningu';
+        LengthExpectedLbl: Label 'a length greater than 0', Comment = 'is-IS=lengd stærri en 0';
+        ColumnReferenceTok: Label '%1/%2/%3', Locked = true;
 
     /// <summary>
     /// Runs <c>DataExchange.Definition.Import</c>: reads the XML from storage, inline content or an upload,
@@ -210,7 +216,94 @@ codeunit 10035139 "DataExch Def Transfer ori"
                 if (not Overwrite) and DataExchDef.Get(Code) then
                     Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(ExistsErr, Code), 'overwrite', Code, ExistsExpectedLbl, ExistsNextStepLbl);
             end;
+            CheckColumnFields(Argument, Definition, Code, SourceParameter);
         end;
+    end;
+
+    /// <summary>
+    /// Refuses every column that lacks a value the insert of <c>Data Exch. Column Def</c> requires. The rule is the one of
+    /// its <c>ValidateRec</c>, applied to the XML values because the base procedures need the definition to be written first.
+    /// A value that cannot be read at all is left to the XMLport.
+    /// </summary>
+    local procedure CheckColumnFields(var Argument: Record "Message Argument ori"; Definition: XmlNode; DefCode: Text; SourceParameter: Text)
+    var
+        DataExchDef: Record "Data Exch. Def";
+        LineDefs: XmlNodeList;
+        Columns: XmlNodeList;
+        LineDef: XmlNode;
+        Column: XmlNode;
+    begin
+        if AttributeText(Definition, 'Type') <> '' then
+            if not Evaluate(DataExchDef.Type, AttributeText(Definition, 'Type'), 9) then
+                exit;
+        if AttributeText(Definition, 'FileType') <> '' then
+            if not Evaluate(DataExchDef."File Type", AttributeText(Definition, 'FileType'), 9) then
+                exit;
+        Definition.SelectNodes('DataExchLineDef', LineDefs);
+        foreach LineDef in LineDefs do begin
+            LineDef.SelectNodes('DataExchColumnDef', Columns);
+            foreach Column in Columns do
+                CheckColumn(Argument, DataExchDef, Column, DefCode, AttributeText(LineDef, 'Code'), SourceParameter);
+        end;
+    end;
+
+    local procedure CheckColumn(var Argument: Record "Message Argument ori"; DataExchDef: Record "Data Exch. Def"; Column: XmlNode; DefCode: Text; LineDefCode: Text; SourceParameter: Text)
+    var
+        ColumnDef: Record "Data Exch. Column Def";
+        Captions: Text;
+        Attributes: Text;
+        Expected: Text;
+        ColumnLength: Integer;
+        PaymentExport: Boolean;
+        Structured: Boolean;
+    begin
+        if AttributeText(Column, 'DataType') <> '' then
+            if not Evaluate(ColumnDef."Data Type", AttributeText(Column, 'DataType'), 9) then
+                exit;
+        if AttributeText(Column, 'Length') <> '' then
+            if not Evaluate(ColumnLength, AttributeText(Column, 'Length'), 9) then
+                exit;
+        PaymentExport := DataExchDef.Type = DataExchDef.Type::"Payment Export";
+        Structured := DataExchDef."File Type" in [DataExchDef."File Type"::Xml, DataExchDef."File Type"::Json];
+
+        if (DataExchDef."File Type" = DataExchDef."File Type"::"Fixed Text") and (ColumnLength = 0) then
+            AddMissingField(Captions, Attributes, Expected, ColumnDef.FieldCaption(Length), 'Length', LengthExpectedLbl);
+        if not Structured and (AttributeText(Column, 'DataFormat') = '') then
+            if ((ColumnDef."Data Type" = ColumnDef."Data Type"::Date) and not PaymentExport) or
+               (not (ColumnDef."Data Type" in [ColumnDef."Data Type"::Text, ColumnDef."Data Type"::Date]) and PaymentExport)
+            then
+                AddMissingField(Captions, Attributes, Expected, ColumnDef.FieldCaption("Data Format"), 'DataFormat', DataFormatExpectedLbl);
+        if not Structured and not PaymentExport and (ColumnDef."Data Type" <> ColumnDef."Data Type"::Text) and (AttributeText(Column, 'DataFormattingCulture') = '') then
+            AddMissingField(Captions, Attributes, Expected, ColumnDef.FieldCaption("Data Formatting Culture"), 'DataFormattingCulture', CultureExpectedLbl);
+
+        if Captions <> '' then
+            Argument.AddError(
+                "Bifrost Error Code ori"::InvalidParameter,
+                StrSubstNo(ColumnFieldErr, AttributeText(Column, 'ColumnNo'), LineDefCode, DefCode, Captions),
+                SourceParameter,
+                StrSubstNo(ColumnReferenceTok, DefCode, LineDefCode, AttributeText(Column, 'ColumnNo')),
+                Expected,
+                StrSubstNo(ColumnFieldNextStepLbl, Attributes));
+    end;
+
+    local procedure AddMissingField(var Captions: Text; var Attributes: Text; var Expected: Text; Caption: Text; AttributeName: Text; ExpectedValue: Text)
+    begin
+        if Captions <> '' then begin
+            Captions += ', ';
+            Attributes += ', ';
+            Expected += '; ';
+        end;
+        Captions += Caption;
+        Attributes += AttributeName;
+        Expected += ExpectedValue;
+    end;
+
+    local procedure AttributeText(Node: XmlNode; AttributeName: Text): Text
+    var
+        Attribute: XmlAttribute;
+    begin
+        if Node.AsXmlElement().Attributes().Get(AttributeName, Attribute) then
+            exit(Attribute.Value());
     end;
 
     [TryFunction]
