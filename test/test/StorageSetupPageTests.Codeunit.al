@@ -18,6 +18,7 @@ codeunit 96207 "Storage Setup Page Tests"
         LibraryAssert: Codeunit System.TestLibraries.Utilities."Library Assert";
         MockCodeTok: Label 'BIFTS-SETUP', Locked = true;
         ExpectedConnectionMessage: Text;
+        ExpectedPurgeMessage: Text;
 
     [Test]
     procedure AttachmentsSetupPage_Opens_ListsStorageConnections()
@@ -126,20 +127,30 @@ codeunit 96207 "Storage Setup Page Tests"
     [Test]
     [HandlerFunctions('PurgedMessageHandler')]
     procedure PurgeAction_OnSetupPage_PurgesAndInformsTheUser()
+    begin
+        // [SCENARIO] The page action wires the purge codeunit up and reports the result in either language.
+        Initialize();
+        AssertPurgeAction(1033, 'Purged 1 upload session(s) and 1 chunk(s).');
+        AssertPurgeAction(1039, 'Hreinsaði 1 upphleðslulotu/-lotur og 1 búta.');
+    end;
+
+    local procedure AssertPurgeAction(LanguageId: Integer; ExpectedMessage: Text)
     var
         UploadSession: Record "Storage Upload Session ori";
         AttachmentsSetup: TestPage "Attachments Setup ori";
+        SavedLanguageId: Integer;
     begin
-        // [SCENARIO] The page action wires the purge codeunit up and reports the result.
-        Initialize();
-
         // [GIVEN] An abandoned session with one chunk
         InsertAbandonedUpload(1);
+        ExpectedPurgeMessage := ExpectedMessage;
+        SavedLanguageId := GlobalLanguage();
+        GlobalLanguage(LanguageId);
 
         // [WHEN] The purge action is invoked from the setup page
         AttachmentsSetup.OpenView();
         AttachmentsSetup.PurgeUploadSessions.Invoke();
         AttachmentsSetup.Close();
+        GlobalLanguage(SavedLanguageId);
 
         // [THEN] The session is gone (the message text is asserted in the handler)
         LibraryAssert.IsTrue(UploadSession.IsEmpty(), 'The abandoned session should have been purged.');
@@ -278,6 +289,6 @@ codeunit 96207 "Storage Setup Page Tests"
     [MessageHandler]
     procedure PurgedMessageHandler(Msg: Text[1024])
     begin
-        LibraryAssert.IsTrue(Msg.Contains('Purged'), 'The purge action should report what it removed.');
+        LibraryAssert.AreEqual(ExpectedPurgeMessage, Msg, 'The purge action should report what it removed.');
     end;
 }

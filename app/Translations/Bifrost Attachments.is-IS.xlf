@@ -2723,8 +2723,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 242875302 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Brings an offloaded or storage-linked attachment back into the Business Central database. Preserves pre-existing and legacy storage files; deletes only files created by that attachment.</source>
-          <target>Færir viðhengi sem hefur verið flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Færir viðhengi sem hefur verið flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</note>
+          <target>Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Restore Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 555252258 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">

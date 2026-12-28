@@ -30,6 +30,10 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Added
 - Test codeunit 96251 `Storage Permission 314 ori`: one named dispatcher test per guarded type, eight separate Data Exchange table omissions, restored-right retries, unchanged fixture and byte checks, open upload and unknown-id cases, and read/write refusals in 1033 and 1039.
 - Test permission set 96251 `Storage314 NoSet ori` isolates Storage Setup read without changing shipped permission sets.
+## [Unreleased] — #318
+
+- Tests: storage tests that expected English text now check the message in English (1033) and Icelandic (1039).
+- The Icelandic selection text of `Storage.Attachment.Restore` is shortened to fit the 200-character limit.
 
 ## [Unreleased] — #316, #315
 
