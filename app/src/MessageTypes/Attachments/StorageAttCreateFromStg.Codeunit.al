@@ -149,12 +149,15 @@ codeunit 10035204 "Storage Att. CreateFromStg ori" implements "Msg Interface ori
 
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
+        Reader: Codeunit "Storage Request Reader ori";
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
         RequestMgt: Codeunit "Storage Request Mgt ori";
         ResultData: JsonObject;
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Storage Setup ori", false) then
+            exit;
         if AttachmentMgt.CreateFromStaging(Argument, ResultData) then
             RequestMgt.RespondSuccess(Argument, ResultData);
     end;

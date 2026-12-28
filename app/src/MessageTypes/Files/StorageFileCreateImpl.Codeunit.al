@@ -161,6 +161,8 @@ codeunit 10035176 "Storage File Create Impl ori" implements "Msg Interface ori",
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
         RequestJson := Argument.GetRequestJson();
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Storage Setup ori", false) then
+            exit;
         RequestMgt.ReadSetup(Argument, RequestJson, StorageSetup, Connector);
         Reader.ReadPath(Argument, RequestJson, 'path', true, Path);
         Reader.ReadBase64Content(Argument, RequestJson, 'contentBase64', true, TempBlob);

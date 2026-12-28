@@ -9,6 +9,14 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Fixed
 - A user without any permission set of this app can use the generic `Data.Records.*` types on other tables again. Foundation raises the data guard events in the caller's session, and codeunit 10035195 `Storage Data Restriction ori` needed an execute right that user does not have, so the whole call failed. The codeunit now has `InherentPermissions = X` and `InherentEntitlements = X`. Permission sets do not change, and the same tables and fields are refused as before.
 - Tests (test app): codeunit 96277 `Storage Guard Rights 321 ori` and permission set 96297 `Att321 Reader ori`. One test fails when a codeunit of this app with an automatic subscriber on `Message Argument ori` lacks the two properties.
+## [Unreleased] — #314
+
+- Storage operations and the Data Exchange definition/type/entry lists check effective table permissions at the public dispatcher boundary. A missing right returns `PermissionDenied` with an actionable `nextStep` before reading or changing data. Callers that matched the former platform `BusinessCentralError` for missing Storage Setup read must handle `PermissionDenied` instead.
+- Upload.Begin checks setup read only when `storageCode` is given; Upload.Commit checks it after own-session and ready-state validation. Open upload operations and `IsEnabled` stay as designed. Restore also checks link write before delegation. The errors chapters name these refusals.
+
+### Added
+- Test codeunit 96251 `Storage Permission 314 ori`: one named dispatcher test per guarded type, eight separate Data Exchange table omissions, restored-right retries, unchanged fixture and byte checks, open upload and unknown-id cases, and read/write refusals in 1033 and 1039.
+- Test permission set 96251 `Storage314 NoSet ori` isolates Storage Setup read without changing shipped permission sets.
 
 ## [Unreleased] — #315
 
