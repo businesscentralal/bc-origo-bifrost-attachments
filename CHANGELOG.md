@@ -11,6 +11,12 @@ Business Central release versioning (`major.minor.build.revision`).
 - A line run before this upgrade was not recorded, so it can run once more.
 - New internal table 10035142 `DataExch Entry Line ori`, removed with the entry by `DataExchange.Entry.Delete` and by retention. No upgrade code.
 
+## [Unreleased] — #317
+
+### Fixed
+- `Storage.Attachment.CreateForRecord`, `Storage.Upload.CommitToRecord` and `Storage.Attachment.CreateFromStaging` (target DocumentAttachment) refuse content that is not a readable image under an image file name with `InvalidParameterFormat`, naming the parameter and a next step, instead of the raw platform error. Nothing is written; the upload session stays open and the staging row is kept. The extensions are those for which the platform import loads the content (png, jpg, jpeg, gif, bmp, tif, tiff, ico, wmf, emf and their other image aliases such as jfif and dib; webp only on Business Central 28, where the import refuses it). Requests that succeed today are unchanged.
+- Tests (test app): codeunit 96296 `Storage Image Content 317 ori`.
+
 ## [Unreleased] — #329
 
 ### Fixed
