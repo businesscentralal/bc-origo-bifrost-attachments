@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #329
+
+### Fixed
+- A storage connection that attachments keep their content in cannot be deleted, and its code cannot be changed. The message gives the number of attachments and says to restore or delete them first; for a disabled connection it also says to enable it. Before, one ordinary confirmation deleted the connection, and on a Mock connection the content too.
+- An attachment link whose connection no longer exists no longer stops `Storage.File.Create`, `Copy`, `Move`, `Delete` and `Storage.Directory.Delete` on other connections. A Mock connection skips such links. Another connection refuses a write, delete, move or link with `PreconditionFailed` and a `nextStep` only when the full path of the file equals the link path or ends with `/` plus it, because the file can then be the only copy of the attachment.
+- No new product object IDs. Tests (test app): codeunit 96252 `Storage Orphan Links 329 ori` and permission set 96252 `Att329 SetupOnly ori`.
+
 ## [Unreleased] — #321
 
 ### Fixed

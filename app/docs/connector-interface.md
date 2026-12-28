@@ -62,7 +62,8 @@ The product app includes `Storage Type ori::Mock` behind the same connector inte
 It stores files and directories in company-local `Storage Mock Entry ori` rows, isolated
 by storage code and canonical base path. It needs no file account or credentials and
 makes no HTTP call. Use it for self-seeded verification; it does not certify any external
-provider. Deleting the connection removes its Mock rows. The existing test extension
+provider. Deleting the connection removes its Mock rows. A connection that
+attachments keep their content in cannot be deleted or renamed. The existing test extension
 keeps its independent `Test Mock` fault-injection backend.
 
 The storage-type selector is hidden when only External File Storage and Mock are
