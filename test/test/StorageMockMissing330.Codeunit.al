@@ -154,9 +154,9 @@ codeunit 96253 "Storage Mock Missing 330 ori"
             AssertCode(MessageType::"Storage.Directory.Delete", PathRequest(FolderPathTok), 'PreconditionFailed', LanguageId);
             AssertCode(MessageType::"Storage.File.Copy", TransferRequest('Xmissing.txt', SourcePathTok), 'PreconditionFailed', LanguageId);
             AssertCode(MessageType::"Storage.File.Move", TransferRequest('Xmissing.txt', SourcePathTok), 'PreconditionFailed', LanguageId);
-            AssertCode(MessageType::"Storage.File.Delete", PathRequest(TooLongPath), 'BusinessCentralError', LanguageId);
-            AssertCode(MessageType::"Storage.File.Copy", TransferRequest(TooLongPath, TargetPathTok), 'BusinessCentralError', LanguageId);
-            AssertCode(MessageType::"Storage.File.Move", TransferRequest(TooLongPath, TargetPathTok), 'BusinessCentralError', LanguageId);
+            AssertRaised(MessageType::"Storage.File.Delete", PathRequest(TooLongPath), TooLongError(LanguageId), LanguageId);
+            AssertRaised(MessageType::"Storage.File.Copy", TransferRequest(TooLongPath, TargetPathTok), TooLongError(LanguageId), LanguageId);
+            AssertRaised(MessageType::"Storage.File.Move", TransferRequest(TooLongPath, TargetPathTok), TooLongError(LanguageId), LanguageId);
             AssertCode(MessageType::"Storage.Directory.Delete", PathRequest(TooLongPath), 'BusinessCentralError', LanguageId);
         end;
         LibraryAssert.IsTrue(EntryExists(MessageType::"Storage.File.Exists", FilePathTok), 'The file in the folder must be unchanged.');
@@ -185,7 +185,7 @@ codeunit 96253 "Storage Mock Missing 330 ori"
         LibraryAssert.AreEqual(WriteCalls, MockState.GetWriteCalls(), 'A missing source must not reach the move of the connector.');
         // [WHEN] The check of the source fails. [THEN] The connector decides: missing stays an error, existing is moved.
         PlatformFake.SetFailExistencePath(SourcePathTok);
-        AssertCode(MessageType::"Storage.File.Move", TransferRequest(SourcePathTok, TargetPathTok), 'BusinessCentralError', 1033);
+        AssertRaised(MessageType::"Storage.File.Move", TransferRequest(SourcePathTok, TargetPathTok), 'Response Code: 404', 1033);
         PutFile(SourcePathTok);
         AssertSuccess(Execute(MessageType::"Storage.File.Move", TransferRequest(SourcePathTok, TargetPathTok), 1033));
         PlatformFake.SetFailExistencePath('');
@@ -269,6 +269,22 @@ codeunit 96253 "Storage Mock Missing 330 ori"
         Response := Execute(MessageType, Request, LanguageId);
         LibraryAssert.AreEqual('Error', ReadText(Response, 'status'), Format(MessageType) + ' must be refused.');
         LibraryAssert.AreEqual(ExpectedCode, ReadText(Response, 'code'), Format(MessageType) + ': ' + ReadText(Response, 'error'));
+    end;
+
+    /// <summary>A connector error during the operation is raised to the caller, so that the whole call rolls back.</summary>
+    local procedure AssertRaised(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedError: Text; LanguageId: Integer)
+    begin
+        Commit();
+        asserterror Execute(MessageType, Request, LanguageId);
+        LibraryAssert.IsTrue(GetLastErrorText().Contains(ExpectedError), Format(MessageType) + ' must raise the connector error: ' + GetLastErrorText());
+        ClearLastError();
+    end;
+
+    local procedure TooLongError(LanguageId: Integer): Text
+    begin
+        if LanguageId = 1039 then
+            exit('Slóð prófunargeymslu er ógild eða lengri en 250 stafir.');
+        exit('The Mock storage path is invalid or longer than 250 characters.');
     end;
 
     local procedure AssertSuccess(Response: JsonObject)
