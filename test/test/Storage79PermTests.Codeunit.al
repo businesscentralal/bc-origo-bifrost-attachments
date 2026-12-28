@@ -78,6 +78,8 @@ codeunit 96218 "Storage 79 Perm Tests ori"
     procedure Scenario_AC02_MissingSetupInsert_LeavesNoRow()
     var
         StorageSetup: Record "Storage Setup ori";
+        SavedLanguageId: Integer;
+        EnglishErrorCode: Text;
     begin
         // Story79 AC02 | Time: independent of WorkDate | Risk: actual I permission.
         Initialize();
@@ -85,8 +87,15 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         AssertReadOnlySetup();
         StorageSetup.Init();
         StorageSetup.Code := 'X79-DENIED';
+        SavedLanguageId := GlobalLanguage();
+        GlobalLanguage(1033);
         asserterror StorageSetup.Insert(true);
         AssertPlatformPermissionError();
+        EnglishErrorCode := GetLastErrorCode();
+        GlobalLanguage(1039);
+        asserterror StorageSetup.Insert(true);
+        LibraryAssert.AreEqual(EnglishErrorCode, GetLastErrorCode(), 'The Icelandic session must be refused for the same reason.');
+        GlobalLanguage(SavedLanguageId);
         Observe();
         Clear(StorageSetup);
         StorageSetup.ReadIsolation := IsolationLevel::ReadCommitted;
@@ -99,6 +108,8 @@ codeunit 96218 "Storage 79 Perm Tests ori"
     procedure Scenario_AC02_MissingSetupModify_PreservesRow()
     var
         StorageSetup: Record "Storage Setup ori";
+        SavedLanguageId: Integer;
+        EnglishErrorCode: Text;
     begin
         // Story79 AC02 | Time: independent of WorkDate | Risk: actual M permission.
         Initialize();
@@ -107,8 +118,15 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         StorageSetup.Get(StorageCode);
         StorageSetup.Description := 'X79 forbidden modification';
         StorageSetup.Enabled := false;
+        SavedLanguageId := GlobalLanguage();
+        GlobalLanguage(1033);
         asserterror StorageSetup.Modify(true);
         AssertPlatformPermissionError();
+        EnglishErrorCode := GetLastErrorCode();
+        GlobalLanguage(1039);
+        asserterror StorageSetup.Modify(true);
+        LibraryAssert.AreEqual(EnglishErrorCode, GetLastErrorCode(), 'The Icelandic session must be refused for the same reason.');
+        GlobalLanguage(SavedLanguageId);
         Observe();
         AssertSetupUnchanged();
     end;
@@ -118,14 +136,23 @@ codeunit 96218 "Storage 79 Perm Tests ori"
     procedure Scenario_AC02_MissingSetupDelete_PreservesRow()
     var
         StorageSetup: Record "Storage Setup ori";
+        SavedLanguageId: Integer;
+        EnglishErrorCode: Text;
     begin
         // Story79 AC02 | Time: independent of WorkDate | Risk: actual D permission.
         Initialize();
         LowerActor('Storage79 Setup ori');
         AssertReadOnlySetup();
         StorageSetup.Get(StorageCode);
+        SavedLanguageId := GlobalLanguage();
+        GlobalLanguage(1033);
         asserterror StorageSetup.Delete(true);
         AssertPlatformPermissionError();
+        EnglishErrorCode := GetLastErrorCode();
+        GlobalLanguage(1039);
+        asserterror StorageSetup.Delete(true);
+        LibraryAssert.AreEqual(EnglishErrorCode, GetLastErrorCode(), 'The Icelandic session must be refused for the same reason.');
+        GlobalLanguage(SavedLanguageId);
         Observe();
         AssertSetupUnchanged();
     end;
