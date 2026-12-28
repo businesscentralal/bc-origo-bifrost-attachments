@@ -38,12 +38,17 @@ codeunit 96252 "Storage Orphan Links 329 ori"
         CreateMockSetup(LinkedCodeTok);
         CreateLinkedFile(LinkedCodeTok, FilePathTok);
         CreateLinkedFile(LinkedCodeTok, 'Xdir/Xsecond.txt');
+        // [GIVEN] An attachment on another connection, which must not be counted.
+        CreateMockSetup(OtherCodeTok);
+        CreateLinkedFile(OtherCodeTok, 'Xdir/Xother.txt');
         // [WHEN] The connection is deleted.
         English := DeleteError(1033);
         Icelandic := DeleteError(1039);
         // [THEN] The message names the connection, the number of attachments and the way out, in the user's language.
         AssertInUseText(English, 2);
         AssertInUseText(Icelandic, 2);
+        AssertInUseWording(English, 1033);
+        AssertInUseWording(Icelandic, 1039);
         LibraryAssert.AreNotEqual(English, Icelandic, 'The message must be translated.');
         // [THEN] The connection, both links and the content are unchanged.
         AssertConnectionUnchanged(2);
@@ -68,6 +73,7 @@ codeunit 96252 "Storage Orphan Links 329 ori"
             EnabledText := DeleteError(LanguageId);
             SetEnabled(StorageSetup, false);
             DisabledText := DeleteError(LanguageId);
+            AssertInUseText(DisabledText, 1);
             LibraryAssert.IsTrue(DisabledText.StartsWith(EnabledText + ' '), 'The disabled connection must give the same message with an addition: ' + DisabledText);
         end;
         SetEnabled(StorageSetup, true);
@@ -354,6 +360,8 @@ codeunit 96252 "Storage Orphan Links 329 ori"
         Initialize();
         CreateMockSetup(LinkedCodeTok);
         CreateLinkedFile(LinkedCodeTok, FilePathTok);
+        CreateMockSetup(OtherCodeTok);
+        CreateLinkedFile(OtherCodeTok, 'Xdir/Xother.txt');
         Commit();
         PreviousLanguage := GlobalLanguage();
         foreach LanguageId in Languages() do begin
@@ -364,6 +372,7 @@ codeunit 96252 "Storage Orphan Links 329 ori"
             RenameText[Index] := GetLastErrorText();
             GlobalLanguage(PreviousLanguage);
             AssertInUseText(RenameText[Index], 1);
+            AssertInUseWording(RenameText[Index], LanguageId);
         end;
         LibraryAssert.AreNotEqual(RenameText[1], RenameText[2], 'The message must be translated.');
         LibraryAssert.AreNotEqual(DeleteError(1033), RenameText[1], 'The rename has its own message.');
@@ -534,7 +543,21 @@ codeunit 96252 "Storage Orphan Links 329 ori"
     begin
         LibraryAssert.IsTrue(ErrorText.Contains('"' + LinkedCodeTok + '"'), 'The message must name the connection: ' + ErrorText);
         LibraryAssert.IsTrue(ErrorText.Contains(': ' + Format(ExpectedCount) + '.'), 'The message must give the number of attachments: ' + ErrorText);
-        LibraryAssert.IsTrue(ErrorText.Contains('Storage.Attachment.Restore'), 'The message must say how to restore: ' + ErrorText);
+        // A person on the page cannot run a message type, so the text names none.
+        LibraryAssert.IsFalse(ErrorText.Contains('Storage.'), 'The page message must not name a message type: ' + ErrorText);
+    end;
+
+    local procedure AssertInUseWording(ErrorText: Text; LanguageId: Integer)
+    var
+        EnglishWayOutTok: Label 'Restore or delete these attachments first. An approved assistant can restore them.', Locked = true;
+        IcelandicWayOutTok: Label 'Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.', Locked = true;
+        WayOut: Text;
+    begin
+        if LanguageId = 1039 then
+            WayOut := IcelandicWayOutTok
+        else
+            WayOut := EnglishWayOutTok;
+        LibraryAssert.IsTrue(ErrorText.Contains(WayOut), 'The message must say what the person can do: ' + ErrorText);
     end;
 
     local procedure AssertConnectionUnchanged(ExpectedLinks: Integer)

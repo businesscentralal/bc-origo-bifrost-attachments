@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #334
+
+### Changed
+- The refusal to delete a storage connection, or to change its code, while attachments keep their content in it no longer names a message type, which a person cannot run from the Storage Setup page. It gives the number of attachments and says to restore or delete them first, and that an approved assistant can restore them. No new object IDs.
+
 ## [Unreleased] — #317
 
 ### Fixed
