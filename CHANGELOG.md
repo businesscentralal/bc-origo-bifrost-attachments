@@ -4,6 +4,14 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #330
+
+### Fixed
+- On a Mock connection, `Storage.File.Delete`, `Storage.File.Copy` and `Storage.Directory.Delete` of a file or folder that does not exist now give the same `RecordNotFound` answer as `Storage.File.Get`, in English and Icelandic, instead of an untranslated `BusinessCentralError` about an internal table.
+- `Storage.File.Move` answers a missing source with `RecordNotFound` on `sourcePath` for every storage type, before any attachment link changes. This costs one more read-only call to the provider per move. An error raised by the provider during the move still rolls everything back.
+- The errors and notes chapters of `Storage.File.Move` name this refusal.
+- Tests (test app): codeunit 96253 `Storage Mock Missing 330 ori`; the platform fake 96239 can reject the existence check of one path. No new product object IDs.
+
 ## [Unreleased] — #321
 
 ### Fixed

@@ -14,6 +14,7 @@ codeunit 96239 "Storage Platform Fake ori" implements "External File Storage Con
         IncompleteListing: Boolean;
         ListingCalls: Integer;
         FailExistenceCheck: Boolean;
+        FailExistencePath: Text;
 
     /// <summary>Simulates a provider that never reaches the end of its listing.</summary>
     procedure SetIncompleteListing(Value: Boolean)
@@ -40,6 +41,13 @@ codeunit 96239 "Storage Platform Fake ori" implements "External File Storage Con
     procedure SetFailExistenceCheck(NewFailExistenceCheck: Boolean)
     begin
         FailExistenceCheck := NewFailExistenceCheck;
+    end;
+
+    /// <summary>Rejects the existence check of one path only, so a transfer can pass its destination check.</summary>
+    /// <param name="NewFailExistencePath">Connector-relative path to reject; empty rejects none.</param>
+    procedure SetFailExistencePath(NewFailExistencePath: Text)
+    begin
+        FailExistencePath := NewFailExistencePath;
     end;
 
     /// <summary>Lists the account's immediate files through the instrumented in-memory backend.</summary>
@@ -116,7 +124,7 @@ codeunit 96239 "Storage Platform Fake ori" implements "External File Storage Con
         Mock: Codeunit "Storage Mock Impl";
         InjectedExistenceErr: Label 'Injected platform existence failure.', Locked = true;
     begin
-        if FailExistenceCheck then
+        if FailExistenceCheck or ((FailExistencePath <> '') and (Path = FailExistencePath)) then
             Error(InjectedExistenceErr);
         exit(Mock.FileExists(AccountSetup(AccountId), ProviderPath(Path)));
     end;

@@ -634,6 +634,8 @@ codeunit 10035193 "Storage Request Mgt ori"
             exit;
         end;
         if WritesInTransaction(Connector) then begin
+            if RespondIfMissing(Argument, StorageSetup, Connector, Path, 'path', Enum::"Ext. File Storage File Type"::File) then
+                exit;
             Connector.DeleteFile(StorageSetup, Path);
             RespondPath(Argument, Path);
             exit;
@@ -689,6 +691,8 @@ codeunit 10035193 "Storage Request Mgt ori"
             exit;
         end;
         if WritesInTransaction(Connector) then begin
+            if RespondIfMissing(Argument, StorageSetup, Connector, Path, 'path', Enum::"Ext. File Storage File Type"::Directory) then
+                exit;
             Connector.DeleteDirectory(StorageSetup, Path);
             RespondPath(Argument, Path);
             exit;
@@ -714,6 +718,8 @@ codeunit 10035193 "Storage Request Mgt ori"
         if not CheckUnlinkedDestination(Argument, StorageSetup.Code, TargetPath, 'targetPath') then
             exit;
         if WritesInTransaction(Connector) then begin
+            if RespondIfMissing(Argument, StorageSetup, Connector, SourcePath, 'sourcePath', Enum::"Ext. File Storage File Type"::File) then
+                exit;
             Connector.CopyFile(StorageSetup, SourcePath, TargetPath);
             RespondTransfer(Argument, SourcePath, TargetPath);
             exit;
@@ -756,6 +762,9 @@ codeunit 10035193 "Storage Request Mgt ori"
             Reader.RespondIfErrors(Argument);
             exit;
         end;
+        // A raised connector error would name internal tables, so a missing source is answered before any link changes.
+        if RespondIfMissing(Argument, StorageSetup, Connector, SourcePath, 'sourcePath', Enum::"Ext. File Storage File Type"::File) then
+            exit;
         // Database changes first; a raised connector error rolls them back with the message.
         // Do not catch that error and turn it into a successful transaction after changing links.
         AttachmentMgt.UpdateMovedStorageFile(StorageSetup."Code", SourcePath, TargetPath);
@@ -785,6 +794,22 @@ codeunit 10035193 "Storage Request Mgt ori"
         if not CheckOperationPath(Argument, StorageSetup, 'path', Path, true) then
             exit;
         RunExists(Argument, StorageSetup, Connector, Enum::"Ext. File Storage File Type"::Directory, Path);
+    end;
+
+    /// <summary>
+    /// Answers RecordNotFound when the entry is known to be missing. Needed before an operation that must not run inside a
+    /// TryFunction. When the check itself fails, nothing is answered and the operation decides the outcome.
+    /// </summary>
+    local procedure RespondIfMissing(var Argument: Record "Message Argument ori"; StorageSetup: Record "Storage Setup ori"; Connector: Interface "Storage Connector ori"; Path: Text; ParameterName: Text; EntryType: Enum "Ext. File Storage File Type"): Boolean
+    var
+        Exists: Boolean;
+    begin
+        if not TryExists(StorageSetup, Connector, EntryType, Path, Exists) then
+            exit(false);
+        if Exists then
+            exit(false);
+        RespondStorageFailure(Argument, StorageSetup, Connector, Path, ParameterName, EntryType);
+        exit(true);
     end;
 
     local procedure CheckOperationPath(var Argument: Record "Message Argument ori"; StorageSetup: Record "Storage Setup ori"; ParameterName: Text; var Path: Text; AllowRoot: Boolean): Boolean
