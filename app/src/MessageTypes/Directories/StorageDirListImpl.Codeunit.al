@@ -160,6 +160,8 @@ codeunit 10035174 "Storage Dir List Impl ori" implements "Msg Interface ori", "M
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
         RequestJson := Argument.GetRequestJson();
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Storage Setup ori", false) then
+            exit;
         RequestMgt.ReadSetup(Argument, RequestJson, StorageSetup, Connector);
         Reader.ReadPath(Argument, RequestJson, 'path', false, Path);
         if Reader.RespondIfErrors(Argument) then

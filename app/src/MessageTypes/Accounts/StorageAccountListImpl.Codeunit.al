@@ -152,12 +152,15 @@ codeunit 10035150 "Storage Account List Impl ori" implements "Msg Interface ori"
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         StorageSetup: Record "Storage Setup ori";
+        Reader: Codeunit "Storage Request Reader ori";
         RequestMgt: Codeunit "Storage Request Mgt ori";
         DataObject: JsonObject;
         AccountsArray: JsonArray;
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
+        if Reader.RespondIfTablePermissionDenied(Argument, Database::"Storage Setup ori", false) then
+            exit;
         StorageSetup.ReadIsolation := IsolationLevel::ReadCommitted;
         StorageSetup.SetLoadFields("Code", Description, Connector, "Base Path", Enabled);
         if StorageSetup.FindSet() then
