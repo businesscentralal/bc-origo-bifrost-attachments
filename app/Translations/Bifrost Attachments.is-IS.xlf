@@ -382,15 +382,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 3959677966 - NamedType 1330804354" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Storage connection "%1" cannot be deleted because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.</source>
-          <target>Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</note>
+          <source>Storage connection "%1" cannot be deleted because attachments keep their content in it. Number of attachments: %2. Restore or delete these attachments first. An approved assistant can restore them.</source>
+          <target>Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - NamedType ConnectionInUseDeleteErr</note>
         </trans-unit>
         <trans-unit id="Table 3959677966 - NamedType 380054545" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The code of storage connection "%1" cannot be changed because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.</source>
-          <target>Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</note>
+          <source>The code of storage connection "%1" cannot be changed because attachments keep their content in it. Number of attachments: %2. Restore or delete these attachments first. An approved assistant can restore them.</source>
+          <target>Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - NamedType ConnectionInUseRenameErr</note>
         </trans-unit>
         <trans-unit id="Table 3959677966 - NamedType 765969295" size-unit="char" translate="yes" xml:space="preserve">

@@ -11,6 +11,11 @@ Business Central release versioning (`major.minor.build.revision`).
 - A line run before this upgrade was not recorded, so it can run once more.
 - New internal table 10035142 `DataExch Entry Line ori`, removed with the entry by `DataExchange.Entry.Delete` and by retention. No upgrade code.
 
+## [Unreleased] — #334
+
+### Changed
+- The refusal to delete a storage connection, or to change its code, while attachments keep their content in it no longer names a message type, which a person cannot run from the Storage Setup page. It gives the number of attachments and says to restore or delete them first, and that an approved assistant can restore them. No new object IDs.
+
 ## [Unreleased] — #317
 
 ### Fixed
