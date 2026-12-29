@@ -11,6 +11,12 @@ Business Central release versioning (`major.minor.build.revision`).
 - A line run before this upgrade was not recorded, so it can run once more.
 - New internal table 10035142 `DataExch Entry Line ori`, removed with the entry by `DataExchange.Entry.Delete` and by retention. No upgrade code.
 
+## [Unreleased] — #336
+
+### Fixed
+- `Help.Apps.Get` succeeds with Foundation's Read and Full roles, including when asking about Foundation. When Storage Setup cannot be read, Attachments reports not ready and translated administrator guidance, without guessing setup steps or linking to an action. Readable setup answers are unchanged. No new product object IDs or table permissions.
+- Tests: codeunit 96254 `Storage Status Rights 336 ori` and test-only permission set 96254 `Att336 Test ori`.
+
 ## [Unreleased] — #334
 
 ### Changed

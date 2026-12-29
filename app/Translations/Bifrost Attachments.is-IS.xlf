@@ -2781,6 +2781,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Skilgreiningar gagnaskipta eru settar upp sérstaklega fyrir hvert inn- eða útflutningsferli.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType DataExchangeLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 2853324778" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The storage setup cannot be read. An administrator can assign the BIFROST Attach ori permission set.</source>
+          <target>Ekki er hægt að lesa uppsetningu geymslu. Kerfisstjóri getur úthlutað heimildasamstæðunni BIFROST Attach ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að lesa uppsetningu geymslu. Kerfisstjóri getur úthlutað heimildasamstæðunni BIFROST Attach ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType CannotReadSetupLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4271816260 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an offloaded attachment on a record or incoming document from a Foundation staging row and consumes the row.</source>
           <target>Býr til útvistað viðhengi á færslu eða innsendu skjali úr bráðabirgðafærslu í Bifröst-grunni og eyðir færslunni.</target>
