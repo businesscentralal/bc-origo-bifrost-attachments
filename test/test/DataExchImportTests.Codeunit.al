@@ -19,6 +19,8 @@ codeunit 96242 "DataExch Import Tests ori"
     var
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
+        BankStatementError1033Tok: Label 'Data Exchange definition %1 is a Bank Statement Import definition. Bank statements are imported into a bank account reconciliation, not into a generic entry.', Locked = true;
+        BankStatementError1039Tok: Label 'Skilgreining gagnaskipta %1 er skilgreining fyrir innflutning bankayfirlita (Bank Statement Import). Bankayfirlit eru flutt inn í afstemmingu bankareiknings, ekki í almenna færslu.', Locked = true;
 
     [Test]
     procedure AC01_CommitToDataExchange_ParsesWithoutProcessing()
@@ -164,20 +166,103 @@ codeunit 96242 "DataExch Import Tests ori"
     end;
 
     [Test]
-    procedure AC04_BankStatementDefinition_PointsToBankReconciliation()
+    procedure Scenario_AC01_ImportRun_BankStatement_NextStep_1033()
+    begin
+        // [SCENARIO] #338 AC01: the next step names the Web Client reconciliation and a bank connection (1033).
+        Fixture.InitializeStorage();
+        AssertBankStatementNextStep(ImportBankStatement(Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import"), 1033), 'dataExchDefCode', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_ImportRun_BankStatement_NextStep_1039()
+    begin
+        // [SCENARIO] #338 AC02: the same next step in Icelandic (1039).
+        Fixture.InitializeStorage();
+        AssertBankStatementNextStep(ImportBankStatement(Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import"), 1039), 'dataExchDefCode', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC03_ImportRun_BankStatement_RefusalUnchanged()
     var
         Response: JsonObject;
         DefCode: Code[20];
+        LanguageId: Integer;
     begin
-        // [SCENARIO] AC04: a Bank Statement Import definition is refused with a pointer to Finance.BankReconciliation.Create.
+        // [SCENARIO] #338 AC03: code, parameter, error, received and expected are unchanged in 1033 and 1039.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import");
+        foreach LanguageId in BankStatementLanguages() do begin
+            Response := ImportBankStatement(DefCode, LanguageId);
+
+            Fixture.AssertRefusal(Response, 'InvalidParameter', 'dataExchDefCode');
+            LibraryAssert.AreEqual(DefCode, Fixture.ReadText(Response, 'received'), 'AC03 received.');
+            if LanguageId = 1039 then begin
+                LibraryAssert.AreEqual(StrSubstNo(BankStatementError1039Tok, DefCode), Fixture.ReadText(Response, 'error'), 'AC03 error 1039.');
+                LibraryAssert.AreEqual('fyrirliggjandi skilgreining fyrir almennan innflutning (Generic Import) eða launainnflutning (Payroll Import)', Fixture.ReadText(Response, 'expected'), 'AC03 expected 1039.');
+            end else begin
+                LibraryAssert.AreEqual(StrSubstNo(BankStatementError1033Tok, DefCode), Fixture.ReadText(Response, 'error'), 'AC03 error 1033.');
+                LibraryAssert.AreEqual('an existing Generic Import or Payroll Import definition', Fixture.ReadText(Response, 'expected'), 'AC03 expected 1033.');
+            end;
+        end;
+    end;
+
+    [Test]
+    procedure Scenario_AC04_ImportRun_BankStatement_WritesNothing()
+    var
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] #338 AC04: the refused request creates no Data Exch. entry.
         Fixture.InitializeStorage();
         DefCode := Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import");
 
-        Response := ImportInline(DefCode, Fixture.TwoLineCsv(false), false);
+        Fixture.AssertRefusal(ImportBankStatement(DefCode, 1033), 'InvalidParameter', 'dataExchDefCode');
 
-        Fixture.AssertRefusal(Response, 'InvalidParameter', 'dataExchDefCode');
-        LibraryAssert.IsTrue(Fixture.ReadText(Response, 'nextStep').Contains('Finance.BankReconciliation.Create'), 'AC04 names Finance.BankReconciliation.Create.');
         LibraryAssert.AreEqual(0, EntryCount(DefCode), 'AC04 writes nothing.');
+    end;
+
+    [Test]
+    procedure Scenario_AC05_CommitToDataExchange_BankStatement_NextStep()
+    var
+        Session: Record "Storage Upload Session ori";
+        Request: JsonObject;
+        DefCode: Code[20];
+        UploadId: Text;
+        UploadGuid: Guid;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] #338 AC05: a chunked upload gets the same next step and the session stays open.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import");
+        UploadId := BeginAndAppend('ac05.csv', Fixture.TwoLineCsv(false));
+        Evaluate(UploadGuid, UploadId);
+        Request.Add('uploadId', UploadId);
+        Request.Add('dataExchDefCode', DefCode);
+        foreach LanguageId in BankStatementLanguages() do begin
+            AssertBankStatementNextStep(DispatchLocale("Message Type ori"::"Storage.Upload.CommitToDataExchange", Request, LanguageId), 'dataExchDefCode', LanguageId);
+            Session.Get(UploadGuid);
+            LibraryAssert.AreEqual(Session.Status::Open, Session.Status, 'AC05 session stays open.');
+        end;
+    end;
+
+    [Test]
+    procedure Scenario_AC06_EntryProcess_BankStatement_NextStep()
+    var
+        DataExchDef: Record "Data Exch. Def";
+        Request: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] #338 AC06: an entry whose definition became Bank Statement Import gets the same next step.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := Fixture.ReadInt(Fixture.Data(ImportInline(DefCode, Fixture.TwoLineCsv(false), false)), 'entryNo');
+        DataExchDef.Get(DefCode);
+        DataExchDef.Type := DataExchDef.Type::"Bank Statement Import";
+        DataExchDef.Modify();
+        Request.Add('entryNo', EntryNo);
+        foreach LanguageId in BankStatementLanguages() do
+            AssertBankStatementNextStep(DispatchLocale("Message Type ori"::"DataExchange.Entry.Process", Request, LanguageId), 'entryNo', LanguageId);
     end;
 
     [Test]
@@ -449,6 +534,42 @@ codeunit 96242 "DataExch Import Tests ori"
         Evaluate(UploadGuid, UploadId);
         Session.Get(UploadGuid);
         LibraryAssert.AreEqual(Session.Status::Open, Session.Status, 'Session stays open.');
+    end;
+
+    local procedure BankStatementLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure ImportBankStatement(DefCode: Code[20]; LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('contentBase64', Fixture.Encode(Fixture.TwoLineCsv(false)));
+        Request.Add('fileName', 'statement.csv');
+        exit(DispatchLocale("Message Type ori"::"DataExchange.Import.Run", Request, LanguageId));
+    end;
+
+    local procedure DispatchLocale(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer): JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
+    begin
+        exit(Confirmation.Dispatch(Dispatcher, MessageType, Request, LanguageId, false));
+    end;
+
+    local procedure AssertBankStatementNextStep(Response: JsonObject; ParameterName: Text; LanguageId: Integer)
+    var
+        Expected: Text;
+    begin
+        if LanguageId = 1039 then
+            Expected := 'Lestu bankayfirlitsskrána inn í afstemmingu bankareiknings í vefbiðlaranum eða í gegnum bankatengingu.'
+        else
+            Expected := 'Load the bank statement file on the bank account reconciliation in the Web Client, or through a bank connection.';
+        Fixture.AssertRefusal(Response, 'InvalidParameter', ParameterName);
+        LibraryAssert.AreEqual(Expected, Fixture.ReadText(Response, 'nextStep'), 'nextStep ' + Format(LanguageId));
     end;
 
     local procedure ImportInline(DefCode: Code[20]; Content: Text; Process: Boolean): JsonObject

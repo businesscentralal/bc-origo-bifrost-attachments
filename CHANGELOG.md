@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #338
+
+### Fixed
+- A Bank Statement Import definition is still refused, but the next step (`DataExchange.Import.Run`, `Storage.Upload.CommitToDataExchange`, `DataExchange.Entry.Process`) now says to load the bank statement file on the bank account reconciliation in the Web Client, or through a bank connection. The help says the same.
+
 ## [Unreleased] — #320
 
 ### Fixed
