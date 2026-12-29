@@ -16,6 +16,8 @@ App:   10035135-10035234 - one block, CONFIRMED 20.10.2026 by Gunnar in origo_cl
        10035635-10035684 and 70013500-70013549, which the workbook marks as freed; never use them again.
 Tests: 96200-96299 (migrated from 92700-92799 with offset +3500; unchanged by the renumber)
 
+Issue #336 uses test codeunit 96254 `Storage Status Rights 336 ori` and test-only permission set 96254 `Att336 Test ori` (test library execute rights only). Checked against main and open PRs #332/#333; no product object IDs added.
+
 Renumber 20.10.2026 (branch fix/object-renumbering-20261020): every app object was renumbered from
 10035135 upwards per object type; names, message-type keys and behaviour are unchanged. Current use:
 tables 10035135-10035139, tableextensions 10035135-10035136 (field `Offloaded ori` = 10035135 on both),

@@ -6,10 +6,13 @@ using Origo.Bifrost;
 codeunit 10035205 "Storage App Status Subscr ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Help Apps Events ori", 'OnGetAppStatus', '', false, false)]
     local procedure OnGetAppStatus(AppId: Guid; Detail: Boolean; var AppStatus: Codeunit "Help App Status ori")
     var
+        StorageSetup: Record "Storage Setup ori";
         CurrentModule: ModuleInfo;
         HasConnection: Boolean;
         HasAccount: Boolean;
@@ -24,10 +27,21 @@ codeunit 10035205 "Storage App Status Subscr ori"
         ReadyLbl: Label 'List storage connections with Storage.Account.List, then choose an enabled connection.', Comment = 'is-IS=Sæktu geymslutengingar með Storage.Account.List og veldu síðan virka tengingu.';
         LocalOnlyLbl: Label 'Readiness checks local setup only. Provider access and credentials are not tested.', Comment = 'is-IS=Tilbúin-staða athugar aðeins staðbundna uppsetningu. Aðgangur og skilríki geymsluveitu eru ekki prófuð.';
         DataExchangeLbl: Label 'Data Exchange definitions are configured separately for each import or export workflow.', Comment = 'is-IS=Skilgreiningar gagnaskipta eru settar upp sérstaklega fyrir hvert inn- eða útflutningsferli.';
+        CannotReadSetupLbl: Label 'The storage setup cannot be read. An administrator can assign the BIFROST Attach ori permission set.', Comment = 'is-IS=Ekki er hægt að lesa uppsetningu geymslu. Kerfisstjóri getur úthlutað heimildasamstæðunni BIFROST Attach ori.';
     begin
         NavApp.GetCurrentModuleInfo(CurrentModule);
         if AppId <> CurrentModule.Id then
             exit;
+
+        if not StorageSetup.ReadPermission() then begin
+            AppStatus.SetReady(false);
+            AppStatus.SetNextStep(CannotReadSetupLbl, '', 0);
+            if Detail then begin
+                AppStatus.AddNote(LocalOnlyLbl);
+                AppStatus.AddNote(DataExchangeLbl);
+            end;
+            exit;
+        end;
 
         ReadSetup(HasConnection, HasAccount, IsEnabled);
         Ready := HasConnection and HasAccount and IsEnabled;

@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #336
+
+### Fixed
+- `Help.Apps.Get` succeeds with Foundation's Read and Full roles, including when asking about Foundation. When Storage Setup cannot be read, Attachments reports not ready and translated administrator guidance, without guessing setup steps or linking to an action. Readable setup answers are unchanged. No new product object IDs or table permissions.
+- Tests: codeunit 96254 `Storage Status Rights 336 ori` and test-only permission set 96254 `Att336 Test ori`.
+
 ## [Unreleased] — #334
 
 ### Changed
