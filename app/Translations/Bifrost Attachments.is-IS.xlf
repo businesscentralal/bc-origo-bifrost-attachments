@@ -2110,9 +2110,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - NamedType BankStatementErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2058621091 - NamedType 2431857176" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Import the bank statement with Finance.BankReconciliation.Create.</source>
-          <target>Flyttu bankayfirlitið inn með Finance.BankReconciliation.Create.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Flyttu bankayfirlitið inn með Finance.BankReconciliation.Create.</note>
+          <source>Load the bank statement file on the bank account reconciliation in the Web Client, or through a bank connection.</source>
+          <target>Lestu bankayfirlitsskrána inn í afstemmingu bankareiknings í vefbiðlaranum eða í gegnum bankatengingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu bankayfirlitsskrána inn í afstemmingu bankareiknings í vefbiðlaranum eða í gegnum bankatengingu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - NamedType BankStatementNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2058621091 - NamedType 971215082" size-unit="char" translate="yes" xml:space="preserve">
