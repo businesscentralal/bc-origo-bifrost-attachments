@@ -23,7 +23,8 @@ Renumber 20.10.2026 (branch fix/object-renumbering-20261020): every app object w
 tables 10035135-10035139, tableextensions 10035135-10035136 (field `Offloaded ori` = 10035135 on both),
 pages 10035135-10035140, pageextension 10035135, codeunits 10035135-10035198, enums 10035135-10035137,
 enumextensions 10035135-10035142, permission sets 10035135-10035136, permissionsetextension 10035135.
-Free per type: codeunits 10035199-10035234, tables 10035140+, pages 10035141+, enums 10035138+,
+#320 (28.12.2026): table **10035142** `DataExch Entry Line ori` (10035141 was already in use; next free table id 10035143).
+Free per type: codeunits 10035210-10035234, tables 10035143+, pages 10035141+, enums 10035139+,
 enumextensions 10035143+, permission sets 10035137+.
 Message-type enum values (ordinals of Foundation's `Message Type ori`): Storage values 10035135-10035157
 (old ordinal - 500, same order, `Help.Storage.Get` = 10035135 ... `Storage.Upload.CommitToRecord` = 10035157);

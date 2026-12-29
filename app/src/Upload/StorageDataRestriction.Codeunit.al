@@ -24,8 +24,8 @@ using System.IO;
 /// <c>Storage.Upload.CommitToDataExchange</c>, which the write hint names.
 ///
 /// The definition tables (<c>Data Exch. Def</c>, line, column, mapping and field mapping) are
-/// write-restricted and point at <c>DataExchange.Definition.Import</c>. <c>DataExch Entry Link ori</c> is written only by the Data
-/// Exchange types and points at <c>DataExchange.Entry.Delete</c>.
+/// write-restricted and point at <c>DataExchange.Definition.Import</c>. <c>DataExch Entry Link ori</c> and
+/// <c>DataExch Entry Line ori</c> are written only by the Data Exchange types and point at <c>DataExchange.Entry.Delete</c>.
 ///
 /// <c>Storage Attachment Link ori</c> is write-restricted the same way. Reads stay allowed
 /// for audits. Legitimate rows are written by the attachment message types named in the
@@ -43,7 +43,7 @@ using System.IO;
 /// <c>Data Exch. Line Def</c>, <c>Data Exch. Column Def</c>, <c>Data Exch. Mapping</c> and
 /// <c>Data Exch. Field Mapping</c>. Protected (never open): <c>Storage Setup ori</c> (connector, account,
 /// base path), upload sessions/chunks, <c>Data Exch.</c>, <c>Data Exch. Field</c>, <c>Storage Attachment Link ori</c>,
-/// <c>DataExch Entry Link ori</c>, and the <c>Document Attachment</c> / <c>Incoming Document</c> field restrictions.
+/// <c>DataExch Entry Link ori</c>, <c>DataExch Entry Line ori</c>, and the <c>Document Attachment</c> / <c>Incoming Document</c> field restrictions.
 ///
 /// Foundation raises these events in the session of the calling user, for every table. Execute is inherent (#321), so a user
 /// without this app's permission sets can still read other tables, and the restrictions apply to that user too.
@@ -100,7 +100,7 @@ codeunit 10035195 "Storage Data Restriction ori"
     begin
         if IsDefinitionTable(TableNo) then
             Hint := DefinitionWriteHintTxt;
-        if TableNo = Database::"DataExch Entry Link ori" then
+        if TableNo in [Database::"DataExch Entry Link ori", Database::"DataExch Entry Line ori"] then
             Hint := EntryLinkWriteHintTxt;
     end;
 
@@ -164,7 +164,7 @@ codeunit 10035195 "Storage Data Restriction ori"
     local procedure IsProtectedTable(TableNo: Integer): Boolean
     begin
         exit(IsUploadTable(TableNo) or IsStorageSetupTable(TableNo) or IsDataExchTable(TableNo) or IsAttachmentLinkTable(TableNo) or
-            (TableNo = Database::"DataExch Entry Link ori") or (TableNo = Database::"Storage Attach. Meta ori"));
+            (TableNo in [Database::"DataExch Entry Link ori", Database::"DataExch Entry Line ori"]) or (TableNo = Database::"Storage Attach. Meta ori"));
     end;
 
     local procedure IsSetupConfigurationTable(TableNo: Integer): Boolean

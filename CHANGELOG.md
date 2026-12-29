@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #320
+
+### Fixed
+- `DataExchange.Entry.Process` no longer writes the same records twice when a definition has several mapped line definitions. Each completed line is recorded: sending it again is refused, a call without `mappingLineDef` after a partial run is refused, and the next step names the lines that remain. The entry is marked processed when no mapped line remains. A blank `mappingLineDef` counts as omitted. `mappingLineDef` is refused while another mapped line definition has no code.
+- A line run before this upgrade was not recorded, so it can run once more.
+- New internal table 10035142 `DataExch Entry Line ori`, removed with the entry by `DataExchange.Entry.Delete` and by retention. No upgrade code.
+
 ## [Unreleased] — #336
 
 ### Fixed

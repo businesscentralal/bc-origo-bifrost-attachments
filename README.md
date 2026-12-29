@@ -353,6 +353,7 @@ object carries the mandatory ` ori` affix.
 | --- | --- | --- | --- |
 | enumextension | 10035135, 10035136, 10035137, 10035138, 10035139, 10035140, 10035141 | `DataExch ... MsgType ori` | The 16 Data Exchange message types on `Message Type ori` (values 10035158–10035173). |
 | table | 10035136 | `DataExch Entry Link ori` | Marks a Data Exch. entry created by a Bifröst type (upload, storage path, processed); its retention policy (30 days by default) deletes the entry with the marker. |
+| table | 10035142 | `DataExch Entry Line ori` | One row per line definition that `DataExchange.Entry.Process` has completed on an entry; removed with the entry marker. |
 | permissionset | 10035136 | `BIFROST DataExch ori` | Data Exchange reads and the type codeunits; table writes stay with the standard BC permissions. |
 | codeunit | 10035138 | `Data Exchange Query ori` | Read queries behind the discovery types and `DataExchange.Definition.Export`. |
 | codeunit | 10035139 | `DataExch Def Transfer ori` | Definition XML install and dump (XMLport `Imp / Exp Data Exch Def & Map`). |
@@ -618,6 +619,9 @@ The internal submission workspace is approved with conditions for #81. Its inven
 
 `DataExchange.Entry.Process` accepts processing codeunits with no table requirement or with
 `Data Exch.` (table 1220). Journal-specific mappings, including payroll mappings, must run
-from their Business Central page. Delete entries through `DataExchange.Entry.Delete` before
+from their Business Central page. Each mapped line definition of an entry is processed once:
+a run with `mappingLineDef` records that line, a completed line is refused, and after a partial run
+a call without `mappingLineDef` is refused too. When no mapped line remains, the entry is marked
+processed. Delete entries through `DataExchange.Entry.Delete` before
 deleting their definition. `DataExchange.Type.Set` accepts optional `entityType` values
 `Invoice` and `Credit Memo`; omission preserves an existing value and defaults a new type to Invoice.

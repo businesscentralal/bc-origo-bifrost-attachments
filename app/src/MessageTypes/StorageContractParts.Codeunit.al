@@ -76,7 +76,7 @@ codeunit 10035183 "Storage Contract Parts ori"
         ExportLineFiltersLbl: Label 'Optional filters for the other line definitions of the file: an array of {"lineDef": "...", "tableView": "..."}, one item per line definition that is not run. Only for definitions with writing codeunit 1283 Export Generic XML, 10035207 DataExch Json Writer, 10035208 DataExch Csv Writer or 10035209 DataExch Xml Writer. A header or footer line on another table must select exactly one record; with 10035209 the header of linked lines may select several.', Locked = true;
         ExportLineDefLbl: Label 'Optional line definition whose mapping is used. Default: the first mapping of the definition.', Locked = true;
         EntryNoLbl: Label 'The Data Exchange entry number.', Locked = true;
-        MappingLineDefLbl: Label 'Optional line definition whose mappings run alone. Default: every mapping of the definition.', Locked = true;
+        MappingLineDefLbl: Label 'Optional line definition whose mappings run alone, once per entry. Omitted or blank: every mapping of the definition, refused after a line has completed.', Locked = true;
         RequiredColumnLbl: Label 'A column of the definition XML lacks a value that Business Central requires: Data Formatting Culture (Date, Decimal, DateTime and Boolean columns of Variable Text and Fixed Text definitions, except Payment Export), Data Format (Date columns, or non-Text columns other than Date in Payment Export, of those definitions) or Length (every column of a Fixed Text definition). parameter is the source that was sent, received is definition code/line definition code/column number, one error per column. Nothing was installed and an uploadId is not consumed.', Locked = true;
         RequiredColumnNextLbl: Label 'Set the named attribute (DataFormattingCulture, DataFormat or Length) on that DataExchColumnDef element and send the file again.', Locked = true;
         DefinitionUploadLbl: Label 'The uploadId of a complete chunked upload that holds the XML. The upload is consumed.', Locked = true;
@@ -1405,7 +1405,11 @@ codeunit 10035183 "Storage Contract Parts ori"
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, MissingRecordLbl, ChooseRecordLbl));
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, UnusableDefinitionLbl, ChooseRecordLbl));
             end;
-            if MessageType in ['DataExchange.Entry.Process', 'DataExchange.Entry.Delete'] then begin
+            if MessageType = 'DataExchange.Entry.Process' then begin
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The entry number does not exist, the entry has no Bifröst marker, or another user created it; all three are answered alike.', 'Use DataExchange.Entry.List first.'));
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The entry belongs to an incoming document or was already processed, its definition maps to the intermediate table or has no mapping, the line in mappingLineDef was already processed, mappingLineDef is omitted after a line was processed, or mappingLineDef is sent while another mapped line definition has no code.', 'Follow nextStep; incoming document entries are processed with Incoming.Document.Process.'));
+            end;
+            if MessageType = 'DataExchange.Entry.Delete' then begin
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The entry number does not exist, the entry has no Bifröst marker, or another user created it; all three are answered alike.', 'Use DataExchange.Entry.List first.'));
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The entry belongs to an incoming document, was already processed, or its definition maps to the intermediate table or has no mapping.', 'Follow nextStep; incoming document entries are processed with Incoming.Document.Process.'));
             end;

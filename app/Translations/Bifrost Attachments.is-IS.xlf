@@ -3,6 +3,36 @@
   <file datatype="xml" source-language="en-US" target-language="is-IS" original="Bifrost Attachments">
     <body>
       <group id="body">
+        <trans-unit id="Table 2994200100 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Data Exchange Line</source>
+          <target>Unnin línuskilgreining Bifröst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Unnin línuskilgreining Bifröst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the Data Exch. entry whose line definition was processed.</source>
+          <target>Tilgreinir gagnaskiptafærsluna sem línuskilgreiningin var unnin í.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir gagnaskiptafærsluna sem línuskilgreiningin var unnin í.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Entry No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>Færslunúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 1048896928 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the line definition whose mappings were applied to the entry.</source>
+          <target>Tilgreinir línuskilgreininguna sem vörpunum var beitt fyrir á færsluna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir línuskilgreininguna sem vörpunum var beitt fyrir á færsluna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Line Def Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 1048896928 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line Definition Code</source>
+          <target>Kóði línuskilgreiningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði línuskilgreiningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Line Def Code - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3032635652" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.</source>
           <target>Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</target>
@@ -1304,6 +1334,54 @@
           <target>Vinndu skjalið í innleið með Incoming.Document.Process.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Vinndu skjalið í innleið með Incoming.Document.Process.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType IncomingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1503398147" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 of Data Exch. entry %2 has already been processed.</source>
+          <target>Línuskilgreining %1 í gagnaskiptafærslu %2 hefur þegar verið unnin.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = entry number||is-IS=Línuskilgreining %1 í gagnaskiptafærslu %2 hefur þegar verið unnin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType LineProcessedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1474799463" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exch. entry %1 has processed line definitions, so every mapping cannot be run again.</source>
+          <target>Línuskilgreiningar hafa verið unnar í gagnaskiptafærslu %1, svo ekki er hægt að keyra allar varpanir aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = entry number||is-IS=Línuskilgreiningar hafa verið unnar í gagnaskiptafærslu %1, svo ekki er hægt að keyra allar varpanir aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType PartlyProcessedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 2244137141" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a line definition that has not been processed</source>
+          <target>línuskilgreining sem hefur ekki verið unnin</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=línuskilgreining sem hefur ekki verið unnin</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType UnprocessedLineExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1338375085" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send mappingLineDef with a line definition that is still to be processed: %1.</source>
+          <target>Sendu mappingLineDef með línuskilgreiningu sem á eftir að vinna: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = comma-separated line definition codes||is-IS=Sendu mappingLineDef með línuskilgreiningu sem á eftir að vinna: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType RemainingLinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 2395347675" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has a mapped line definition without a code, so line definitions cannot be processed one at a time.</source>
+          <target>Skilgreining gagnaskipta %1 hefur varpaða línuskilgreiningu án kóða og því er ekki hægt að vinna eina línuskilgreiningu í einu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Skilgreining gagnaskipta %1 hefur varpaða línuskilgreiningu án kóða og því er ekki hægt að vinna eina línuskilgreiningu í einu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1073450260" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a code on every mapped line definition</source>
+          <target>kóði á hverri varpaðri línuskilgreiningu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=kóði á hverri varpaðri línuskilgreiningu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 255275269" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Give that line definition a code in Business Central.</source>
+          <target>Gefðu þeirri línuskilgreiningu kóða í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefðu þeirri línuskilgreiningu kóða í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineCodeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 108140619" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Give that line definition a code in Business Central, or omit mappingLineDef and run every mapping on the fresh entry.</source>
+          <target>Gefðu þeirri línuskilgreiningu kóða í Business Central eða slepptu mappingLineDef og keyrðu allar varpanir á óunnu færslunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefðu þeirri línuskilgreiningu kóða í Business Central eða slepptu mappingLineDef og keyrðu allar varpanir á óunnu færslunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineCodeOrOmitLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 2947675549" size-unit="char" translate="yes" xml:space="preserve">
           <source>Add a mapping to the definition, or call DataExchange.Definition.Get to see its line definitions and mappings.</source>

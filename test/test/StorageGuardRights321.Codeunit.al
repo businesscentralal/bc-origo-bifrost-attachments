@@ -337,6 +337,7 @@ codeunit 96277 "Storage Guard Rights 321 ori"
         Tables.Add(Database::"Storage Attachment Link ori");
         Tables.Add(Database::"Storage Attach. Meta ori");
         Tables.Add(Database::"DataExch Entry Link ori");
+        Tables.Add(Database::"DataExch Entry Line ori");
         Tables.Add(Database::"Data Exch.");
         Tables.Add(Database::"Data Exch. Field");
         Tables.Add(Database::"Data Exchange Type");

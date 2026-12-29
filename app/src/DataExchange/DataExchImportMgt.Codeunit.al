@@ -705,6 +705,61 @@ codeunit 10035141 "DataExch Import Mgt ori"
     end;
 
     /// <summary>
+    /// Lists the mapped line definitions (at least one Data Exch. Mapping) that are not recorded as
+    /// completed for the entry. The mappings are read as they are now.
+    /// </summary>
+    /// <param name="EntryNo">The entry number.</param>
+    /// <param name="DefCode">The definition of the entry.</param>
+    /// <param name="Remaining">Returns the line definition codes still to process, each once.</param>
+    /// <returns>True when at least one line definition is recorded as completed.</returns>
+    procedure FindRemainingLines(EntryNo: Integer; DefCode: Code[20]; var Remaining: List of [Code[20]]) AnyCompleted: Boolean
+    var
+        EntryLine: Record "DataExch Entry Line ori";
+        DataExchMapping: Record "Data Exch. Mapping";
+    begin
+        Clear(Remaining);
+        EntryLine.ReadIsolation := IsolationLevel::ReadCommitted;
+        EntryLine.SetRange("Entry No.", EntryNo);
+        AnyCompleted := not EntryLine.IsEmpty();
+        DataExchMapping.ReadIsolation := IsolationLevel::ReadCommitted;
+        DataExchMapping.SetLoadFields("Data Exch. Line Def Code");
+        DataExchMapping.SetRange("Data Exch. Def Code", DefCode);
+        if DataExchMapping.FindSet() then
+            repeat
+                if not Remaining.Contains(DataExchMapping."Data Exch. Line Def Code") then
+                    if not IsLineCompleted(EntryNo, DataExchMapping."Data Exch. Line Def Code") then
+                        Remaining.Add(DataExchMapping."Data Exch. Line Def Code");
+            until DataExchMapping.Next() = 0;
+    end;
+
+    /// <summary>Tells whether a line definition is recorded as completed for the entry.</summary>
+    /// <param name="EntryNo">The entry number.</param>
+    /// <param name="LineDefCode">The line definition code.</param>
+    /// <returns>True when the line was completed.</returns>
+    procedure IsLineCompleted(EntryNo: Integer; LineDefCode: Code[20]): Boolean
+    var
+        EntryLine: Record "DataExch Entry Line ori";
+    begin
+        EntryLine.ReadIsolation := IsolationLevel::ReadCommitted;
+        EntryLine.SetRange("Entry No.", EntryNo);
+        EntryLine.SetRange("Line Def Code", LineDefCode);
+        exit(not EntryLine.IsEmpty());
+    end;
+
+    /// <summary>Records a line definition as completed; an error later in the transaction rolls it back.</summary>
+    /// <param name="EntryNo">The entry number.</param>
+    /// <param name="LineDefCode">The line definition code.</param>
+    procedure RecordCompletedLine(EntryNo: Integer; LineDefCode: Code[20])
+    var
+        EntryLine: Record "DataExch Entry Line ori";
+    begin
+        EntryLine.Init();
+        EntryLine."Entry No." := EntryNo;
+        EntryLine."Line Def Code" := LineDefCode;
+        EntryLine.Insert(true);
+    end;
+
+    /// <summary>
     /// Owner rule of the DataExchange.Entry.* message types (#276): the caller may act on an entry only when it
     /// carries the Bifröst marker and the calling user created it. System paths (retention, the marker cascade,
     /// the import itself) never call this.

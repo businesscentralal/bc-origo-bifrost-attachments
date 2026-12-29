@@ -241,7 +241,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                     Steps.Add(ContractMgt.WorkflowStep('DataExchange.Entry.Get', 'Inspect the parsed fields.'));
                     Steps.Add(ContractMgt.WorkflowStep('DataExchange.Entry.Process', 'Write them to the business tables.'));
                     Steps.Add(ContractMgt.WorkflowStep('DataExchange.Entry.Delete', 'Remove the entry when it is no longer needed.'));
-                    Explanation := 'An entry is processed once. DataExchange.Entry.List finds older entries.';
+                    Explanation := 'An entry is processed once, or once per mapped line definition when mappingLineDef is used. DataExchange.Entry.List finds older entries.';
                 end;
             'DataExchange.Definition.Delete':
                 begin
