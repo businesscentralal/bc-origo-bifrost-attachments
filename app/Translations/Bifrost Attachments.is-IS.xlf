@@ -4943,8 +4943,8 @@
         </trans-unit>
         <trans-unit id="Page 1845972644 - Control 2333062506 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only files written by Bifrost trigger this event. Use a scheduled folder listing for other files and a record event for local attachments. Write playbook results to another folder. External files remain after a rollback; no event is acted on for rolled back changes.</source>
-          <target>Aðeins skrár sem Bifröst skrifar kalla fram þennan atburð. Notaðu áætlaðan möppulista fyrir aðrar skrár og færsluatburð fyrir staðbundin viðhengi. Skrifaðu niðurstöður verkferlis í aðra möppu. Ytri skrár verða eftir við afturköllun; ekki er brugðist við atburði vegna afturkallaðra breytinga.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins skrár sem Bifröst skrifar kalla fram þennan atburð. Notaðu áætlaðan möppulista fyrir aðrar skrár og færsluatburð fyrir staðbundin viðhengi. Skrifaðu niðurstöður verkferlis í aðra möppu. Ytri skrár verða eftir við afturköllun; ekki er brugðist við atburði vegna afturkallaðra breytinga.</note>
+          <target>Aðeins skrár sem Bifröst skrifar kalla fram þennan atburð. Notaðu áætlaðan möppulista fyrir aðrar skrár og færsluatburð fyrir staðbundin viðhengi. Skrifaðu niðurstöður keðjunnar í aðra möppu. Ytri skrár verða eftir við afturköllun; ekki er brugðist við atburði vegna afturkallaðra breytinga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins skrár sem Bifröst skrifar kalla fram þennan atburð. Notaðu áætlaðan möppulista fyrir aðrar skrár og færsluatburð fyrir staðbundin viðhengi. Skrifaðu niðurstöður keðjunnar í aðra möppu. Ytri skrár verða eftir við afturköllun; ekki er brugðist við atburði vegna afturkallaðra breytinga.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage File Event Setup ori - Control Limits - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 1845972644 - Control 2333062506 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
