@@ -238,6 +238,7 @@ codeunit 10035197 "Storage Upload Mgt ori"
         DeleteChunks(UploadId);
 
         Connector.CreateFile(StorageSetup, Session."Target Path", TempBlob);
+        EventReporter.FileArrived(StorageSetup, Session."Target Path", TempBlob.Length());
 
         ResultData.Add('uploadId', Format(UploadId, 0, 4));
         ResultData.Add('storageCode', Session."Storage Code");
@@ -447,6 +448,8 @@ codeunit 10035197 "Storage Upload Mgt ori"
                 Argument.RaiseCollectedErrors("Bifrost Error Code ori"::BusinessCentralError, StrSubstNo(StorageWriteFailedErr, GetLastErrorText()));
             end;
 
+        if KeepFile then
+            EventReporter.FileArrived(StorageSetup, Path, TempBlob.Length());
         ResultData.Add('uploadId', Format(UploadId, 0, 4));
         ImportMgt.AddImportResult(DataExch, ResultData);
         if KeepFile then begin
@@ -456,8 +459,10 @@ codeunit 10035197 "Storage Upload Mgt ori"
         if Process then begin
             ResultData.Add('processed', ImportMgt.ProcessIsolated(DataExch."Entry No.", ProcessResult));
             ResultData.Add('processResult', ProcessResult);
-        end else
+        end else begin
             ResultData.Add('processed', false);
+            EventReporter.ImportFinished(DataExch, 'Imported', '');
+        end;
         exit(true);
     end;
 
@@ -705,4 +710,7 @@ codeunit 10035197 "Storage Upload Mgt ori"
                 exit('Aborted');
         end;
     end;
+
+    var
+        EventReporter: Codeunit "Storage Event Reporter ori";
 }

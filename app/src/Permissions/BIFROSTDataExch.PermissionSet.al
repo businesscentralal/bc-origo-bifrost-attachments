@@ -20,6 +20,12 @@ permissionset 10035136 "BIFROST DataExch ori"
     Caption = 'Bifrost Data Exchange', Comment = 'is-IS=Bifröst gagnaskipti';
 
     Permissions =
+        codeunit "Storage Event Reporter ori" = X,
+        codeunit "Storage File Event ori" = X,
+        codeunit "DataExch Import Event ori" = X,
+        table "Storage File Event Setup ori" = X,
+        tabledata "Storage File Event Setup ori" = R,
+        page "Storage File Event Setup ori" = X,
         tabledata "Data Exch." = R,
         tabledata "Data Exch. Column Def" = R,
         tabledata "Data Exch. Def" = R,

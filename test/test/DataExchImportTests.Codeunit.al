@@ -17,6 +17,7 @@ codeunit 96242 "DataExch Import Tests ori"
     TestPermissions = Disabled;
 
     var
+        EventListener301: Codeunit "Storage Event Listener301 ori";
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
         BankStatementError1033Tok: Label 'Data Exchange definition %1 is a Bank Statement Import definition. Bank statements are imported into a bank account reconciliation, not into a generic entry.', Locked = true;
@@ -64,6 +65,8 @@ codeunit 96242 "DataExch Import Tests ori"
         DefCode: Code[20];
         UploadId: Text;
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         // [SCENARIO] AC01 / A2: keepFileInStorage also writes the assembled file to the session path.
         Fixture.InitializeStorage();
         DefCode := Fixture.CreateImportDefinition(0);
@@ -76,6 +79,8 @@ codeunit 96242 "DataExch Import Tests ori"
         LibraryAssert.AreEqual('bifrost-uploads/keep.csv', Fixture.ReadText(DataObject, 'path'), 'Keep returns the session path.');
         LibraryAssert.IsTrue(MockState.HasFile('bifrost-uploads/keep.csv'), 'Keep writes the file.');
         LibraryAssert.AreEqual(Fixture.TwoLineCsv(false), Fixture.Decode(MockState.GetFileContent('bifrost-uploads/keep.csv')), 'Keep writes the exact bytes.');
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]

@@ -11,6 +11,12 @@ using Origo.Bifrost;
 permissionsetextension 10035135 "Storage Full ori" extends "BIFROST Full ori"
 {
     Permissions =
+        codeunit "Storage Event Reporter ori" = X,
+        codeunit "Storage File Event ori" = X,
+        codeunit "DataExch Import Event ori" = X,
+        table "Storage File Event Setup ori" = X,
+        tabledata "Storage File Event Setup ori" = RIMD,
+        page "Storage File Event Setup ori" = X,
         codeunit "Storage Upload Staging ori" = X,
         tabledata "DataExch Entry Line ori" = RIMD,
         tabledata "DataExch Entry Link ori" = RIMD,

@@ -1,0 +1,88 @@
+namespace Origo.Bifrost.Attachments;
+
+using Origo.Bifrost;
+using System.IO;
+
+/// <summary>Describes final outcomes of imports performed through Attachments.</summary>
+codeunit 10035212 "DataExch Import Event ori" implements "Bifrost Event ori"
+{
+    Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
+
+    /// <summary>The main record is Data Exch.; filter Data Exch. Def Code for one definition.</summary>
+    procedure GetMainTableId(SetupCode: Code[20]): Integer
+    begin
+        exit(Database::"Data Exch.");
+    end;
+
+    /// <summary>Import reporting may run in a write transaction.</summary>
+    procedure IsSyncAllowed(SetupCode: Code[20]): Boolean
+    begin
+        exit(false);
+    end;
+
+    /// <summary>Describes metadata, final status and a content-free failure identifier.</summary>
+    procedure GetValueDefinitions(SetupCode: Code[20]; var Definitions: JsonArray)
+    var
+        DefinitionLbl: Label 'Data exchange definition code.', Comment = 'is-IS=Kóði gagnaskiptaskilgreiningar.';
+        LinesLbl: Label 'Number of imported lines.', Comment = 'is-IS=Fjöldi innfluttra lína.';
+        ResultLbl: Label 'Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains.', Comment = 'is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til.';
+        ErrorLbl: Label 'Only for Failed: a platform error code or mapping setup refusal, never file contents.', Comment = 'is-IS=Aðeins fyrir Failed: villukóði kerfis eða höfnun vegna vörpunaruppsetningar, aldrei innihald skrár.';
+    begin
+        AddDefinition(Definitions, 'definition', 'text', DefinitionLbl);
+        AddDefinition(Definitions, 'lines', 'integer', LinesLbl);
+        AddDefinition(Definitions, 'result', 'text', ResultLbl);
+        AddDefinition(Definitions, 'error', 'text', ErrorLbl);
+    end;
+
+    /// <summary>Copies supplied values and the entry number from the snapshot.</summary>
+    procedure BuildRequest(SetupCode: Code[20]; MainRecord: RecordRef; Values: JsonObject; var Data: JsonObject)
+    var
+        DataExch: Record "Data Exch.";
+    begin
+        Data := Values.Clone().AsObject();
+        if MainRecord.Number() = Database::"Data Exch." then begin
+            MainRecord.SetTable(DataExch);
+            Data.Add('entryNo', DataExch."Entry No.");
+        end;
+    end;
+
+    /// <summary>Returns an own existing app-created entry without writes or external calls.</summary>
+    procedure GetSample(SetupCode: Code[20]; var MainRecord: RecordRef; var Values: JsonObject): Boolean
+    var
+        EntryLink: Record "DataExch Entry Link ori";
+        DataExch: Record "Data Exch.";
+        DataExchField: Record "Data Exch. Field";
+        ImportMgt: Codeunit "DataExch Import Mgt ori";
+        Result: Text;
+    begin
+        if not (EntryLink.ReadPermission() and DataExch.ReadPermission() and DataExchField.ReadPermission()) then
+            exit(false);
+        EntryLink.SetRange(SystemCreatedBy, UserSecurityId());
+        if not EntryLink.FindLast() then
+            exit(false);
+        if not DataExch.Get(EntryLink."Entry No.") then
+            exit(false);
+        MainRecord.GetTable(DataExch);
+        Result := 'Imported';
+        if EntryLink.Processed then
+            Result := 'Processed';
+        Clear(Values);
+        Values.Add('definition', DataExch."Data Exch. Def Code");
+        Values.Add('lines', ImportMgt.LineCount(DataExch."Entry No."));
+        Values.Add('result', Result);
+        Values.Add('error', '');
+        exit(true);
+    end;
+
+    local procedure AddDefinition(var Definitions: JsonArray; Name: Text; TypeName: Text; Description: Text)
+    var
+        Definition: JsonObject;
+    begin
+        Definition.Add('name', Name);
+        Definition.Add('type', TypeName);
+        Definition.Add('description', Description);
+        Definitions.Add(Definition);
+    end;
+}

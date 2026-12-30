@@ -334,6 +334,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
         if LineDefCode <> '' then
             DataObject.Add('mappingLineDef', LineDefText);
         ImportMgt.BuildProcessResult(DataExch, LineDefCode, Counts, StartTime, true, DataObject);
+        EventReporter.ImportFinished(DataExch, 'Processed', '');
         RequestMgt.RespondSuccess(Argument, DataObject);
     end;
 
@@ -347,4 +348,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
             Joined += LineDefCode;
         end;
     end;
+
+    var
+        EventReporter: Codeunit "Storage Event Reporter ori";
 }

@@ -313,8 +313,10 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
         if Process then begin
             ResponseJson.Add('processed', ImportMgt.ProcessIsolated(DataExch."Entry No.", ProcessResult));
             ResponseJson.Add('processResult', ProcessResult);
-        end else
+        end else begin
             ResponseJson.Add('processed', false);
+            EventReporter.ImportFinished(DataExch, 'Imported', '');
+        end;
         RequestMgt.RespondSuccess(Argument, ResponseJson);
     end;
 
@@ -325,4 +327,7 @@ codeunit 10035166 "DataExch Import Run Impl ori" implements "Msg Interface ori",
         DataExch."Data Exch. Def Code" := DefCode;
         exit(DefCode + DataExch.GetFileExtension());
     end;
+
+    var
+        EventReporter: Codeunit "Storage Event Reporter ori";
 }

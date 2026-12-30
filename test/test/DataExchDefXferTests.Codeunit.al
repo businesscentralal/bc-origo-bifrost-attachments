@@ -16,6 +16,7 @@ codeunit 96244 "DataExch Def Xfer Tests ori"
     TestPermissions = Disabled;
 
     var
+        EventListener301: Codeunit "Storage Event Listener301 ori";
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
         CultureAttributeTok: Label ' DataFormattingCulture="en-US"', Locked = true;
@@ -95,6 +96,8 @@ codeunit 96244 "DataExch Def Xfer Tests ori"
         DefCode: Code[20];
         CopyCode: Code[20];
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         // [SCENARIO] AC03: Definition.Export to storage, then Definition.Import under a new code equals the original.
         Fixture.InitializeStorage();
         DefCode := Fixture.CreateImportDefinition(1);
@@ -124,6 +127,8 @@ codeunit 96244 "DataExch Def Xfer Tests ori"
         LibraryAssert.AreEqual(ChildCount(Database::"Data Exch. Column Def", DefCode), ChildCount(Database::"Data Exch. Column Def", CopyCode), 'AC03 columns.');
         LibraryAssert.AreEqual(ChildCount(Database::"Data Exch. Mapping", DefCode), ChildCount(Database::"Data Exch. Mapping", CopyCode), 'AC03 mappings.');
         LibraryAssert.AreEqual(ChildCount(Database::"Data Exch. Field Mapping", DefCode), ChildCount(Database::"Data Exch. Field Mapping", CopyCode), 'AC03 field mappings.');
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]

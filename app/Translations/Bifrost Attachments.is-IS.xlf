@@ -33,24 +33,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Kóði línuskilgreiningar</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Line Def Code - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3032635652" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.</source>
-          <target>Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageNextStepLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3412026405" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The bytes of a valid image, or a fileName whose extension matches the content.</source>
-          <target>Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageExpectedLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 4045643515" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The content of "%1" is not a readable image.</source>
-          <target>Innihald "%1" er ekki læsileg mynd.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = file name, is-IS=Innihald "%1" er ekki læsileg mynd.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType UnreadableImageErr</note>
-        </trans-unit>
         <trans-unit id="Table 2145257034 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Data Exchange Entry</source>
           <target>Gagnaskiptafærsla Bifröst</target>
@@ -344,6 +326,60 @@
           <target>Töflukenni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Töflukenni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Table ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File Arrived Settings</source>
+          <target>Stillingar fyrir skrá sem barst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stillingar fyrir skrá sem barst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 3004954119 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the event setup code.</source>
+          <target>Tilgreinir uppsetningarkóða atburðarins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir uppsetningarkóða atburðarins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 3004954119 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>Kóði</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 601703171 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies a case-insensitive file name pattern, with * for any text and ? for one character. Empty matches all names.</source>
+          <target>Tilgreinir mynstur skráarheitis óháð há- og lágstöfum, með * fyrir hvaða texta sem er og ? fyrir einn staf. Tómt gildi samsvarar öllum heitum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir mynstur skráarheitis óháð há- og lágstöfum, með * fyrir hvaða texta sem er og ? fyrir einn staf. Tómt gildi samsvarar öllum heitum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field File Name Filter - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 601703171 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File Name Filter</source>
+          <target>Afmörkun skráarheitis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afmörkun skráarheitis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field File Name Filter - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 3782382602 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the storage folder to match. Empty matches all folders.</source>
+          <target>Tilgreinir geymslumöppuna sem á að samsvara. Tómt gildi samsvarar öllum möppum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir geymslumöppuna sem á að samsvara. Tómt gildi samsvarar öllum möppum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Folder - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 3782382602 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Folder</source>
+          <target>Mappa</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mappa</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Folder - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 304344479 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies whether files in subfolders also match the selected folder.</source>
+          <target>Tilgreinir hvort skrár í undirmöppum samsvari einnig valinni möppu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort skrár í undirmöppum samsvari einnig valinni möppu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Include Subfolders - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 304344479 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Include Subfolders</source>
+          <target>Taka með undirmöppur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Taka með undirmöppur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Include Subfolders - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 3341545773 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Mock Storage Entry</source>
@@ -2097,6 +2133,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Skilar leiðbeiningum um gagnaskipti; notaðu tiltekna gagnaskiptategund til að skoða skilgreiningar eða færslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Help Get Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 782206225" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data exchange definition code.</source>
+          <target>Kóði gagnaskiptaskilgreiningar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði gagnaskiptaskilgreiningar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType DefinitionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 3616618409" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of imported lines.</source>
+          <target>Fjöldi innfluttra lína.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi innfluttra lína.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType LinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 3691381949" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains.</source>
+          <target>Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType ResultLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 3941846598" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only for Failed: a platform error code or mapping setup refusal, never file contents.</source>
+          <target>Aðeins fyrir Failed: villukóði kerfis eða höfnun vegna vörpunaruppsetningar, aldrei innihald skrár.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins fyrir Failed: villukóði kerfis eða höfnun vegna vörpunaruppsetningar, aldrei innihald skrár.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType ErrorLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2058621091 - NamedType 579164577" size-unit="char" translate="yes" xml:space="preserve">
           <source>Add a mapping to the definition, or call DataExchange.Definition.Get to see the line definitions that have one.</source>
           <target>Bættu vörpun við skilgreininguna eða kallaðu á DataExchange.Definition.Get til að sjá hvaða línuskilgreiningar hafa vörpun.</target>
@@ -3279,6 +3339,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Skoðaðu Incoming.Document.Get og leiðréttu gagnaskiptaskilgreininguna eða upprunaskrána og reyndu svo Incoming.Document.Process aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method AddProcessError - NamedType NextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 4045643515" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The content of "%1" is not a readable image.</source>
+          <target>Innihald "%1" er ekki læsileg mynd.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = file name, is-IS=Innihald "%1" er ekki læsileg mynd.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType UnreadableImageErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3412026405" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The bytes of a valid image, or a fileName whose extension matches the content.</source>
+          <target>Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3032635652" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.</source>
+          <target>Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4170002622 - Method 3102963730 - NamedType 3352172482" size-unit="char" translate="yes" xml:space="preserve">
           <source>Incoming document processing failed. Inspect the incoming document for details.</source>
           <target>Úrvinnsla skjals í innleið mistókst. Skoðaðu skjalið í innleið til að fá nánari upplýsingar.</target>
@@ -3566,6 +3644,54 @@
           <target>Eyðir einni skrá úr geymslutengingu; notaðu skilaboðategundina fyrir eyðingu mappa til að eyða heilli möppu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Eyðir einni skrá úr geymslutengingu; notaðu skilaboðategundina fyrir eyðingu mappa til að eyða heilli möppu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Delete Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 4132533453 - NamedType 548286287" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An event setup code is required.</source>
+          <target>Uppsetningarkóði atburðar er nauðsynlegur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningarkóði atburðar er nauðsynlegur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method CheckCode - NamedType EmptyCodeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 4097072662 - NamedType 356312786" size-unit="char" translate="yes" xml:space="preserve">
+          <source>All files in the storage connection.</source>
+          <target>Allar skrár í geymslutengingunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Allar skrár í geymslutengingunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetSummary - NamedType AllFilesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 4097072662 - NamedType 3337375434" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Folder: %1; subfolders: %2; file name: %3</source>
+          <target>Mappa: %1; undirmöppur: %2; skráarheiti: %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = folder, %2 = boolean, %3 = filter||is-IS=Mappa: %1; undirmöppur: %2; skráarheiti: %3</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetSummary - NamedType SummaryLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 1383401821 - NamedType 1005436001" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Logical path in the storage connection.</source>
+          <target>Rökleg slóð í geymslutengingunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Rökleg slóð í geymslutengingunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetValueDefinitions - NamedType PathLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 1383401821 - NamedType 1981706351" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File name, without its folder.</source>
+          <target>Skráarheiti án möppu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráarheiti án möppu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetValueDefinitions - NamedType NameLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 1383401821 - NamedType 961827798" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Content type when known; empty otherwise.</source>
+          <target>Efnisgerð þegar hún er þekkt; annars tómt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Efnisgerð þegar hún er þekkt; annars tómt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetValueDefinitions - NamedType TypeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 1383401821 - NamedType 135053057" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Size in bytes when known. Omitted for copy and move.</source>
+          <target>Stærð í bætum þegar hún er þekkt. Sleppt við afritun og færslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stærð í bætum þegar hún er þekkt. Sleppt við afritun og færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetValueDefinitions - NamedType SizeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 1139284801 - NamedType 1659210083" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Invalid File Arrived setting: %1.</source>
+          <target>Ógild stilling fyrir skrá sem barst: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = setting name||is-IS=Ógild stilling fyrir skrá sem barst: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method SetSettings - NamedType InvalidSettingsErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 708526773 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reports whether a file exists in the configured storage connection.</source>
@@ -4803,6 +4929,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Geymslutengingar</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Conn. Part ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 1845972644 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File Arrived Settings</source>
+          <target>Stillingar fyrir skrá sem barst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stillingar fyrir skrá sem barst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage File Event Setup ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1845972644 - Control 284195533 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Filters</source>
+          <target>Afmarkanir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afmarkanir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage File Event Setup ori - Control Filters - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1845972644 - Control 2333062506 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only files written by Bifrost trigger this event. Use a scheduled folder listing for other files and a record event for local attachments. Write playbook results to another folder. External files remain after a rollback; no event is acted on for rolled back changes.</source>
+          <target>Aðeins skrár sem Bifröst skrifar kalla fram þennan atburð. Notaðu áætlaðan möppulista fyrir aðrar skrár og færsluatburð fyrir staðbundin viðhengi. Skrifaðu niðurstöður verkferlis í aðra möppu. Ytri skrár verða eftir við afturköllun; ekki er brugðist við atburði vegna afturkallaðra breytinga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins skrár sem Bifröst skrifar kalla fram þennan atburð. Notaðu áætlaðan möppulista fyrir aðrar skrár og færsluatburð fyrir staðbundin viðhengi. Skrifaðu niðurstöður verkferlis í aðra möppu. Ytri skrár verða eftir við afturköllun; ekki er brugðist við atburði vegna afturkallaðra breytinga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage File Event Setup ori - Control Limits - Property InstructionalText</note>
+        </trans-unit>
+        <trans-unit id="Page 1845972644 - Control 2333062506 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Event Limits</source>
+          <target>Takmarkanir atburðar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Takmarkanir atburðar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage File Event Setup ori - Control Limits - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 3959677966 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Storage Setup</source>
           <target>Uppsetning Bifröst geymslu</target>
@@ -5066,6 +5216,18 @@
           <target>Opin</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Opin</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum Storage Upload Status ori - EnumValue Open - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="EnumExtension 1997264531 - EnumValue 1045518751 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Enum 1777426337">
+          <source>Data Exchange Import Finished</source>
+          <target>Innflutningi gagnaskipta lokið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Innflutningi gagnaskipta lokið</note>
+          <note from="Xliff Generator" annotates="general" priority="3">EnumExtension Storage Event Type ori - EnumValue DataExch Import Finished ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="EnumExtension 1997264531 - EnumValue 2271599568 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Enum 1777426337">
+          <source>File Arrived</source>
+          <target>Skrá barst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skrá barst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">EnumExtension Storage Event Type ori - EnumValue Storage File Arrived ori - Property Caption</note>
         </trans-unit>
         <trans-unit id="PermissionSet 3226296164 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Storage</source>
