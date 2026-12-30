@@ -39,6 +39,12 @@ Business Central release versioning (`major.minor.build.revision`).
 - A storage connection that attachments keep their content in cannot be deleted, and its code cannot be changed. The message gives the number of attachments and says to restore or delete them first; for a disabled connection it also says to enable it. Before, one ordinary confirmation deleted the connection, and on a Mock connection the content too.
 - An attachment link whose connection no longer exists no longer stops `Storage.File.Create`, `Copy`, `Move`, `Delete` and `Storage.Directory.Delete` on other connections. A Mock connection skips such links. Another connection refuses a write, delete, move or link with `PreconditionFailed` and a `nextStep` only when the full path of the file equals the link path or ends with `/` plus it, because the file can then be the only copy of the attachment.
 - No new product object IDs. Tests (test app): codeunit 96252 `Storage Orphan Links 329 ori` and permission set 96252 `Att329 SetupOnly ori`.
+## [Unreleased] — #330
+
+- On a Mock connection, `Storage.File.Delete`, `Storage.File.Copy` and `Storage.Directory.Delete` of a file or folder that does not exist now give the same `RecordNotFound` answer as `Storage.File.Get`, in English and Icelandic, instead of an untranslated `BusinessCentralError` about an internal table.
+- `Storage.File.Move` answers a missing source with `RecordNotFound` on `sourcePath` for every storage type, before any attachment link changes. This costs one more read-only call to the provider per move. An error raised by the provider during the move still rolls everything back.
+- The errors and notes chapters of `Storage.File.Move` name this refusal.
+- Tests (test app): codeunit 96253 `Storage Mock Missing 330 ori`; the platform fake 96239 can reject the existence check of one path. No new product object IDs.
 
 ## [Unreleased] — #321
 
