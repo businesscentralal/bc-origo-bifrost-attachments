@@ -19,6 +19,8 @@ codeunit 96242 "DataExch Import Tests ori"
     var
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
+        BankStatementError1033Tok: Label 'Data Exchange definition %1 is a Bank Statement Import definition. Bank statements are imported into a bank account reconciliation, not into a generic entry.', Locked = true;
+        BankStatementError1039Tok: Label 'Skilgreining gagnaskipta %1 er skilgreining fyrir innflutning bankayfirlita (Bank Statement Import). Bankayfirlit eru flutt inn í afstemmingu bankareiknings, ekki í almenna færslu.', Locked = true;
 
     [Test]
     procedure AC01_CommitToDataExchange_ParsesWithoutProcessing()
@@ -164,20 +166,103 @@ codeunit 96242 "DataExch Import Tests ori"
     end;
 
     [Test]
-    procedure AC04_BankStatementDefinition_PointsToBankReconciliation()
+    procedure Scenario_AC01_ImportRun_BankStatement_NextStep_1033()
+    begin
+        // [SCENARIO] #338 AC01: the next step names the Web Client reconciliation and a bank connection (1033).
+        Fixture.InitializeStorage();
+        AssertBankStatementNextStep(ImportBankStatement(Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import"), 1033), 'dataExchDefCode', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_AC02_ImportRun_BankStatement_NextStep_1039()
+    begin
+        // [SCENARIO] #338 AC02: the same next step in Icelandic (1039).
+        Fixture.InitializeStorage();
+        AssertBankStatementNextStep(ImportBankStatement(Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import"), 1039), 'dataExchDefCode', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_AC03_ImportRun_BankStatement_RefusalUnchanged()
     var
         Response: JsonObject;
         DefCode: Code[20];
+        LanguageId: Integer;
     begin
-        // [SCENARIO] AC04: a Bank Statement Import definition is refused with a pointer to Finance.BankReconciliation.Create.
+        // [SCENARIO] #338 AC03: code, parameter, error, received and expected are unchanged in 1033 and 1039.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import");
+        foreach LanguageId in BankStatementLanguages() do begin
+            Response := ImportBankStatement(DefCode, LanguageId);
+
+            Fixture.AssertRefusal(Response, 'InvalidParameter', 'dataExchDefCode');
+            LibraryAssert.AreEqual(DefCode, Fixture.ReadText(Response, 'received'), 'AC03 received.');
+            if LanguageId = 1039 then begin
+                LibraryAssert.AreEqual(StrSubstNo(BankStatementError1039Tok, DefCode), Fixture.ReadText(Response, 'error'), 'AC03 error 1039.');
+                LibraryAssert.AreEqual('fyrirliggjandi skilgreining fyrir almennan innflutning (Generic Import) eða launainnflutning (Payroll Import)', Fixture.ReadText(Response, 'expected'), 'AC03 expected 1039.');
+            end else begin
+                LibraryAssert.AreEqual(StrSubstNo(BankStatementError1033Tok, DefCode), Fixture.ReadText(Response, 'error'), 'AC03 error 1033.');
+                LibraryAssert.AreEqual('an existing Generic Import or Payroll Import definition', Fixture.ReadText(Response, 'expected'), 'AC03 expected 1033.');
+            end;
+        end;
+    end;
+
+    [Test]
+    procedure Scenario_AC04_ImportRun_BankStatement_WritesNothing()
+    var
+        DefCode: Code[20];
+    begin
+        // [SCENARIO] #338 AC04: the refused request creates no Data Exch. entry.
         Fixture.InitializeStorage();
         DefCode := Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import");
 
-        Response := ImportInline(DefCode, Fixture.TwoLineCsv(false), false);
+        Fixture.AssertRefusal(ImportBankStatement(DefCode, 1033), 'InvalidParameter', 'dataExchDefCode');
 
-        Fixture.AssertRefusal(Response, 'InvalidParameter', 'dataExchDefCode');
-        LibraryAssert.IsTrue(Fixture.ReadText(Response, 'nextStep').Contains('Finance.BankReconciliation.Create'), 'AC04 names Finance.BankReconciliation.Create.');
         LibraryAssert.AreEqual(0, EntryCount(DefCode), 'AC04 writes nothing.');
+    end;
+
+    [Test]
+    procedure Scenario_AC05_CommitToDataExchange_BankStatement_NextStep()
+    var
+        Session: Record "Storage Upload Session ori";
+        Request: JsonObject;
+        DefCode: Code[20];
+        UploadId: Text;
+        UploadGuid: Guid;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] #338 AC05: a chunked upload gets the same next step and the session stays open.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateBareDefinition("Data Exchange Definition Type"::"Bank Statement Import");
+        UploadId := BeginAndAppend('ac05.csv', Fixture.TwoLineCsv(false));
+        Evaluate(UploadGuid, UploadId);
+        Request.Add('uploadId', UploadId);
+        Request.Add('dataExchDefCode', DefCode);
+        foreach LanguageId in BankStatementLanguages() do begin
+            AssertBankStatementNextStep(DispatchLocale("Message Type ori"::"Storage.Upload.CommitToDataExchange", Request, LanguageId), 'dataExchDefCode', LanguageId);
+            Session.Get(UploadGuid);
+            LibraryAssert.AreEqual(Session.Status::Open, Session.Status, 'AC05 session stays open.');
+        end;
+    end;
+
+    [Test]
+    procedure Scenario_AC06_EntryProcess_BankStatement_NextStep()
+    var
+        DataExchDef: Record "Data Exch. Def";
+        Request: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] #338 AC06: an entry whose definition became Bank Statement Import gets the same next step.
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := Fixture.ReadInt(Fixture.Data(ImportInline(DefCode, Fixture.TwoLineCsv(false), false)), 'entryNo');
+        DataExchDef.Get(DefCode);
+        DataExchDef.Type := DataExchDef.Type::"Bank Statement Import";
+        DataExchDef.Modify();
+        Request.Add('entryNo', EntryNo);
+        foreach LanguageId in BankStatementLanguages() do
+            AssertBankStatementNextStep(DispatchLocale("Message Type ori"::"DataExchange.Entry.Process", Request, LanguageId), 'entryNo', LanguageId);
     end;
 
     [Test]
@@ -451,6 +536,42 @@ codeunit 96242 "DataExch Import Tests ori"
         LibraryAssert.AreEqual(Session.Status::Open, Session.Status, 'Session stays open.');
     end;
 
+    local procedure BankStatementLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure ImportBankStatement(DefCode: Code[20]; LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('contentBase64', Fixture.Encode(Fixture.TwoLineCsv(false)));
+        Request.Add('fileName', 'statement.csv');
+        exit(DispatchLocale("Message Type ori"::"DataExchange.Import.Run", Request, LanguageId));
+    end;
+
+    local procedure DispatchLocale(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer): JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
+    begin
+        exit(Confirmation.Dispatch(Dispatcher, MessageType, Request, LanguageId, false));
+    end;
+
+    local procedure AssertBankStatementNextStep(Response: JsonObject; ParameterName: Text; LanguageId: Integer)
+    var
+        Expected: Text;
+    begin
+        if LanguageId = 1039 then
+            Expected := 'Lestu bankayfirlitsskrána inn í afstemmingu bankareiknings í vefbiðlaranum eða í gegnum bankatengingu.'
+        else
+            Expected := 'Load the bank statement file on the bank account reconciliation in the Web Client, or through a bank connection.';
+        Fixture.AssertRefusal(Response, 'InvalidParameter', ParameterName);
+        LibraryAssert.AreEqual(Expected, Fixture.ReadText(Response, 'nextStep'), 'nextStep ' + Format(LanguageId));
+    end;
+
     local procedure ImportInline(DefCode: Code[20]; Content: Text; Process: Boolean): JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
@@ -639,7 +760,7 @@ codeunit 96242 "DataExch Import Tests ori"
         LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'B still runs after A.');
         LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'A and B each write their own row.');
         EntryLink.Get(EntryNo);
-        LibraryAssert.IsFalse(EntryLink.Processed, 'Selected-line workflow is preserved.');
+        LibraryAssert.IsTrue(EntryLink.Processed, 'The entry is processed when its last mapped line completes (#320).');
         Cleanup312(DefCode, EntryNo);
     end;
 
@@ -829,6 +950,479 @@ codeunit 96242 "DataExch Import Tests ori"
             LibraryAssert.IsTrue(DataExch.IsEmpty(), 'Every caller-owned MCP entry was removed.');
             Definition.Delete(true);
         end;
+    end;
+
+    [Test]
+    /// <summary>A completed line is refused on mappingLineDef.</summary>
+    procedure Scenario_AC01_RepeatLine_IsRefused()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        Fixture.AssertRefusal(Run320(EntryNo, 'LINES'), 'PreconditionFailed', 'mappingLineDef');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>The refused repeat writes no target row.</summary>
+    procedure Scenario_AC02_RepeatLine_WritesNothing()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        Run320(EntryNo, 'LINES');
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'Only the first run of A wrote a row.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>B runs after A and writes its own row.</summary>
+    procedure Scenario_AC03_OtherLine_Runs()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        AssertSuccess320(Run320(EntryNo, 'XOTHER'));
+        LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'A and B each write their own row.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>The entry is processed after the last mapped line.</summary>
+    procedure Scenario_AC04_AllLines_MarkEntry()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        LibraryAssert.IsFalse(Processed320(EntryNo), 'One line remains after A.');
+        AssertSuccess320(Run320(EntryNo, 'XOTHER'));
+        LibraryAssert.IsTrue(Processed320(EntryNo), 'Every mapped line is completed.');
+        Fixture.AssertRefusal(Run320(EntryNo, 'LINES'), 'PreconditionFailed', 'entryNo');
+        Fixture.AssertRefusal(Run320(EntryNo, ''), 'PreconditionFailed', 'entryNo');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>A call without mappingLineDef is refused after a partial run.</summary>
+    procedure Scenario_AC05_OmittedAfterLine_IsRefused()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        Fixture.AssertRefusal(Run320(EntryNo, ''), 'PreconditionFailed', 'mappingLineDef');
+        Fixture.AssertRefusal(Run320(EntryNo, ' '), 'PreconditionFailed', 'mappingLineDef');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>The refusal names the remaining line.</summary>
+    procedure Scenario_AC06_OmittedAfterLine_NamesRemaining()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        AssertNextStepNames320(Run320(EntryNo, ''), 'XOTHER', 'LINES');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>The refused omitted call writes no target row.</summary>
+    procedure Scenario_AC07_OmittedAfterLine_WritesNothing()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        Run320(EntryNo, '');
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'Only A wrote a row.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>A failed mapping records nothing and can be retried.</summary>
+    procedure Scenario_AC08_FailedLine_IsNotRecorded()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        SetFileName320(EntryNo, 'X312-fail.csv');
+
+        asserterror Run320(EntryNo, 'LINES');
+        LibraryAssert.IsTrue(GetLastErrorText() <> '', 'The post-mapping failed.');
+        LibraryAssert.AreEqual(0, LineRows320(EntryNo), 'A failed line is not recorded.');
+        LibraryAssert.AreEqual(0, Fixture.TargetCount(EntryNo), 'The writes of A are rolled back.');
+        SetFileName320(EntryNo, 'X312.csv');
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'The retry of A writes its row.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>A failure of B keeps the committed completion of A.</summary>
+    procedure Scenario_AC09_LaterFailure_KeepsFirstLine()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        SetFileName320(EntryNo, 'X312-fail.csv');
+
+        asserterror Run320(EntryNo, 'XOTHER');
+        LibraryAssert.IsTrue(GetLastErrorText() <> '', 'The post-mapping failed.');
+        LibraryAssert.AreEqual(1, LineRows320(EntryNo), 'Only A stays recorded.');
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'The row of A stays and B leaves none.');
+        Fixture.AssertRefusal(Run320(EntryNo, 'LINES'), 'PreconditionFailed', 'mappingLineDef');
+        SetFileName320(EntryNo, 'X312.csv');
+        AssertSuccess320(Run320(EntryNo, 'XOTHER'));
+        LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'B can be retried.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>Omitting mappingLineDef on a fresh entry runs both lines.</summary>
+    procedure Scenario_AC10_OmittedFresh_RunsAll()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, ''));
+        LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'Both lines ran.');
+        LibraryAssert.IsTrue(Processed320(EntryNo), 'The entry is processed.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>A blank mappingLineDef counts as omitted.</summary>
+    procedure Scenario_AC11_BlankLine_IsOmitted()
+    var
+        Response: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        Response := Run320(EntryNo, ' ');
+        AssertSuccess320(Response);
+        LibraryAssert.IsFalse(Fixture.Data(Response).Contains('mappingLineDef'), 'Blank text is not echoed.');
+        LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'Both lines ran.');
+        LibraryAssert.IsTrue(Processed320(EntryNo), 'The entry is processed.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>With no mapped line left the entry counts as processed, without storing it.</summary>
+    procedure Scenario_AC12_NoLineRemains_IsProcessed()
+    var
+        Mapping: Record "Data Exch. Mapping";
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        Mapping.Get(DefCode, 'XOTHER', Database::"DataExch Test Target ori");
+        Mapping.Delete();
+        Fixture.AssertRefusal(Run320(EntryNo, 'XOTHER'), 'PreconditionFailed', 'entryNo');
+        Fixture.AssertRefusal(Run320(EntryNo, ''), 'PreconditionFailed', 'entryNo');
+        LibraryAssert.IsFalse(Processed320(EntryNo), 'The refusal writes nothing.');
+        Mapping.Insert();
+        AssertSuccess320(Run320(EntryNo, 'XOTHER'));
+        LibraryAssert.AreEqual(2, Fixture.TargetCount(EntryNo), 'B runs once its mapping is back.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>A definition without mappings keeps its own refusal.</summary>
+    procedure Scenario_AC13_NoMappings_IsRefused()
+    var
+        Mapping: Record "Data Exch. Mapping";
+        DataExch: Record "Data Exch.";
+        FieldMapping: Record "Data Exch. Field Mapping";
+        ImportMgt: Codeunit "DataExch Import Mgt ori";
+        ErrorCode: Enum "Bifrost Error Code ori";
+        ErrorText: Text;
+        Expected: Text;
+        NextStep: Text;
+        Response: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportOneRow312(DefCode);
+        Mapping.SetRange("Data Exch. Def Code", DefCode);
+        Mapping.DeleteAll();
+        FieldMapping.SetRange("Data Exch. Def Code", DefCode);
+        FieldMapping.DeleteAll();
+        Response := Run320(EntryNo, '');
+        Fixture.AssertRefusal(Response, 'PreconditionFailed', 'entryNo');
+        DataExch.Get(EntryNo);
+        LibraryAssert.IsTrue(ImportMgt.FindProcessBlocker(DataExch, '', ErrorCode, ErrorText, Expected, NextStep), 'The no-mappings blocker applies.');
+        LibraryAssert.AreEqual(ErrorText, Fixture.ReadText(Response, 'error'), 'The refusal is the no-mappings one.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>Entry.Delete removes the completion rows.</summary>
+    procedure Scenario_AC14_EntryDelete_RemovesLines()
+    var
+        Target: Record "DataExch Test Target ori";
+        Request: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        LibraryAssert.AreEqual(1, LineRows320(EntryNo), 'A is recorded.');
+        Target.SetRange("Data Exch. No.", EntryNo);
+        Target.DeleteAll();
+        Request.Add('entryNo', EntryNo);
+        AssertSuccess320(Fixture.Dispatch("Message Type ori"::"DataExchange.Entry.Delete", Request));
+        LibraryAssert.AreEqual(0, LineRows320(EntryNo), 'The completion rows are gone.');
+        DeleteDefinition320(DefCode);
+    end;
+
+    [Test]
+    /// <summary>Deleting the marker with its trigger (retention) removes the rows.</summary>
+    procedure Scenario_AC15_MarkerDelete_RemovesLines()
+    var
+        Target: Record "DataExch Test Target ori";
+        EntryLink: Record "DataExch Entry Link ori";
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        LibraryAssert.AreEqual(1, LineRows320(EntryNo), 'A is recorded.');
+        EntryLink.Get(EntryNo);
+        EntryLink.Delete(true);
+        LibraryAssert.AreEqual(0, LineRows320(EntryNo), 'The completion rows are gone.');
+        Target.SetRange("Data Exch. No.", EntryNo);
+        Target.DeleteAll();
+        DeleteDefinition320(DefCode);
+    end;
+
+    [Test]
+    /// <summary>Data.Records.Set cannot write a completion row.</summary>
+    procedure Scenario_AC16_GenericWrite_IsRefused()
+    var
+        PrimaryKey: JsonObject;
+        Fields: JsonObject;
+        RecordObject: JsonObject;
+        Records: JsonArray;
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        PrimaryKey.Add('EntryNo', EntryNo);
+        PrimaryKey.Add('LineDefCode', 'LINES');
+        RecordObject.Add('primaryKey', PrimaryKey);
+        RecordObject.Add('fields', Fields);
+        Records.Add(RecordObject);
+        Request.Add('tableName', 'DataExch Entry Line ori');
+        Request.Add('data', Records);
+
+        Response := Fixture.Dispatch("Message Type ori"::"Data.Records.Set", Request);
+
+        LibraryAssert.AreEqual('Error', Fixture.ReadText(Response, 'status'), 'The generic write is refused.');
+        Response.WriteTo(ResponseText);
+        LibraryAssert.IsTrue(ResponseText.Contains('DataExchange.Entry.Delete'), 'The refusal names the dedicated type. ' + ResponseText);
+        LibraryAssert.AreEqual(0, LineRows320(EntryNo), 'No row was written.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>The help notes state the per-line rule.</summary>
+    procedure Scenario_AC18_Help_StatesLineRule()
+    var
+        ProcessImpl: Codeunit "DataExch Entry Proc Impl ori";
+        Notes: Text;
+    begin
+        LibraryAssert.IsTrue(ProcessImpl.GetNotes(Notes), 'Notes are supplied.');
+        LibraryAssert.IsTrue(Notes.Contains('Each line definition with mappings is processed once.'), 'Per-line rule.');
+        LibraryAssert.IsTrue(Notes.Contains('a call without mappingLineDef is refused'), 'Omitted-call rule.');
+        LibraryAssert.IsFalse(Notes.Contains('do not send the same line again'), 'The #312 limitation is gone.');
+    end;
+
+    [Test]
+    /// <summary>The no-mappings refusal stores nothing.</summary>
+    procedure Scenario_AC19_NoMappings_StaysUnprocessed()
+    var
+        Mapping: Record "Data Exch. Mapping";
+        FieldMapping: Record "Data Exch. Field Mapping";
+        Response: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportOneRow312(DefCode);
+        Mapping.SetRange("Data Exch. Def Code", DefCode);
+        Mapping.DeleteAll();
+        FieldMapping.SetRange("Data Exch. Def Code", DefCode);
+        FieldMapping.DeleteAll();
+        Response := Run320(EntryNo, '');
+        LibraryAssert.IsFalse(Processed320(EntryNo), 'The entry is not marked processed.');
+        LibraryAssert.AreEqual(0, LineRows320(EntryNo), 'No line is recorded.');
+        LibraryAssert.AreEqual(0, Fixture.TargetCount(EntryNo), 'Nothing was written.');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>The repeat refusal names the remaining line.</summary>
+    procedure Scenario_AC20_RepeatLine_NamesRemaining()
+    var
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        AssertNextStepNames320(Run320(EntryNo, 'LINES'), 'XOTHER', 'LINES');
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    [Test]
+    /// <summary>No line runs alone beside a mapped line without a code.</summary>
+    procedure Scenario_AC21_BlankMappedLine_IsRefused()
+    var
+        Mapping: Record "Data Exch. Mapping";
+        Response: JsonObject;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        EntryNo := TwoLines320(DefCode);
+        // XOTHER loses its mapping and a mapping without a line code takes its place.
+        Mapping.Get(DefCode, 'XOTHER', Database::"DataExch Test Target ori");
+        Mapping.Delete();
+        AddBlankMapping320(DefCode);
+        Response := Run320(EntryNo, 'LINES');
+        Fixture.AssertRefusal(Response, 'PreconditionFailed', 'mappingLineDef');
+        LibraryAssert.IsTrue(Fixture.ReadText(Response, 'nextStep').Contains('mappingLineDef'), 'Omitting is offered on a fresh entry.');
+        LibraryAssert.AreEqual(0, Fixture.TargetCount(EntryNo), 'Nothing was written.');
+        LibraryAssert.AreEqual(0, LineRows320(EntryNo), 'No line is recorded.');
+
+        // The blank line is added after A completed: both forms are refused, and omitting is not offered.
+        RemoveBlankMapping320(DefCode);
+        Mapping.Init();
+        Mapping."Data Exch. Def Code" := DefCode;
+        Mapping."Data Exch. Line Def Code" := 'XOTHER';
+        Mapping."Table ID" := Database::"DataExch Test Target ori";
+        Mapping.Insert();
+        AssertSuccess320(Run320(EntryNo, 'LINES'));
+        AddBlankMapping320(DefCode);
+        Response := Run320(EntryNo, 'XOTHER');
+        Fixture.AssertRefusal(Response, 'PreconditionFailed', 'mappingLineDef');
+        LibraryAssert.IsFalse(Fixture.ReadText(Response, 'nextStep').Contains('mappingLineDef'), 'Only a code is offered.');
+        Response := Run320(EntryNo, '');
+        Fixture.AssertRefusal(Response, 'PreconditionFailed', 'mappingLineDef');
+        LibraryAssert.IsFalse(Fixture.ReadText(Response, 'nextStep').Contains('mappingLineDef'), 'Only a code is offered.');
+        LibraryAssert.AreEqual(1, Fixture.TargetCount(EntryNo), 'Only A wrote a row.');
+        RemoveBlankMapping320(DefCode);
+        Cleanup312(DefCode, EntryNo);
+    end;
+
+    local procedure TwoLines320(var DefCode: Code[20]) EntryNo: Integer
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateImportDefinition(0);
+        EntryNo := ImportOneRow312(DefCode);
+        AddSecondLine312(DefCode, EntryNo, true);
+    end;
+
+    local procedure Run320(EntryNo: Integer; LineDef: Text): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('entryNo', EntryNo);
+        if LineDef <> '' then
+            Request.Add('mappingLineDef', LineDef);
+        exit(Fixture.Dispatch("Message Type ori"::"DataExchange.Entry.Process", Request));
+    end;
+
+    local procedure AssertSuccess320(Response: JsonObject)
+    begin
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'The call succeeds. ' + Fixture.ReadText(Response, 'error'));
+    end;
+
+    local procedure AssertNextStepNames320(Response: JsonObject; Remaining: Text; Completed: Text)
+    var
+        NextStep: Text;
+    begin
+        Fixture.AssertRefusal(Response, 'PreconditionFailed', 'mappingLineDef');
+        NextStep := Fixture.ReadText(Response, 'nextStep');
+        LibraryAssert.IsTrue(NextStep.Contains(Remaining), 'The remaining line is named. ' + NextStep);
+        LibraryAssert.IsFalse(NextStep.Contains(Completed + '.'), 'The completed line is not listed. ' + NextStep);
+    end;
+
+    local procedure Processed320(EntryNo: Integer): Boolean
+    var
+        EntryLink: Record "DataExch Entry Link ori";
+    begin
+        EntryLink.Get(EntryNo);
+        exit(EntryLink.Processed);
+    end;
+
+    local procedure LineRows320(EntryNo: Integer): Integer
+    var
+        EntryLine: Record "DataExch Entry Line ori";
+    begin
+        EntryLine.SetRange("Entry No.", EntryNo);
+        exit(EntryLine.Count());
+    end;
+
+    local procedure SetFileName320(EntryNo: Integer; FileName: Text)
+    var
+        DataExch: Record "Data Exch.";
+    begin
+        // The test mapper raises after writing for X312-fail.csv. Committed so a rollback keeps the setup.
+        DataExch.Get(EntryNo);
+        DataExch."File Name" := CopyStr(FileName, 1, MaxStrLen(DataExch."File Name"));
+        DataExch.Modify();
+        Commit();
+    end;
+
+    local procedure AddBlankMapping320(DefCode: Code[20])
+    var
+        Mapping: Record "Data Exch. Mapping";
+    begin
+        Mapping.Init();
+        Mapping."Data Exch. Def Code" := DefCode;
+        Mapping."Data Exch. Line Def Code" := '';
+        Mapping."Table ID" := Database::"DataExch Test Target ori";
+        Mapping.Insert();
+    end;
+
+    local procedure RemoveBlankMapping320(DefCode: Code[20])
+    var
+        Mapping: Record "Data Exch. Mapping";
+    begin
+        Mapping.Get(DefCode, '', Database::"DataExch Test Target ori");
+        Mapping.Delete();
+    end;
+
+    local procedure DeleteDefinition320(DefCode: Code[20])
+    var
+        Definition: Record "Data Exch. Def";
+    begin
+        Definition.Get(DefCode);
+        Definition.Delete(true);
     end;
 
     local procedure EntryCount(DefCode: Code[20]): Integer

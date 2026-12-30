@@ -218,6 +218,27 @@
     },
     {
       "kind": "table",
+      "id": 10035142,
+      "name": "DataExch Entry Line ori",
+      "file": "app/src/DataExchange/DataExchEntryLine.Table.al",
+      "sha256": "a2af96082c2f857f6817be30972f8cfd81d3a05f11670e686a270f21fd6ead40",
+      "access": "Internal",
+      "extensible": "false",
+      "decision": "KEEP Internal; completion rows of the Data Exchange types",
+      "appConsumers": [
+        "app/src/DataExchange/DataExchImportMgt.Codeunit.al",
+        "app/src/DataExchange/DataExchEntryLink.Table.al",
+        "app/src/MessageTypes/DataExchange/DataExchEntryDeleteImpl.Codeunit.al",
+        "app/src/Upload/StorageDataRestriction.Codeunit.al"
+      ],
+      "testConsumers": [],
+      "nonLocalProcedureCount": 0,
+      "fields": [],
+      "enumValues": [],
+      "namespace": "Origo.Bifrost.Attachments"
+    },
+    {
+      "kind": "table",
       "id": 10035136,
       "name": "DataExch Entry Link ori",
       "file": "app/src/DataExchange/DataExchEntryLink.Table.al",

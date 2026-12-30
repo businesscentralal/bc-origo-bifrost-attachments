@@ -4,6 +4,35 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #338
+
+### Fixed
+- A Bank Statement Import definition is still refused, but the next step (`DataExchange.Import.Run`, `Storage.Upload.CommitToDataExchange`, `DataExchange.Entry.Process`) now says to load the bank statement file on the bank account reconciliation in the Web Client, or through a bank connection. The help says the same.
+
+## [Unreleased] — #320
+
+### Fixed
+- `DataExchange.Entry.Process` no longer writes the same records twice when a definition has several mapped line definitions. Each completed line is recorded: sending it again is refused, a call without `mappingLineDef` after a partial run is refused, and the next step names the lines that remain. The entry is marked processed when no mapped line remains. A blank `mappingLineDef` counts as omitted. `mappingLineDef` is refused while another mapped line definition has no code.
+- A line run before this upgrade was not recorded, so it can run once more.
+- New internal table 10035142 `DataExch Entry Line ori`, removed with the entry by `DataExchange.Entry.Delete` and by retention. No upgrade code.
+
+## [Unreleased] — #336
+
+### Fixed
+- `Help.Apps.Get` succeeds with Foundation's Read and Full roles, including when asking about Foundation. When Storage Setup cannot be read, Attachments reports not ready and translated administrator guidance, without guessing setup steps or linking to an action. Readable setup answers are unchanged. No new product object IDs or table permissions.
+- Tests: codeunit 96254 `Storage Status Rights 336 ori` and test-only permission set 96254 `Att336 Test ori`.
+
+## [Unreleased] — #334
+
+### Changed
+- The refusal to delete a storage connection, or to change its code, while attachments keep their content in it no longer names a message type, which a person cannot run from the Storage Setup page. It gives the number of attachments and says to restore or delete them first, and that an approved assistant can restore them. No new object IDs.
+
+## [Unreleased] — #317
+
+### Fixed
+- `Storage.Attachment.CreateForRecord`, `Storage.Upload.CommitToRecord` and `Storage.Attachment.CreateFromStaging` (target DocumentAttachment) refuse content that is not a readable image under an image file name with `InvalidParameterFormat`, naming the parameter and a next step, instead of the raw platform error. Nothing is written; the upload session stays open and the staging row is kept. The extensions are those for which the platform import loads the content (png, jpg, jpeg, gif, bmp, tif, tiff, ico, wmf, emf and their other image aliases such as jfif and dib; webp only on Business Central 28, where the import refuses it). Requests that succeed today are unchanged.
+- Tests (test app): codeunit 96296 `Storage Image Content 317 ori`.
+
 ## [Unreleased] — #329
 
 ### Fixed

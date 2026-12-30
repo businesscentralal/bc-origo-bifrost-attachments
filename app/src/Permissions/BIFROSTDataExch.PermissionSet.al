@@ -29,6 +29,7 @@ permissionset 10035136 "BIFROST DataExch ori"
         tabledata "Data Exch. Line Def" = R,
         tabledata "Data Exch. Mapping" = R,
         tabledata "Data Exchange Type" = R,
+        tabledata "DataExch Entry Line ori" = R,
         tabledata "DataExch Entry Link ori" = R,
         tabledata "Transformation Rule" = R,
         codeunit "Data Exchange Query ori" = X,

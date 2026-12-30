@@ -415,6 +415,46 @@ codeunit 96213 "Data Exch Discovery Tests"
         LibraryAssert.IsFalse(ContractText(MessageType::"DataExchange.Definition.Get", '$.envelope.subject.description').Contains('storage'), 'Data Exchange subject wording');
     end;
 
+    [Test]
+    procedure Scenario_AC07_ImportRun_Notes_BankStatement()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        ResponseText: Text;
+    begin
+        // [SCENARIO] #338 AC07: the notes of DataExchange.Import.Run say where a statement file is loaded.
+        RequestJson.ReadFrom('{"messageTypes":["DataExchange.Import.Run"],"chapters":["notes"]}');
+        ExecuteType(TempArgument, "Message Type ori"::"Help.Implementation.Get", RequestJson);
+        TempArgument.GetResponseJson().WriteTo(ResponseText);
+        AssertStatementGuidance(ResponseText, 'notes');
+    end;
+
+    [Test]
+    procedure Scenario_AC08_HelpGuide_BankStatement()
+    begin
+        // [SCENARIO] #338 AC08: the guide of Help.DataExchange.Get says where a statement file is loaded.
+        AssertStatementGuidance(HelpMarkdown("Message Type ori"::"Help.DataExchange.Get"), 'guide');
+    end;
+
+    [Test]
+    procedure Scenario_AC09_HelpExample_BankStatement()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        ContractJson: Text;
+    begin
+        // [SCENARIO] #338 AC09: the response example of Help.DataExchange.Get holds the same sentence.
+        LibraryAssert.IsTrue(ContractMgt.GetContract("Message Type ori"::"Help.DataExchange.Get", Contract), 'the type has a contract');
+        Contract.WriteTo(ContractJson);
+        AssertStatementGuidance(ContractJson, 'example');
+    end;
+
+    local procedure AssertStatementGuidance(Content: Text; What: Text)
+    begin
+        LibraryAssert.IsTrue(Content.Contains('oad a bank statement file on the bank account reconciliation in the Web Client, or through a bank connection.'), What + ' says where a statement file is loaded.');
+        LibraryAssert.IsFalse(Content.Contains('Finance.BankReconciliation.Create'), What + ' does not send a file to Finance.BankReconciliation.Create.');
+    end;
+
     local procedure HelpMarkdown(MessageType: Enum "Message Type ori"): Text
     var
         TempArgument: Record "Message Argument ori" temporary;

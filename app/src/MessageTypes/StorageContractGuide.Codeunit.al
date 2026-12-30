@@ -241,7 +241,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                     Steps.Add(ContractMgt.WorkflowStep('DataExchange.Entry.Get', 'Inspect the parsed fields.'));
                     Steps.Add(ContractMgt.WorkflowStep('DataExchange.Entry.Process', 'Write them to the business tables.'));
                     Steps.Add(ContractMgt.WorkflowStep('DataExchange.Entry.Delete', 'Remove the entry when it is no longer needed.'));
-                    Explanation := 'An entry is processed once. DataExchange.Entry.List finds older entries.';
+                    Explanation := 'An entry is processed once, or once per mapped line definition when mappingLineDef is used. DataExchange.Entry.List finds older entries.';
                 end;
             'DataExchange.Definition.Delete':
                 begin
@@ -346,6 +346,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                 exit('- The staging row is consumed (Take) only when the attachment was created and stored; on any refusal or failure everything rolls back and it is kept. A stagingId that is unknown, consumed or owned by another user or company gets the same RecordNotFound answer.' + Lf() +
                     '- The storage path is generated like Storage.Attachment.Offload (or folderPath + file name). An existing destination is refused with PreconditionFailed unless `overwrite` is true; a file that backs another attachment is never overwritten. Empty staged content is refused.' + Lf() +
                     '- `fileName` defaults to the sanitised name recorded on the staging row. `expectedCount`, when sent, must be 1.' + Lf() +
+                    '- With `target` DocumentAttachment, a file name with an image extension (such as .png or .jpg) needs content that is a readable image, otherwise the call is refused with InvalidParameterFormat and the staging row is kept.' + Lf() +
                     '- ' + ExternalWriteRule());
             'Storage.File.CreateFromStaging':
                 exit('- The staging row is consumed (Take) only when the file was written; on any refusal or failure it is kept. A stagingId that is unknown, consumed or owned by another user or company gets the same RecordNotFound answer.' + Lf() +
@@ -411,7 +412,8 @@ codeunit 10035199 "Storage Contract Guide ori"
                     '- The host record is identified by `tableId` (it wins) or `tableName`, and by `recordSystemId` (it wins) or `no`. `no` works only for a table whose primary key is a single code or text field of at most 20 characters.' + Lf() +
                     '- Content from a stored file makes the attachment born offloaded: it links to the file, which stays in storage. A file that already backs another attachment is refused.' + Lf() +
                     '- `fileName` is optional only when the content is copied from another attachment, which supplies its name.' + Lf() +
-                    '- The caller needs read permission on the host table and write permission on Document Attachment; a table without an attachment key is refused with PreconditionFailed.');
+                    '- The caller needs read permission on the host table and write permission on Document Attachment; a table without an attachment key is refused with PreconditionFailed.' + Lf() +
+                    '- A `fileName` with an image extension (such as .png or .jpg) needs content that is a readable image, otherwise the call is refused with InvalidParameterFormat.');
             'Storage.Upload.Begin':
                 exit('- The default root is bifrost-uploads/. fileName must be a file name without folders; use path or folderPath for directories.' + Lf() +
                     '- `storageCode` is optional. A session without it can end in Storage.Upload.CommitToRecord, Storage.Upload.CommitToDataExchange or Storage.Upload.CommitToStaging; Storage.Upload.Commit refuses it with PreconditionFailed.' + Lf() +
@@ -442,6 +444,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                 exit('- The content is stored in Business Central and nothing is written to external storage. The session is marked committed and its chunks are deleted.' + Lf() +
                     '- `target` DocumentAttachment (the default) attaches to a host record, identified as in Storage.Attachment.CreateForRecord. `target` IncomingDocument adds to `incomingDocumentEntryNo`, or creates a new Incoming Document with `description`, or with the file name (at most 100 characters).' + Lf() +
                     '- `fileName` replaces the file name of the session.' + Lf() +
+                    '- With `target` DocumentAttachment, a file name with an image extension (such as .png or .jpg) needs content that is a readable image, otherwise the call is refused with InvalidParameterFormat and the session stays open.' + Lf() +
                     '- `dataExchangeType` and `vendorNo` are set on the Incoming Document. With `process` true the transaction is committed first and the document is then processed, so a failed processing leaves the attachment in place and reports `processErrors` and `incomingDocumentStatus`. Business Central can replace the requested type with a better match when the attachment is added (for example PEPPOLINVOICE becomes BIIINVOICE); `requestedDataExchangeType` returns the code you sent and `appliedDataExchangeType` the code the document actually has and was processed with. `processed` is true when a document was created by the Data Exchange; it is not the Processed field of the Incoming Document, which Business Central sets only when the document is posted.');
             'DataExchange.Definition.List':
                 exit('- Read-only. `type` filters by the definition type name and `direction` by Import or Export; an unknown value is refused with InvalidParameter.' + Lf() +

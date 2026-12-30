@@ -69,7 +69,10 @@ table 10035136 "DataExch Entry Link ori"
     trigger OnDelete()
     var
         DataExch: Record "Data Exch.";
+        EntryLine: Record "DataExch Entry Line ori";
     begin
+        EntryLine.SetRange("Entry No.", "Entry No.");
+        EntryLine.DeleteAll();
         // An entry that an incoming document uses stays; only this marker goes.
         DataExch.SetLoadFields("Entry No.", "Incoming Entry No.");
         if DataExch.Get("Entry No.") then

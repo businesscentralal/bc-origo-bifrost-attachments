@@ -3,6 +3,54 @@
   <file datatype="xml" source-language="en-US" target-language="is-IS" original="Bifrost Attachments">
     <body>
       <group id="body">
+        <trans-unit id="Table 2994200100 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Data Exchange Line</source>
+          <target>Unnin línuskilgreining Bifröst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Unnin línuskilgreining Bifröst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the Data Exch. entry whose line definition was processed.</source>
+          <target>Tilgreinir gagnaskiptafærsluna sem línuskilgreiningin var unnin í.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir gagnaskiptafærsluna sem línuskilgreiningin var unnin í.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Entry No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>Færslunúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 1048896928 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the line definition whose mappings were applied to the entry.</source>
+          <target>Tilgreinir línuskilgreininguna sem vörpunum var beitt fyrir á færsluna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir línuskilgreininguna sem vörpunum var beitt fyrir á færsluna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Line Def Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 2994200100 - Field 1048896928 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line Definition Code</source>
+          <target>Kóði línuskilgreiningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði línuskilgreiningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table DataExch Entry Line ori - Field Line Def Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3032635652" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.</source>
+          <target>Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bæti gildrar myndar, eða notaðu fileName með endingu sem passar við innihaldið, til dæmis .txt eða .pdf.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 3412026405" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The bytes of a valid image, or a fileName whose extension matches the content.</source>
+          <target>Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bæti gildrar myndar, eða fileName með endingu sem passar við innihaldið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType ImageExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4170002622 - Method 2335696940 - NamedType 4045643515" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The content of "%1" is not a readable image.</source>
+          <target>Innihald "%1" er ekki læsileg mynd.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = file name, is-IS=Innihald "%1" er ekki læsileg mynd.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method CheckImageContent - NamedType UnreadableImageErr</note>
+        </trans-unit>
         <trans-unit id="Table 2145257034 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Data Exchange Entry</source>
           <target>Gagnaskiptafærsla Bifröst</target>
@@ -334,15 +382,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 3959677966 - NamedType 1330804354" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Storage connection "%1" cannot be deleted because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.</source>
-          <target>Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</note>
+          <source>Storage connection "%1" cannot be deleted because attachments keep their content in it. Number of attachments: %2. Restore or delete these attachments first. An approved assistant can restore them.</source>
+          <target>Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að eyða geymslutengingunni "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - NamedType ConnectionInUseDeleteErr</note>
         </trans-unit>
         <trans-unit id="Table 3959677966 - NamedType 380054545" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The code of storage connection "%1" cannot be changed because attachments keep their content in it. Number of attachments: %2. Restore them with Storage.Attachment.Restore or delete them first.</source>
-          <target>Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þau með Storage.Attachment.Restore eða eyddu þeim fyrst.</note>
+          <source>The code of storage connection "%1" cannot be changed because attachments keep their content in it. Number of attachments: %2. Restore or delete these attachments first. An approved assistant can restore them.</source>
+          <target>Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage code, %2 = number of attachments||is-IS=Ekki er hægt að breyta kóða geymslutengingarinnar "%1" því viðhengi geyma innihald sitt í henni. Fjöldi viðhengja: %2. Endurheimtu þessi viðhengi eða eyddu þeim fyrst. Samþykktur aðstoðarmaður getur endurheimt þau.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Setup ori - NamedType ConnectionInUseRenameErr</note>
         </trans-unit>
         <trans-unit id="Table 3959677966 - NamedType 765969295" size-unit="char" translate="yes" xml:space="preserve">
@@ -1011,6 +1059,30 @@
           <note from="Developer" annotates="general" priority="2">%1 = code||is-IS=Skráin inniheldur skilgreiningarkóðann „%1“, sem er ekki gildur kóði, mest 20 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType CodeInvalidErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 2988597523" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Column %1 of line definition %2 in definition %3 has no value for %4.</source>
+          <target>Dálkur %1 í línuskilgreiningu %2 í skilgreiningu %3 hefur ekkert gildi fyrir %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = column number, %2 = line definition code, %3 = definition code, %4 = field captions||is-IS=Dálkur %1 í línuskilgreiningu %2 í skilgreiningu %3 hefur ekkert gildi fyrir %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType ColumnFieldErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 1273016957" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set %1 on that DataExchColumnDef element and send the file again.</source>
+          <target>Settu %1 á það DataExchColumnDef-stak og sendu skrána aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = XML attribute names||is-IS=Settu %1 á það DataExchColumnDef-stak og sendu skrána aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType ColumnFieldNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 1667682132" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a culture name such as en-US</source>
+          <target>heiti menningarsvæðis, t.d. en-US</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=heiti menningarsvæðis, t.d. en-US</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType CultureExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 126475409" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a data format for the data type of the column, such as yyyy-MM-dd for a date</source>
+          <target>gagnasnið fyrir gagnategund dálksins, t.d. yyyy-MM-dd fyrir dagsetningu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gagnasnið fyrir gagnategund dálksins, t.d. yyyy-MM-dd fyrir dagsetningu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType DataFormatExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3768190266 - NamedType 3529219039" size-unit="char" translate="yes" xml:space="preserve">
           <source>Data Exchange definition %1 already exists.</source>
           <target>Skilgreining gagnaskipta %1 er þegar til.</target>
@@ -1034,6 +1106,12 @@
           <target>Fluttu skilgreiningu út með DataExchange.Definition.Export til að sjá væntanlegt snið.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Fluttu skilgreiningu út með DataExchange.Definition.Export til að sjá væntanlegt snið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType ExportFirstLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3768190266 - NamedType 1417116820" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a length greater than 0</source>
+          <target>lengd stærri en 0</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=lengd stærri en 0</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType LengthExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3768190266 - NamedType 1467232799" size-unit="char" translate="yes" xml:space="preserve">
           <source>a file with exactly one DataExchDef element</source>
@@ -1256,6 +1334,54 @@
           <target>Vinndu skjalið í innleið með Incoming.Document.Process.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Vinndu skjalið í innleið með Incoming.Document.Process.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType IncomingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1503398147" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line definition %1 of Data Exch. entry %2 has already been processed.</source>
+          <target>Línuskilgreining %1 í gagnaskiptafærslu %2 hefur þegar verið unnin.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line definition code, %2 = entry number||is-IS=Línuskilgreining %1 í gagnaskiptafærslu %2 hefur þegar verið unnin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType LineProcessedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1474799463" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exch. entry %1 has processed line definitions, so every mapping cannot be run again.</source>
+          <target>Línuskilgreiningar hafa verið unnar í gagnaskiptafærslu %1, svo ekki er hægt að keyra allar varpanir aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = entry number||is-IS=Línuskilgreiningar hafa verið unnar í gagnaskiptafærslu %1, svo ekki er hægt að keyra allar varpanir aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType PartlyProcessedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 2244137141" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a line definition that has not been processed</source>
+          <target>línuskilgreining sem hefur ekki verið unnin</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=línuskilgreining sem hefur ekki verið unnin</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType UnprocessedLineExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1338375085" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send mappingLineDef with a line definition that is still to be processed: %1.</source>
+          <target>Sendu mappingLineDef með línuskilgreiningu sem á eftir að vinna: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = comma-separated line definition codes||is-IS=Sendu mappingLineDef með línuskilgreiningu sem á eftir að vinna: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType RemainingLinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 2395347675" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Data Exchange definition %1 has a mapped line definition without a code, so line definitions cannot be processed one at a time.</source>
+          <target>Skilgreining gagnaskipta %1 hefur varpaða línuskilgreiningu án kóða og því er ekki hægt að vinna eina línuskilgreiningu í einu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition code||is-IS=Skilgreining gagnaskipta %1 hefur varpaða línuskilgreiningu án kóða og því er ekki hægt að vinna eina línuskilgreiningu í einu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 1073450260" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a code on every mapped line definition</source>
+          <target>kóði á hverri varpaðri línuskilgreiningu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=kóði á hverri varpaðri línuskilgreiningu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 255275269" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Give that line definition a code in Business Central.</source>
+          <target>Gefðu þeirri línuskilgreiningu kóða í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefðu þeirri línuskilgreiningu kóða í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineCodeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 925689529 - NamedType 108140619" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Give that line definition a code in Business Central, or omit mappingLineDef and run every mapping on the fresh entry.</source>
+          <target>Gefðu þeirri línuskilgreiningu kóða í Business Central eða slepptu mappingLineDef og keyrðu allar varpanir á óunnu færslunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefðu þeirri línuskilgreiningu kóða í Business Central eða slepptu mappingLineDef og keyrðu allar varpanir á óunnu færslunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineCodeOrOmitLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 2947675549" size-unit="char" translate="yes" xml:space="preserve">
           <source>Add a mapping to the definition, or call DataExchange.Definition.Get to see its line definitions and mappings.</source>
@@ -1984,9 +2110,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - NamedType BankStatementErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2058621091 - NamedType 2431857176" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Import the bank statement with Finance.BankReconciliation.Create.</source>
-          <target>Flyttu bankayfirlitið inn með Finance.BankReconciliation.Create.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Flyttu bankayfirlitið inn með Finance.BankReconciliation.Create.</note>
+          <source>Load the bank statement file on the bank account reconciliation in the Web Client, or through a bank connection.</source>
+          <target>Lestu bankayfirlitsskrána inn í afstemmingu bankareiknings í vefbiðlaranum eða í gegnum bankatengingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu bankayfirlitsskrána inn í afstemmingu bankareiknings í vefbiðlaranum eða í gegnum bankatengingu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - NamedType BankStatementNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2058621091 - NamedType 971215082" size-unit="char" translate="yes" xml:space="preserve">
@@ -2654,6 +2780,12 @@
           <target>Skilgreiningar gagnaskipta eru settar upp sérstaklega fyrir hvert inn- eða útflutningsferli.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skilgreiningar gagnaskipta eru settar upp sérstaklega fyrir hvert inn- eða útflutningsferli.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType DataExchangeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3889472546 - Method 3482399934 - NamedType 2853324778" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The storage setup cannot be read. An administrator can assign the BIFROST Attach ori permission set.</source>
+          <target>Ekki er hægt að lesa uppsetningu geymslu. Kerfisstjóri getur úthlutað heimildasamstæðunni BIFROST Attach ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að lesa uppsetningu geymslu. Kerfisstjóri getur úthlutað heimildasamstæðunni BIFROST Attach ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage App Status Subscr ori - Method OnGetAppStatus - NamedType CannotReadSetupLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4271816260 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an offloaded attachment on a record or incoming document from a Foundation staging row and consumes the row.</source>
@@ -4946,36 +5078,6 @@
           <target>Bifröst gagnaskipti</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst gagnaskipti</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST DataExch ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3768190266 - NamedType 2988597523" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Column %1 of line definition %2 in definition %3 has no value for %4.</source>
-          <target>Dálkur %1 í línuskilgreiningu %2 í skilgreiningu %3 hefur ekkert gildi fyrir %4.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = column number, %2 = line definition code, %3 = definition code, %4 = field captions||is-IS=Dálkur %1 í línuskilgreiningu %2 í skilgreiningu %3 hefur ekkert gildi fyrir %4.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType ColumnFieldErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3768190266 - NamedType 1273016957" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Set %1 on that DataExchColumnDef element and send the file again.</source>
-          <target>Settu %1 á það DataExchColumnDef-stak og sendu skrána aftur.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = XML attribute names||is-IS=Settu %1 á það DataExchColumnDef-stak og sendu skrána aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType ColumnFieldNextStepLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3768190266 - NamedType 1667682132" size-unit="char" translate="yes" xml:space="preserve">
-          <source>a culture name such as en-US</source>
-          <target>heiti menningarsvæðis, t.d. en-US</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=heiti menningarsvæðis, t.d. en-US</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType CultureExpectedLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3768190266 - NamedType 126475409" size-unit="char" translate="yes" xml:space="preserve">
-          <source>a data format for the data type of the column, such as yyyy-MM-dd for a date</source>
-          <target>gagnasnið fyrir gagnategund dálksins, t.d. yyyy-MM-dd fyrir dagsetningu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=gagnasnið fyrir gagnategund dálksins, t.d. yyyy-MM-dd fyrir dagsetningu</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType DataFormatExpectedLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3768190266 - NamedType 1417116820" size-unit="char" translate="yes" xml:space="preserve">
-          <source>a length greater than 0</source>
-          <target>lengd stærri en 0</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=lengd stærri en 0</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Def Transfer ori - NamedType LengthExpectedLbl</note>
         </trans-unit>
       </group>
     </body>

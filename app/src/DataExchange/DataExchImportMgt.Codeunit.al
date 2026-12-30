@@ -27,7 +27,7 @@ codeunit 10035141 "DataExch Import Mgt ori"
         DefinitionNotFoundErr: Label 'Data Exchange definition %1 was not found.', Comment = '%1 = definition code||is-IS=Skilgreining gagnaskipta %1 fannst ekki.';
         ImportTypeErr: Label 'Data Exchange definition %1 is not an import definition. Only Generic Import and Payroll Import definitions can be imported.', Comment = '%1 = definition code||is-IS=Skilgreining gagnaskipta %1 er ekki innflutningsskilgreining. Aðeins er hægt að flytja inn með skilgreiningum fyrir almennan innflutning (Generic Import) og launainnflutning (Payroll Import).';
         BankStatementErr: Label 'Data Exchange definition %1 is a Bank Statement Import definition. Bank statements are imported into a bank account reconciliation, not into a generic entry.', Comment = '%1 = definition code||is-IS=Skilgreining gagnaskipta %1 er skilgreining fyrir innflutning bankayfirlita (Bank Statement Import). Bankayfirlit eru flutt inn í afstemmingu bankareiknings, ekki í almenna færslu.';
-        BankStatementNextStepLbl: Label 'Import the bank statement with Finance.BankReconciliation.Create.', Comment = 'is-IS=Flyttu bankayfirlitið inn með Finance.BankReconciliation.Create.';
+        BankStatementNextStepLbl: Label 'Load the bank statement file on the bank account reconciliation in the Web Client, or through a bank connection.', Comment = 'is-IS=Lestu bankayfirlitsskrána inn í afstemmingu bankareiknings í vefbiðlaranum eða í gegnum bankatengingu.';
         ImportDefinitionExpectedLbl: Label 'an existing Generic Import or Payroll Import definition', Comment = 'is-IS=fyrirliggjandi skilgreining fyrir almennan innflutning (Generic Import) eða launainnflutning (Payroll Import)';
         SelectImportDefinitionLbl: Label 'Call DataExchange.Definition.List with direction Import and use the exact code of a Generic Import or Payroll Import definition.', Comment = 'is-IS=Kallaðu á DataExchange.Definition.List með direction Import og notaðu nákvæman kóða skilgreiningar fyrir almennan innflutning (Generic Import) eða launainnflutning (Payroll Import).';
         NoReaderErr: Label 'Data Exchange definition %1 has neither a reading XMLport nor a reading codeunit, so a file cannot be read with it.', Comment = '%1 = definition code||is-IS=Skilgreining gagnaskipta %1 hefur hvorki XMLport né kóðaeiningu til lestrar og því er ekki hægt að lesa skrá með henni.';
@@ -702,6 +702,61 @@ codeunit 10035141 "DataExch Import Mgt ori"
             exit;
         EntryLink.Processed := true;
         EntryLink.Modify(true);
+    end;
+
+    /// <summary>
+    /// Lists the mapped line definitions (at least one Data Exch. Mapping) that are not recorded as
+    /// completed for the entry. The mappings are read as they are now.
+    /// </summary>
+    /// <param name="EntryNo">The entry number.</param>
+    /// <param name="DefCode">The definition of the entry.</param>
+    /// <param name="Remaining">Returns the line definition codes still to process, each once.</param>
+    /// <returns>True when at least one line definition is recorded as completed.</returns>
+    procedure FindRemainingLines(EntryNo: Integer; DefCode: Code[20]; var Remaining: List of [Code[20]]) AnyCompleted: Boolean
+    var
+        EntryLine: Record "DataExch Entry Line ori";
+        DataExchMapping: Record "Data Exch. Mapping";
+    begin
+        Clear(Remaining);
+        EntryLine.ReadIsolation := IsolationLevel::ReadCommitted;
+        EntryLine.SetRange("Entry No.", EntryNo);
+        AnyCompleted := not EntryLine.IsEmpty();
+        DataExchMapping.ReadIsolation := IsolationLevel::ReadCommitted;
+        DataExchMapping.SetLoadFields("Data Exch. Line Def Code");
+        DataExchMapping.SetRange("Data Exch. Def Code", DefCode);
+        if DataExchMapping.FindSet() then
+            repeat
+                if not Remaining.Contains(DataExchMapping."Data Exch. Line Def Code") then
+                    if not IsLineCompleted(EntryNo, DataExchMapping."Data Exch. Line Def Code") then
+                        Remaining.Add(DataExchMapping."Data Exch. Line Def Code");
+            until DataExchMapping.Next() = 0;
+    end;
+
+    /// <summary>Tells whether a line definition is recorded as completed for the entry.</summary>
+    /// <param name="EntryNo">The entry number.</param>
+    /// <param name="LineDefCode">The line definition code.</param>
+    /// <returns>True when the line was completed.</returns>
+    procedure IsLineCompleted(EntryNo: Integer; LineDefCode: Code[20]): Boolean
+    var
+        EntryLine: Record "DataExch Entry Line ori";
+    begin
+        EntryLine.ReadIsolation := IsolationLevel::ReadCommitted;
+        EntryLine.SetRange("Entry No.", EntryNo);
+        EntryLine.SetRange("Line Def Code", LineDefCode);
+        exit(not EntryLine.IsEmpty());
+    end;
+
+    /// <summary>Records a line definition as completed; an error later in the transaction rolls it back.</summary>
+    /// <param name="EntryNo">The entry number.</param>
+    /// <param name="LineDefCode">The line definition code.</param>
+    procedure RecordCompletedLine(EntryNo: Integer; LineDefCode: Code[20])
+    var
+        EntryLine: Record "DataExch Entry Line ori";
+    begin
+        EntryLine.Init();
+        EntryLine."Entry No." := EntryNo;
+        EntryLine."Line Def Code" := LineDefCode;
+        EntryLine.Insert(true);
     end;
 
     /// <summary>
