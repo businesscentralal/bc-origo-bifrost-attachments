@@ -3651,6 +3651,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningarkóði atburðar er nauðsynlegur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method CheckCode - NamedType EmptyCodeErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3757924537 - Method 2879186276 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to change File Arrived settings.</source>
+          <target>Þú hefur ekki heimild til að breyta stillingum fyrir skrá sem barst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að breyta stillingum fyrir skrá sem barst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method CheckWritePermission - NamedType PermissionErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3757924537 - Method 4097072662 - NamedType 356312786" size-unit="char" translate="yes" xml:space="preserve">
           <source>All files in the storage connection.</source>
           <target>Allar skrár í geymslutengingunni.</target>

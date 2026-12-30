@@ -47,6 +47,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Values: JsonObject;
     begin
         InitializeStorage(Setup);
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         Request.Add('storageCode', Setup.Code);
         Request.Add('path', 'X301/a.txt');
@@ -85,6 +86,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Response: JsonObject;
     begin
         InitializeStorage(Setup);
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         MockState.PutFile('X301/a.txt', Fixture.Encode('old'));
         Request.Add('storageCode', Setup.Code);
@@ -185,6 +187,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
     begin
         DefCode := Fixture.CreateImportDefinition(0);
         Listener.Reset();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         Response := Import(DefCode, false, 'X301.csv');
         Listener.AssertImport(1, 'Imported');
@@ -206,6 +209,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
     begin
         DefCode := Fixture.CreateImportDefinition(0);
         Listener.Reset();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         Response := Import(DefCode, true, 'X301.csv');
         AssertSuccess(Response);
@@ -226,6 +230,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
     begin
         DefCode := Fixture.CreateImportDefinition(0);
         Listener.Reset();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         Response := Import(DefCode, true, 'X312-fail.csv');
         AssertSuccess(Response);
@@ -251,6 +256,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Mapping.SetRange("Data Exch. Def Code", DefCode);
         Mapping.DeleteAll();
         Listener.Reset();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         Response := Import(DefCode, true, 'X301.csv');
         AssertSuccess(Response);
@@ -273,6 +279,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Receipt.DeleteAll();
         Commit();
         Listener.SetDurable();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         LibraryAssert.IsFalse(Worker.Run(Setup), 'The caller rolls back.');
         LibraryAssert.IsTrue(Receipt.IsEmpty(), 'No listener work survives the rollback.');
@@ -288,16 +295,17 @@ codeunit 96220 "Storage Events 301 Tests ori"
     var
         Setup: Record "Storage Setup ori";
         MockState: Codeunit "Storage Mock State";
-        Request: JsonObject;
+        Reporter: Codeunit "Storage Event Reporter ori";
     begin
         InitializeStorage(Setup);
         Commit();
         Listener.SetFailure();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
-        Request.Add('storageCode', Setup.Code);
-        Request.Add('path', 'X301/listener.txt');
-        Request.Add('contentBase64', Fixture.Encode('kept'));
-        AssertSuccess(Fixture.Dispatch("Message Type ori"::"Storage.File.Create", Request));
+        // The dispatcher may open a write transaction of its own. Exercise the reporter's no-write entry explicitly.
+        MockState.PutFile('X301/listener.txt', Fixture.Encode('kept'));
+        LibraryAssert.IsFalse(Database.IsInWriteTransaction(), 'Isolation precondition: no write transaction.');
+        Reporter.FileArrived(Setup, 'X301/listener.txt', 4);
         LibraryAssert.IsTrue(MockState.HasFile('X301/listener.txt'), 'External file remains.');
         UnbindSubscription(Listener);
         Fixture.CleanupStorage(Setup.Code);
@@ -317,6 +325,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Receipt.DeleteAll();
         Commit();
         Listener.SetFailure();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         LibraryAssert.IsFalse(Worker.Run(Setup), 'Listener failure propagates in a write transaction.');
         LibraryAssert.IsTrue(GetLastErrorText().Contains('X301 listener failure'), 'Failure came from the listener.');
@@ -338,6 +347,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         DefCode := Fixture.CreateImportDefinition(0);
         Listener.Reset();
         Listener.SetFailure();
+        UnbindSubscription(Listener);
         BindSubscription(Listener);
         Response := Import(DefCode, true, 'X312-fail.csv');
         LibraryAssert.IsTrue(DataExch.Get(Fixture.ReadInt(Fixture.Data(Response), 'entryNo')), 'Committed import survives both failures.');

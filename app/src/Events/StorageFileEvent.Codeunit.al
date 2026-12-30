@@ -115,6 +115,7 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
     begin
         CheckCode(SetupCode);
         if not Setup.Get(SetupCode) then begin
+            CheckWritePermission(Setup);
             Setup.Init();
             Setup.Code := SetupCode;
             Setup.Insert(true);
@@ -191,6 +192,7 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
         InvalidSettingsErr: Label 'Invalid File Arrived setting: %1.', Comment = '%1 = setting name||is-IS=Ógild stilling fyrir skrá sem barst: %1.';
     begin
         CheckCode(SetupCode);
+        CheckWritePermission(Setup);
         Exists := Setup.Get(SetupCode);
         if not Exists then begin
             Setup.Init();
@@ -240,8 +242,17 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
         Setup: Record "Storage File Event Setup ori";
     begin
         CheckCode(SetupCode);
+        CheckWritePermission(Setup);
         if Setup.Get(SetupCode) then
             Setup.Delete(true);
+    end;
+
+    local procedure CheckWritePermission(Setup: Record "Storage File Event Setup ori")
+    var
+        PermissionErr: Label 'You do not have permission to change File Arrived settings.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta stillingum fyrir skrá sem barst.';
+    begin
+        if not Setup.WritePermission() then
+            Error(PermissionErr);
     end;
 
     local procedure CheckCode(SetupCode: Code[20])
