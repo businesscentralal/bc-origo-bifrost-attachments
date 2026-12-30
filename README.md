@@ -629,15 +629,16 @@ deleting their definition. `DataExchange.Type.Set` accepts optional `entityType`
 
 ## Playbook events
 
-Attachments reports **File Arrived** and **Data Exchange Import Finished** through the
-Foundation event contract. Orchestrator is optional: without a listener, existing responses
-and operations remain unchanged. Both events disallow synchronous playbook execution.
-Event values contain metadata, never file contents, credentials or storage access addresses.
+Attachments reports **File Arrived** and **Data Exchange Import Finished** through the Foundation
+event contract. Orchestrator is optional: without a listener, existing responses and operations
+remain unchanged. Both events disallow synchronous playbook execution. Event values contain
+metadata, never file contents, credentials or storage access addresses.
 
-File Arrived uses the storage connection as its main record. For example, filter its `Code`
-to `IMPORT` to listen to one connection. Values are `path`, `fileName`, `contentType` (empty
-when unknown), and `size` in bytes when known. Copy and move omit `size`; they never download
-a file to determine it. Overwriting an unlinked file counts as another arrival.
+File Arrived uses the storage connection as its main record. For example, filter its `Code` to
+`IMPORT` to listen to one connection. Values are `path`, `fileName`, `contentType` (found from the
+file extension, `application/octet-stream` when the extension is unknown), and `size` in bytes when
+known. Copy and move omit `size`; they never download a file to determine it. Overwriting an
+unlinked file counts as another arrival.
 
 | Writing message type | Reports per successful storage write | Listener isolation |
 |---|---:|---|
@@ -653,45 +654,49 @@ a file to determine it. Overwriting an unlinked file counts as another arrival.
 | DataExchange.Export.Run (storage delivery) | 1 | At delivery, only if no write transaction is open |
 | DataExchange.PaymentExport.Run (storage delivery) | 1 | At delivery, only if no write transaction is open |
 
-Refusals, previews, reads, inline-only exports and failed writes report no File Arrived.
-Files placed directly into storage by another application are outside this event: use a
-scheduled playbook that lists the folder. Local Business Central attachments are outside it:
+Refusals, previews, reads, inline-only exports and failed writes report no File Arrived. When the
+storage answers a write or a move with an error, there is no event, even if the provider had already
+written the file. Files placed directly into storage by another application are outside this event:
+use a scheduled playbook that lists the folder. Local Business Central attachments are outside it:
 use Orchestrator's record event on the attachment table.
 
-Each File Arrived line can have its own Folder, Include Subfolders and File Name Filter.
-An absent settings row matches every file of the connection. Empty Folder matches all folders;
-empty File Name Filter matches all names. A new settings row includes subfolders by default.
-Folder boundaries and names are compared without case, including Icelandic letters. Folder
-outer slashes use the same canonical path rules as storage operations. Name filters support
-`*` (any text) and `?` (one character), for example `*.csv`.
-The setup page is opened through the event setup interface and is not searchable. The person
-who sets up a File Arrived line needs **BIFROST Attach ori** as well as Orchestrator's own
-permission set. Read access is inherent; changes and deletion use the caller's table rights.
-The settings give no extra storage or record permissions to the playbook's triggering user.
+Each File Arrived line can have its own Folder, Include Subfolders and File Name Filter. An absent
+settings row matches every file of the connection. A new settings row includes subfolders by
+default. Empty Folder with subfolders matches the whole connection, and without subfolders only the
+files in its root. Empty File Name Filter matches all names. Folder boundaries and names are
+compared without case, including Icelandic letters. Folder outer slashes use the same canonical path
+rules as storage operations. The File Name Filter is a Business Central filter on the file name
+without its folder, for example `*.csv` or `*.csv|*.txt`. A filter that is not valid is refused, on
+the page and through the interface. The setup page is opened through the event setup interface and
+is not searchable. The person who sets up a File Arrived line needs **BIFROST Attach ori** as well
+as Orchestrator's own permission set. Read access is inherent; changes and deletion use the caller's
+table rights. The settings give no extra storage or record permissions to the playbook's triggering
+user.
 
-Write playbook results to another folder to avoid starting the same line again. Orchestrator
-checks its own event lineage and limits; these do not replace separating input and output
-folders. A rolled back transaction produces no listener work that can be acted on. On a path
-with an open transaction, an uncontained listener error rolls back the Business Central changes,
-but a file already written to external storage stays there. No commit is added for isolation.
-Listeners must contain their own failures. Outside a write transaction the reporter isolates
-listener errors and writes content-free telemetry.
+Write playbook results to another folder to avoid starting the same line again. Orchestrator checks
+its own event lineage and limits; these do not replace separating input and output folders. A rolled
+back transaction produces no listener work that can be acted on. On a path with an open transaction,
+an uncontained listener error rolls back the Business Central changes, but a file already written to
+external storage stays there. No commit is added for isolation. Listeners must contain their own
+failures. Outside a write transaction the reporter isolates listener errors and writes content-free
+telemetry.
 
-Data Exchange Import Finished uses `Data Exch.` as its main record; for example filter
-`Data Exch. Def Code` to `CSVIMPORT`. Its values are `definition`, `lines`, `result` and `error`.
-Imported means processing was not requested. Processed means the requested mapping finished;
-other line definitions can still be unprocessed. Failed means the mapping failed and its
-changes rolled back, or could not start; the imported entry remains. A failed worker's event
-contains only its platform error code, never its error text or file cell values. A mapping
-setup refusal can name the definition, line, table or codeunit.
+Data Exchange Import Finished uses `Data Exch.` as its main record; for example filter `Data Exch.
+Def Code` to `CSVIMPORT`. Its values are `definition`, `lines`, `result` and `error`. Imported means
+processing was not requested. Processed means the requested mapping finished; other line definitions
+can still be unprocessed. Failed means the mapping failed and its changes rolled back, or could not
+start; the imported entry remains. When the mapping fails, `error` names the definition, the entry
+and the platform error code, never the error text or values from the file. When the mapping cannot
+start, `error` tells why, with the definition, line, table or codeunit.
 
 Import and processing in one call produce one final import event. Successfully processing an
-existing app-created entry produces another Processed event, including a selected line
-mapping. A failure in DataExchange.Entry.Process keeps its existing error response and reports
-no event. A refused import before an entry exists, and Business Central's own imports or
-incoming-document imports, report no import event.
+existing app-created entry produces another Processed event, including a selected line mapping. A
+failure in DataExchange.Entry.Process keeps its existing error response and reports no event. A
+refused import before an entry exists, and Business Central's own imports or incoming-document
+imports, report no import event.
 
-Samples are read-only and never contact storage. File Arrived first uses the newest attachment
-link written by the current user with Created Storage File set, then the newest own retained
-upload import with a still-existing storage connection. Import samples use an own app-created
-entry. Missing read permissions or missing local examples return no sample.
+Samples are read-only and never contact storage. File Arrived first uses the newest attachment link
+written by the current user with Created Storage File set, then the newest own retained upload
+import with a still-existing storage connection. Import samples use the newest entry that the
+current user imported through this app. Missing read permissions or missing local examples return no
+sample.

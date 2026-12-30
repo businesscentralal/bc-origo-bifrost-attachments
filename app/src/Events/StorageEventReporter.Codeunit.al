@@ -25,16 +25,11 @@ codeunit 10035210 "Storage Event Reporter ori"
     /// <summary>Reports one completed storage write; a negative size means it is unknown.</summary>
     procedure FileArrived(StorageSetup: Record "Storage Setup ori"; Path: Text; Size: Integer)
     var
-        RequestMgt: Codeunit "Storage Request Mgt ori";
+        FileEvent: Codeunit "Storage File Event ori";
     begin
-        Clear(Values);
         EventType := EventType::"Storage File Arrived ori";
         MainRecord.GetTable(StorageSetup);
-        Values.Add('path', Path);
-        Values.Add('fileName', RequestMgt.LeafName(Path));
-        Values.Add('contentType', '');
-        if Size >= 0 then
-            Values.Add('size', Size);
+        FileEvent.BuildValues(Path, Size, Values);
         Report();
     end;
 

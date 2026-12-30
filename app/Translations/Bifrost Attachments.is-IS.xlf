@@ -346,9 +346,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Code - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 1845972644 - Field 601703171 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies a case-insensitive file name pattern, with * for any text and ? for one character. Empty matches all names.</source>
-          <target>Tilgreinir mynstur skráarheitis óháð há- og lágstöfum, með * fyrir hvaða texta sem er og ? fyrir einn staf. Tómt gildi samsvarar öllum heitum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir mynstur skráarheitis óháð há- og lágstöfum, með * fyrir hvaða texta sem er og ? fyrir einn staf. Tómt gildi samsvarar öllum heitum.</note>
+          <source>Specifies a filter on the file name without its folder, for example *.csv or *.csv|*.txt. Upper and lower case letters are treated as the same. Leave empty for all files.</source>
+          <target>Tilgreinir afmörkun á skráarheiti án möppu, til dæmis *.csv eða *.csv|*.txt. Ekki er gerður greinarmunur á há- og lágstöfum. Hafðu reitinn auðan fyrir allar skrár.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir afmörkun á skráarheiti án möppu, til dæmis *.csv eða *.csv|*.txt. Ekki er gerður greinarmunur á há- og lágstöfum. Hafðu reitinn auðan fyrir allar skrár.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field File Name Filter - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Table 1845972644 - Field 601703171 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -357,10 +357,16 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Afmörkun skráarheitis</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field File Name Filter - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 1845972644 - Field 601703171 - Method 2126772001 - NamedType 880984256" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The file name filter %1 is not a valid filter. Use for example *.csv or *.csv|*.txt.</source>
+          <target>Afmörkun skráarheitis, %1, er ekki gild afmörkun. Notaðu til dæmis *.csv eða *.csv|*.txt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the filter||is-IS=Afmörkun skráarheitis, %1, er ekki gild afmörkun. Notaðu til dæmis *.csv eða *.csv|*.txt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field File Name Filter - Method OnValidate - NamedType InvalidFilterErr</note>
+        </trans-unit>
         <trans-unit id="Table 1845972644 - Field 3782382602 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the storage folder to match. Empty matches all folders.</source>
-          <target>Tilgreinir geymslumöppuna sem á að samsvara. Tómt gildi samsvarar öllum möppum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir geymslumöppuna sem á að samsvara. Tómt gildi samsvarar öllum möppum.</note>
+          <source>Specifies the folder that files must be in, relative to the storage connection. Upper and lower case letters are treated as the same. Leave empty to start at the root of the connection.</source>
+          <target>Tilgreinir möppuna sem skrár þurfa að vera í, miðað við geymslutenginguna. Ekki er gerður greinarmunur á há- og lágstöfum. Hafðu reitinn auðan til að byrja í rót tengingarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir möppuna sem skrár þurfa að vera í, miðað við geymslutenginguna. Ekki er gerður greinarmunur á há- og lágstöfum. Hafðu reitinn auðan til að byrja í rót tengingarinnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Folder - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Table 1845972644 - Field 3782382602 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -370,9 +376,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Folder - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 1845972644 - Field 304344479 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies whether files in subfolders also match the selected folder.</source>
-          <target>Tilgreinir hvort skrár í undirmöppum samsvari einnig valinni möppu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort skrár í undirmöppum samsvari einnig valinni möppu.</note>
+          <source>Specifies whether files in subfolders of the folder also start the event. If the folder is empty and this is off, only files in the root of the connection do.</source>
+          <target>Tilgreinir hvort skrár í undirmöppum möppunnar kalli einnig fram atburðinn. Ef mappan er auð og slökkt er á þessu gera aðeins skrár í rót tengingarinnar það.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort skrár í undirmöppum möppunnar kalli einnig fram atburðinn. Ef mappan er auð og slökkt er á þessu gera aðeins skrár í rót tengingarinnar það.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage File Event Setup ori - Field Include Subfolders - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Table 1845972644 - Field 304344479 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -2146,15 +2152,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType LinesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 3691381949" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains.</source>
-          <target>Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til.</note>
+          <source>Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains. If DataExchange.Entry.Process fails, its caller gets the error and there is no event. Imports by Business Central itself, also of incoming documents, give no event.</source>
+          <target>Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. Ef DataExchange.Entry.Process mistekst fær sá sem kallaði villuna og enginn atburður verður til. Innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kallar ekki fram atburð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. Ef DataExchange.Entry.Process mistekst fær sá sem kallaði villuna og enginn atburður verður til. Innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kallar ekki fram atburð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType ResultLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 3941846598" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only for Failed: a platform error code or mapping setup refusal, never file contents.</source>
-          <target>Aðeins fyrir Failed: villukóði kerfis eða höfnun vegna vörpunaruppsetningar, aldrei innihald skrár.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins fyrir Failed: villukóði kerfis eða höfnun vegna vörpunaruppsetningar, aldrei innihald skrár.</note>
+          <source>Only for Failed: which entry failed and the error code, or why the mapping could not start. Never holds values from the file.</source>
+          <target>Aðeins fyrir Failed: hvaða færsla mistókst og villukóðinn, eða hvers vegna vörpunin gat ekki hafist. Inniheldur aldrei gildi úr skránni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðeins fyrir Failed: hvaða færsla mistókst og villukóðinn, eða hvers vegna vörpunin gat ekki hafist. Inniheldur aldrei gildi úr skránni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType ErrorLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2058621091 - NamedType 579164577" size-unit="char" translate="yes" xml:space="preserve">
@@ -2372,6 +2378,12 @@
           <target>Ekki er hægt að vinna skilgreiningu %1, línu %2, vörpun í töflu %3 með kóðaeiningu %4: %5</target>
           <note from="Developer" annotates="general" priority="2">%1 = definition, %2 = line, %3 = table id, %4 = codeunit id, %5 = reason||is-IS=Ekki er hægt að vinna skilgreiningu %1, línu %2, vörpun í töflu %3 með kóðaeiningu %4: %5</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - Method FindProcessBlocker - NamedType BadMappingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2058621091 - Method 139012682 - NamedType 4203375471" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The mapping of definition %1 failed for entry %2. Error code: %3</source>
+          <target>Vörpun skilgreiningar %1 mistókst fyrir færslu %2. Villukóði: %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition, %2 = entry number, %3 = error code||is-IS=Vörpun skilgreiningar %1 mistókst fyrir færslu %2. Villukóði: %3</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Mgt ori - Method ProcessIsolated - NamedType MappingFailedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2058621091 - Method 2449895111 - NamedType 3553618805" size-unit="char" translate="yes" xml:space="preserve">
           <source>Processing cannot run with Omit Commit because it commits the import transaction.</source>
@@ -3682,9 +3694,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetValueDefinitions - NamedType NameLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3757924537 - Method 1383401821 - NamedType 961827798" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Content type when known; empty otherwise.</source>
-          <target>Efnisgerð þegar hún er þekkt; annars tómt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Efnisgerð þegar hún er þekkt; annars tómt.</note>
+          <source>Content type, found from the file extension. application/octet-stream when the extension is unknown.</source>
+          <target>Efnisgerð, fundin út frá skráarendingu. application/octet-stream þegar endingin er óþekkt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Efnisgerð, fundin út frá skráarendingu. application/octet-stream þegar endingin er óþekkt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage File Event ori - Method GetValueDefinitions - NamedType TypeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3757924537 - Method 1383401821 - NamedType 135053057" size-unit="char" translate="yes" xml:space="preserve">

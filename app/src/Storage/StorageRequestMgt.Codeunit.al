@@ -739,8 +739,7 @@ codeunit 10035193 "Storage Request Mgt ori"
         if TryCopyFile(StorageSetup, Connector, SourcePath, TargetPath) then begin
             EventReporter.FileArrived(StorageSetup, TargetPath, -1);
             RespondTransfer(Argument, SourcePath, TargetPath);
-        end
-        else
+        end else
             RespondStorageFailure(Argument, StorageSetup, Connector, SourcePath, 'sourcePath', Enum::"Ext. File Storage File Type"::File);
     end;
 

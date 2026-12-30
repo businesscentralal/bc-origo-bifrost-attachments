@@ -30,6 +30,8 @@ codeunit 96222 "Storage Event Rights301 ori"
         EventSetup.GetSettings('X301-RIGHTS', Settings);
         LibraryAssert.IsTrue(Settings.Contains('folder'), 'Inherent read works.');
         asserterror EventSetup.SetSettings('X301-RIGHTS', Settings);
+        LibraryAssert.ExpectedErrorCode('Dialog');
         asserterror EventSetup.DeleteSettings('X301-RIGHTS');
+        LibraryAssert.ExpectedErrorCode('Dialog');
     end;
 }

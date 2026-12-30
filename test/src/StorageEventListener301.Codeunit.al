@@ -13,6 +13,7 @@ codeunit 96221 "Storage Event Listener301 ori"
         LibraryAssert: Codeunit "Library Assert";
         FileEvents: Integer;
         ImportEvents: Integer;
+        Failures: Integer;
         LastValues: JsonObject;
         Fail: Boolean;
         Durable: Boolean;
@@ -22,6 +23,7 @@ codeunit 96221 "Storage Event Listener301 ori"
     begin
         FileEvents := 0;
         ImportEvents := 0;
+        Failures := 0;
         Fail := false;
         Durable := false;
         Clear(LastValues);
@@ -49,6 +51,18 @@ codeunit 96221 "Storage Event Listener301 ori"
         LibraryAssert.AreEqual(Result, Token.AsValue().AsText(), 'Final import result.');
     end;
 
+    /// <summary>Asserts that no import was reported.</summary>
+    procedure AssertNoImport()
+    begin
+        LibraryAssert.AreEqual(0, ImportEvents, 'No Import Finished event.');
+    end;
+
+    /// <summary>Asserts how many times the listener failed, so a swallowed error is proven to have happened.</summary>
+    procedure AssertFailures(Expected: Integer)
+    begin
+        LibraryAssert.AreEqual(Expected, Failures, 'Listener failures.');
+    end;
+
     /// <summary>Returns only the captured event values.</summary>
     procedure LastEventValues(): JsonObject
     begin
@@ -69,8 +83,11 @@ codeunit 96221 "Storage Event Listener301 ori"
     begin
         if not (EventType in [EventType::"Storage File Arrived ori", EventType::"DataExch Import Finished ori"]) then
             exit;
-        if Fail then
+        if Fail then begin
+            // Global variables are not rolled back, so this count survives the error.
+            Failures += 1;
             Error(ListenerFailedErr);
+        end;
         if EventType = EventType::"Storage File Arrived ori" then begin
             LibraryAssert.AreEqual(Database::"Storage Setup ori", MainRecord.Number(), 'Storage snapshot.');
             FileEvents += 1;

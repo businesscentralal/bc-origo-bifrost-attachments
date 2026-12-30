@@ -8,7 +8,7 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ### Added
 - Foundation File Arrived and Data Exchange Import Finished events, without an Orchestrator dependency. All eleven storage writers report completed writes; imports report final Imported, Processed or Failed outcomes. Metadata never includes file contents or access addresses.
-- Per-line folder, subfolder and wildcard file-name settings with matching page/interface rights, local own-user samples, asynchronous-only handling and English/Icelandic texts. Reporting preserves existing transactions; external files survive a later rollback.
+- Per-line folder, subfolder and file name filter settings (a Business Central filter such as `*.csv|*.txt`) with matching page/interface rights, local own-user samples, asynchronous-only handling and English/Icelandic texts. Reporting preserves existing transactions; external files survive a later rollback.
 - Product objects: enum extension 10035143 (event values 10035143–10035144), codeunits 10035210–10035212, table 10035143 and page 10035141. Tests: codeunits 96220–96223, table 96220 and permission set 96298.
 
 ## [Unreleased] — #338

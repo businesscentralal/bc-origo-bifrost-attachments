@@ -27,8 +27,8 @@ codeunit 10035212 "DataExch Import Event ori" implements "Bifrost Event ori"
     var
         DefinitionLbl: Label 'Data exchange definition code.', Comment = 'is-IS=Kóði gagnaskiptaskilgreiningar.';
         LinesLbl: Label 'Number of imported lines.', Comment = 'is-IS=Fjöldi innfluttra lína.';
-        ResultLbl: Label 'Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains.', Comment = 'is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til.';
-        ErrorLbl: Label 'Only for Failed: a platform error code or mapping setup refusal, never file contents.', Comment = 'is-IS=Aðeins fyrir Failed: villukóði kerfis eða höfnun vegna vörpunaruppsetningar, aldrei innihald skrár.';
+        ResultLbl: Label 'Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains. If DataExchange.Entry.Process fails, its caller gets the error and there is no event. Imports by Business Central itself, also of incoming documents, give no event.', Comment = 'is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. Ef DataExchange.Entry.Process mistekst fær sá sem kallaði villuna og enginn atburður verður til. Innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kallar ekki fram atburð.';
+        ErrorLbl: Label 'Only for Failed: which entry failed and the error code, or why the mapping could not start. Never holds values from the file.', Comment = 'is-IS=Aðeins fyrir Failed: hvaða færsla mistókst og villukóðinn, eða hvers vegna vörpunin gat ekki hafist. Inniheldur aldrei gildi úr skránni.';
     begin
         AddDefinition(Definitions, 'definition', 'text', DefinitionLbl);
         AddDefinition(Definitions, 'lines', 'integer', LinesLbl);
@@ -59,11 +59,15 @@ codeunit 10035212 "DataExch Import Event ori" implements "Bifrost Event ori"
     begin
         if not (EntryLink.ReadPermission() and DataExch.ReadPermission() and DataExchField.ReadPermission()) then
             exit(false);
+        // Exports mark their entries too, so only the message types that import count.
+        EntryLink.Ascending(false);
         EntryLink.SetRange(SystemCreatedBy, UserSecurityId());
-        if not EntryLink.FindLast() then
+        EntryLink.SetFilter("Message Type", '%1|%2', 'DataExchange.Import.Run', 'Storage.Upload.CommitToDataExchange');
+        if not EntryLink.FindSet() then
             exit(false);
-        if not DataExch.Get(EntryLink."Entry No.") then
-            exit(false);
+        while not DataExch.Get(EntryLink."Entry No.") do
+            if EntryLink.Next() = 0 then
+                exit(false);
         MainRecord.GetTable(DataExch);
         Result := 'Imported';
         if EntryLink.Processed then

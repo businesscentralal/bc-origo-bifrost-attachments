@@ -661,6 +661,7 @@ codeunit 10035141 "DataExch Import Mgt ori"
         ErrorCode: Enum "Bifrost Error Code ori";
         ErrorText: Text;
         SafeError: Text;
+        MappingFailedLbl: Label 'The mapping of definition %1 failed for entry %2. Error code: %3', Comment = '%1 = definition, %2 = entry number, %3 = error code||is-IS=Vörpun skilgreiningar %1 mistókst fyrir færslu %2. Villukóði: %3';
         Expected: Text;
         NextStep: Text;
         StartTime: DateTime;
@@ -681,7 +682,8 @@ codeunit 10035141 "DataExch Import Mgt ori"
         ClearLastError();
         Processed := Worker.Run(DataExch);
         if not Processed then
-            SafeError := GetLastErrorCode();
+            // The error text can hold values from the file, so the event gets only the code. Read it before any other call.
+            SafeError := StrSubstNo(MappingFailedLbl, DataExch."Data Exch. Def Code", EntryNo, GetLastErrorCode());
         if Processed then
             MarkProcessed(EntryNo)
         else begin

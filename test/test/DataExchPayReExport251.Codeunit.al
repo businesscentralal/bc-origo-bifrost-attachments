@@ -60,7 +60,8 @@ codeunit 96248 "DataExch PayReExport251 ori"
         EventListener301.Reset();
         BindSubscription(EventListener301);
         CheckReExportCreatesNewFile(1033);
-        EventListener301.AssertFileCount(1);
+        // The first export and the re-export each write one file; the refused call between them writes none.
+        EventListener301.AssertFileCount(2);
         UnbindSubscription(EventListener301);
     end;
 
@@ -70,7 +71,8 @@ codeunit 96248 "DataExch PayReExport251 ori"
         EventListener301.Reset();
         BindSubscription(EventListener301);
         CheckReExportCreatesNewFile(1039);
-        EventListener301.AssertFileCount(1);
+        // The first export and the re-export each write one file; the refused call between them writes none.
+        EventListener301.AssertFileCount(2);
         UnbindSubscription(EventListener301);
     end;
 

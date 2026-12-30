@@ -26,7 +26,7 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
     var
         PathLbl: Label 'Logical path in the storage connection.', Comment = 'is-IS=Rökleg slóð í geymslutengingunni.';
         NameLbl: Label 'File name, without its folder.', Comment = 'is-IS=Skráarheiti án möppu.';
-        TypeLbl: Label 'Content type when known; empty otherwise.', Comment = 'is-IS=Efnisgerð þegar hún er þekkt; annars tómt.';
+        TypeLbl: Label 'Content type, found from the file extension. application/octet-stream when the extension is unknown.', Comment = 'is-IS=Efnisgerð, fundin út frá skráarendingu. application/octet-stream þegar endingin er óþekkt.';
         SizeLbl: Label 'Size in bytes when known. Omitted for copy and move.', Comment = 'is-IS=Stærð í bætum þegar hún er þekkt. Sleppt við afritun og færslu.';
     begin
         AddDefinition(Definitions, 'path', 'text', PathLbl);
@@ -53,8 +53,6 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
         Link: Record "Storage Attachment Link ori";
         EntryLink: Record "DataExch Entry Link ori";
         StorageSetup: Record "Storage Setup ori";
-        RequestMgt: Codeunit "Storage Request Mgt ori";
-        Latest: DateTime;
         StorageCode: Code[20];
         Path: Text;
         Size: Integer;
@@ -62,44 +60,54 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
         if not StorageSetup.ReadPermission() then
             exit(false);
         Size := -1;
-        Latest := 0DT;
         if Link.ReadPermission() then begin
+            Link.SetCurrentKey("Offloaded At");
+            Link.Ascending(false);
             Link.SetRange("Offloaded By", UserSecurityId());
             Link.SetRange("Created Storage File", true);
             if Link.FindSet() then
                 repeat
-                    if (Link."Offloaded At" >= Latest) and StorageSetup.Get(Link."Storage Code") then begin
-                        Latest := Link."Offloaded At";
+                    if StorageSetup.Get(Link."Storage Code") then begin
                         StorageCode := Link."Storage Code";
                         Path := Link."Storage Path";
                         Size := Link."Content Size";
                     end;
-                until Link.Next() = 0;
+                until (StorageCode <> '') or (Link.Next() = 0);
         end;
         if (StorageCode = '') and EntryLink.ReadPermission() then begin
+            EntryLink.Ascending(false);
             EntryLink.SetRange(SystemCreatedBy, UserSecurityId());
             EntryLink.SetRange("Message Type", 'Storage.Upload.CommitToDataExchange');
             EntryLink.SetFilter("Storage Code", '<>%1', '');
             if EntryLink.FindSet() then
                 repeat
-                    if (EntryLink.SystemCreatedAt >= Latest) and StorageSetup.Get(EntryLink."Storage Code") then begin
-                        Latest := EntryLink.SystemCreatedAt;
+                    if StorageSetup.Get(EntryLink."Storage Code") then begin
                         StorageCode := EntryLink."Storage Code";
                         Path := EntryLink.Path;
                     end;
-                until EntryLink.Next() = 0;
+                until (StorageCode <> '') or (EntryLink.Next() = 0);
         end;
         if StorageCode = '' then
             exit(false);
         StorageSetup.Get(StorageCode);
         MainRecord.GetTable(StorageSetup);
+        BuildValues(Path, Size, Values);
+        exit(true);
+    end;
+
+    /// <summary>Builds the values of one written file; a negative size means it is unknown and is left out.</summary>
+    procedure BuildValues(Path: Text; Size: Integer; var Values: JsonObject)
+    var
+        RequestMgt: Codeunit "Storage Request Mgt ori";
+        FileName: Text;
+    begin
+        FileName := RequestMgt.LeafName(Path);
         Clear(Values);
         Values.Add('path', Path);
-        Values.Add('fileName', RequestMgt.LeafName(Path));
-        Values.Add('contentType', '');
+        Values.Add('fileName', FileName);
+        Values.Add('contentType', ContentType(FileName));
         if Size >= 0 then
             Values.Add('size', Size);
-        exit(true);
     end;
 
     /// <summary>File Arrived owns a filter page.</summary>
@@ -119,7 +127,10 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
             Setup.Init();
             Setup.Code := SetupCode;
             Setup.Insert(true);
+            // The page is modal, and a modal page cannot open while a change is not saved.
+            Commit();
         end;
+        Setup.SetRecFilter();
         Page.RunModal(Page::"Storage File Event Setup ori", Setup);
     end;
 
@@ -135,7 +146,7 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
         exit(StrSubstNo(SummaryLbl, Setup.Folder, Setup."Include Subfolders", Setup."File Name Filter"));
     end;
 
-    /// <summary>Narrows matching by canonical folder and an unbounded, case-insensitive wildcard name.</summary>
+    /// <summary>Narrows matching by whole folder segments and a file name filter, both without regard to case.</summary>
     procedure CheckMatch(SetupCode: Code[20]; MainRecord: RecordRef; Values: JsonObject; var IsMatch: Boolean)
     var
         Setup: Record "Storage File Event Setup ori";
@@ -157,14 +168,13 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
         Path := RequestMgt.CanonicalPath(Token.AsValue().AsText());
         Name := RequestMgt.LeafName(Path);
         Parent := CopyStr(Path, 1, StrLen(Path) - StrLen(Name)).TrimEnd('/');
-        Folder := UpperCase(RequestMgt.CanonicalPath(Setup.Folder).TrimEnd('/'));
-        if Folder <> '' then
-            if Setup."Include Subfolders" then
-                IsMatch := (UpperCase(Parent) = Folder) or UpperCase(Parent).StartsWith(Folder + '/')
-            else
-                IsMatch := UpperCase(Parent) = Folder;
-        if IsMatch and (Setup."File Name Filter" <> '') then
-            IsMatch := WildcardMatches(UpperCase(Name), UpperCase(Setup."File Name Filter"));
+        Parent := LowerCase(Parent);
+        Folder := LowerCase(RequestMgt.CanonicalPath(Setup.Folder));
+        IsMatch := Parent = Folder;
+        if Setup."Include Subfolders" and not IsMatch then
+            IsMatch := (Folder = '') or Parent.StartsWith(Folder + '/');
+        if IsMatch then
+            IsMatch := Setup.MatchesFileName(Name);
     end;
 
     /// <summary>Reads settings without creating a row.</summary>
@@ -273,33 +283,56 @@ codeunit 10035211 "Storage File Event ori" implements "Bifrost Event ori", "Bifr
         Definitions.Add(Definition);
     end;
 
-    local procedure WildcardMatches(Name: Text; Pattern: Text): Boolean
+    // An own list, because a file is already written here: the caller may have no right to run a Base Application codeunit.
+    local procedure ContentType(FileName: Text): Text
     var
-        NamePos: Integer;
-        PatternPos: Integer;
-        StarPos: Integer;
-        RetryPos: Integer;
+        Extension: Text;
     begin
-        NamePos := 1;
-        PatternPos := 1;
-        while NamePos <= StrLen(Name) do
-            if (PatternPos <= StrLen(Pattern)) and ((CopyStr(Pattern, PatternPos, 1) = '?') or (CopyStr(Pattern, PatternPos, 1) = CopyStr(Name, NamePos, 1))) then begin
-                NamePos += 1;
-                PatternPos += 1;
-            end else
-                if CopyStr(Pattern, PatternPos, 1) = '*' then begin
-                    StarPos := PatternPos;
-                    PatternPos += 1;
-                    RetryPos := NamePos;
-                end else
-                    if StarPos > 0 then begin
-                        RetryPos += 1;
-                        NamePos := RetryPos;
-                        PatternPos := StarPos + 1;
-                    end else
-                        exit(false);
-        while CopyStr(Pattern, PatternPos, 1) = '*' do
-            PatternPos += 1;
-        exit(PatternPos > StrLen(Pattern));
+        if FileName.Contains('.') then
+            Extension := LowerCase(FileName.Substring(FileName.LastIndexOf('.') + 1));
+        case Extension of
+            'csv':
+                exit('text/csv');
+            'txt', 'log':
+                exit('text/plain');
+            'htm', 'html':
+                exit('text/html');
+            'md':
+                exit('text/markdown');
+            'xml':
+                exit('application/xml');
+            'json':
+                exit('application/json');
+            'pdf':
+                exit('application/pdf');
+            'zip':
+                exit('application/zip');
+            'rtf':
+                exit('application/rtf');
+            'doc':
+                exit('application/msword');
+            'docx':
+                exit('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+            'xls':
+                exit('application/vnd.ms-excel');
+            'xlsx':
+                exit('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            'ppt':
+                exit('application/vnd.ms-powerpoint');
+            'pptx':
+                exit('application/vnd.openxmlformats-officedocument.presentationml.presentation');
+            'eml':
+                exit('message/rfc822');
+            'jpg', 'jpeg':
+                exit('image/jpeg');
+            'tif', 'tiff':
+                exit('image/tiff');
+            'png', 'gif', 'bmp', 'webp':
+                exit('image/' + Extension);
+            'svg':
+                exit('image/svg+xml');
+            else
+                exit('application/octet-stream');
+        end;
     end;
 }

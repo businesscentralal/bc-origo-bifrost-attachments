@@ -55,6 +55,11 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Response := Fixture.Dispatch("Message Type ori"::"Storage.File.Create", Request);
         AssertSuccess(Response);
         Listener.AssertFileCount(1);
+        Values := Listener.LastEventValues();
+        LibraryAssert.AreEqual('X301/a.txt', Fixture.ReadText(Values, 'path'), 'Path of the written file.');
+        LibraryAssert.AreEqual('a.txt', Fixture.ReadText(Values, 'fileName'), 'Name of the written file.');
+        LibraryAssert.AreEqual('text/plain', Fixture.ReadText(Values, 'contentType'), 'Content type of the written file.');
+        LibraryAssert.AreEqual(12, Fixture.ReadInt(Values, 'size'), 'Size of the written file.');
         Response := Fixture.Dispatch("Message Type ori"::"Storage.File.Get", Request);
         AssertSuccess(Response);
         Listener.AssertFileCount(1);
@@ -72,6 +77,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Listener.AssertFileCount(3);
         Values := Listener.LastEventValues();
         LibraryAssert.IsFalse(Values.Contains('size'), 'Unknown move size is omitted.');
+        LibraryAssert.AreEqual('X301/c.txt', Fixture.ReadText(Values, 'path'), 'A move reports only the target.');
         UnbindSubscription(Listener);
         Fixture.CleanupStorage(Setup.Code);
     end;
@@ -142,7 +148,38 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Settings.Replace('fileNameFilter', '');
         EventSetup.SetSettings('X301', Settings);
         CheckMatch(EventSetup, 'other/anything.txt', true, true);
+        CheckMatch(EventSetup, 'root.txt', true, true);
+        // An empty folder without subfolders is the root of the connection only.
+        Settings.Replace('includeSubfolders', false);
+        EventSetup.SetSettings('X301', Settings);
+        CheckMatch(EventSetup, 'root.txt', true, true);
+        CheckMatch(EventSetup, '/root.txt', true, true);
+        CheckMatch(EventSetup, 'other/anything.txt', true, false);
+        // The file name filter is a Business Central filter.
+        Settings.Replace('includeSubfolders', true);
+        Settings.Replace('fileNameFilter', '*.CSV|ÞÆÖÐ*.txt');
+        EventSetup.SetSettings('X301', Settings);
+        CheckMatch(EventSetup, 'other/a.csv', true, true);
+        CheckMatch(EventSetup, 'other/þæöð-1.TXT', true, true);
+        CheckMatch(EventSetup, 'other/a.txt', true, false);
+        CheckMatch(EventSetup, 'other.csv/a.txt', true, false);
+        CheckMatch(EventSetup, 'other/' + PadStr('', 300, 'á') + '.txt', true, false);
         EventSetup.DeleteSettings('X301');
+    end;
+
+    /// <summary>AC2/clarification 6: the content type comes from the file extension.</summary>
+    [Test]
+    procedure AC02_ContentTypes()
+    var
+        FileEvent: Codeunit "Storage File Event ori";
+    begin
+        CheckContentType(FileEvent, 'in/a.CSV', 'text/csv');
+        CheckContentType(FileEvent, 'in/a.b.xml', 'application/xml');
+        CheckContentType(FileEvent, 'in/a.pdf', 'application/pdf');
+        CheckContentType(FileEvent, 'in/a.PNG', 'image/png');
+        CheckContentType(FileEvent, 'in/a.x301', 'application/octet-stream');
+        CheckContentType(FileEvent, 'in.csv/noextension', 'application/octet-stream');
+        CheckContentType(FileEvent, 'in/a.', 'application/octet-stream');
     end;
 
     /// <summary>AC7: invalid settings are refused before any settings change.</summary>
@@ -154,25 +191,24 @@ codeunit 96220 "Storage Events 301 Tests ori"
     begin
         EventSetup := "Bifrost Event Type ori"::"Storage File Arrived ori";
         Settings.Add('unknown', true);
-        asserterror EventSetup.SetSettings('X301', Settings);
-        Clear(Settings);
+        AssertRefusedSettings(EventSetup, Settings, 'unknown');
         Settings.Add('includeSubfolders', 'true');
-        asserterror EventSetup.SetSettings('X301', Settings);
-        Clear(Settings);
+        AssertRefusedSettings(EventSetup, Settings, 'includeSubfolders');
         Settings.Add('folder', 1);
-        asserterror EventSetup.SetSettings('X301', Settings);
-        Clear(Settings);
+        AssertRefusedSettings(EventSetup, Settings, 'folder');
         Settings.Add('fileNameFilter', PadStr('', 251, 'a'));
-        asserterror EventSetup.SetSettings('X301', Settings);
-        Clear(Settings);
+        AssertRefusedSettings(EventSetup, Settings, 'fileNameFilter');
         Settings.Add('folder', PadStr('', 2049, 'a'));
-        asserterror EventSetup.SetSettings('X301', Settings);
-        Clear(Settings);
+        AssertRefusedSettings(EventSetup, Settings, 'folder');
+        // Refused by the field, so the page refuses it too.
+        Settings.Add('fileNameFilter', '(*.csv');
+        AssertRefusedSettings(EventSetup, Settings, '(*.csv');
         Settings.Add('folder', PadStr('', 2048, 'a'));
         Settings.Add('fileNameFilter', PadStr('', 250, '?'));
         EventSetup.SetSettings('X301', Settings);
         Clear(Settings);
         asserterror EventSetup.SetSettings('', Settings);
+        LibraryAssert.ExpectedErrorCode('Dialog');
         EventSetup.DeleteSettings('X301');
     end;
 
@@ -239,8 +275,38 @@ codeunit 96220 "Storage Events 301 Tests ori"
         Values.WriteTo(Serialized);
         LibraryAssert.IsFalse(Serialized.Contains('X301-PRIVATE-CELL'), 'Event never includes a file cell.');
         LibraryAssert.IsFalse(Serialized.Contains('selected test mapping'), 'Event never includes mapping error text.');
+        LibraryAssert.IsTrue(Fixture.ReadText(Values, 'error').Contains(DefCode), 'The error names the definition.');
+        LibraryAssert.IsTrue(Fixture.ReadText(Values, 'error').Contains(Fixture.ReadText(Fixture.Data(Response), 'entryNo')), 'The error names the entry.');
+        LibraryAssert.IsTrue(Fixture.ReadText(Values, 'error').Contains('Dialog'), 'The error has the error code.');
+        LibraryAssert.AreEqual(1, Fixture.ReadInt(Values, 'lines'), 'The imported lines are counted.');
         UnbindSubscription(Listener);
         DeleteEntry(Response);
+    end;
+
+    /// <summary>AC4/clarification 2: a mapping error in Entry.Process goes to the caller and gives no event.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure AC04_FailedEntryProcessGivesNoEvent()
+    var
+        DataExch: Record "Data Exch.";
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
+        Request: JsonObject;
+        ImportResponse: JsonObject;
+    begin
+        ImportResponse := Import(Fixture.CreateImportDefinition(0), false, 'X312-fail.csv');
+        DataExch.Get(Fixture.ReadInt(Fixture.Data(ImportResponse), 'entryNo'));
+        Commit();
+        Listener.Reset();
+        UnbindSubscription(Listener);
+        BindSubscription(Listener);
+        Request.Add('entryNo', DataExch."Entry No.");
+        asserterror Confirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.Entry.Process", Request, 0, true);
+        LibraryAssert.IsTrue(GetLastErrorText().Contains('selected test mapping failed'), 'The caller gets the mapping error.');
+        LibraryAssert.IsTrue(DataExch.Get(DataExch."Entry No."), 'The entry stays.');
+        Listener.AssertNoImport();
+        UnbindSubscription(Listener);
+        DeleteEntry(ImportResponse);
     end;
 
     /// <summary>AC4: missing mapping gives Failed, with the uncommitted entry retained.</summary>
@@ -295,17 +361,22 @@ codeunit 96220 "Storage Events 301 Tests ori"
     var
         Setup: Record "Storage Setup ori";
         MockState: Codeunit "Storage Mock State";
-        Reporter: Codeunit "Storage Event Reporter ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        Confirmation: Codeunit "Storage Test Confirmation ori";
+        Request: JsonObject;
     begin
         InitializeStorage(Setup);
+        Setup."Storage Type" := Setup."Storage Type"::"External 282";
+        Setup.Modify();
         Commit();
+        Request.Add('storageCode', Setup.Code);
+        Request.Add('path', 'X301/listener.txt');
+        Request.Add('contentBase64', Fixture.Encode('kept'));
         Listener.SetFailure();
         UnbindSubscription(Listener);
         BindSubscription(Listener);
-        // The dispatcher may open a write transaction of its own. Exercise the reporter's no-write entry explicitly.
-        MockState.PutFile('X301/listener.txt', Fixture.Encode('kept'));
-        LibraryAssert.IsFalse(Database.IsInWriteTransaction(), 'Isolation precondition: no write transaction.');
-        Reporter.FileArrived(Setup, 'X301/listener.txt', 4);
+        AssertSuccess(Confirmation.Dispatch(Dispatcher, "Message Type ori"::"Storage.File.Create", Request, 0, true));
+        Listener.AssertFailures(1);
         LibraryAssert.IsTrue(MockState.HasFile('X301/listener.txt'), 'External file remains.');
         UnbindSubscription(Listener);
         Fixture.CleanupStorage(Setup.Code);
@@ -395,6 +466,82 @@ codeunit 96220 "Storage Events 301 Tests ori"
         LibraryAssert.AreEqual(2, Link.Count(), 'Sampling leaves all local records unchanged.');
         Link.DeleteAll();
         Fixture.CleanupStorage(Setup.Code);
+    end;
+
+    /// <summary>AC6: the import sample is the newest own import, never an export's entry or another user's.</summary>
+    [Test]
+    procedure AC06_OwnImportSample()
+    var
+        DataExch: Record "Data Exch.";
+        ImportMgt: Codeunit "DataExch Import Mgt ori";
+        MainRecord: RecordRef;
+        ImportEvent: Interface "Bifrost Event ori";
+        Values: JsonObject;
+        Response: JsonObject;
+        EmptyGuid: Guid;
+        DefCode: Code[20];
+        EntryNo: Integer;
+    begin
+        DefCode := Fixture.CreateImportDefinition(0);
+        Response := Import(DefCode, false, 'X301.csv');
+        EntryNo := Fixture.ReadInt(Fixture.Data(Response), 'entryNo');
+        DataExch."Data Exch. Def Code" := DefCode;
+        DataExch.Insert();
+        ImportMgt.InsertLink(DataExch."Entry No.", EmptyGuid, 'DataExchange.Export.Run', '', '');
+        ImportEvent := "Bifrost Event Type ori"::"DataExch Import Finished ori";
+        LibraryAssert.IsTrue(ImportEvent.GetSample('', MainRecord, Values), 'An own import exists.');
+        MainRecord.SetTable(DataExch);
+        LibraryAssert.AreEqual(EntryNo, DataExch."Entry No.", 'The newest import, not the newer export.');
+        LibraryAssert.AreEqual(DefCode, Fixture.ReadText(Values, 'definition'), 'Sample definition.');
+        LibraryAssert.AreEqual('Imported', Fixture.ReadText(Values, 'result'), 'Sample result.');
+        LibraryAssert.AreEqual(1, Fixture.ReadInt(Values, 'lines'), 'Sample lines.');
+    end;
+
+    /// <summary>AC7: opening the setup creates the line's settings and shows them on the page.</summary>
+    [Test]
+    [HandlerFunctions('SetupPageHandler')]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure AC07_OpenSetupAndPageValidation()
+    var
+        EventSetup: Interface "Bifrost Event Setup ori";
+        Settings: JsonObject;
+    begin
+        EventSetup := "Bifrost Event Type ori"::"Storage File Arrived ori";
+        EventSetup.DeleteSettings('X301');
+        LibraryAssert.IsTrue(EventSetup.HasSetupPage('X301'), 'The event has a setup page.');
+        EventSetup.OpenSetup('X301');
+        EventSetup.GetSettings('X301', Settings);
+        LibraryAssert.AreEqual('X301-page', Fixture.ReadText(Settings, 'folder'), 'Folder from the page.');
+        LibraryAssert.AreEqual('*.csv', Fixture.ReadText(Settings, 'fileNameFilter'), 'File name filter from the page.');
+        EventSetup.DeleteSettings('X301');
+        Commit();
+    end;
+
+    /// <summary>Fills in the settings page; an invalid filter is refused there as in SetSettings.</summary>
+    [ModalPageHandler]
+    procedure SetupPageHandler(var SetupPage: TestPage "Storage File Event Setup ori")
+    begin
+        LibraryAssert.IsTrue(SetupPage.IncludeSubfolders.AsBoolean(), 'New settings include subfolders.');
+        asserterror SetupPage.FileNameFilter.SetValue('(*.csv');
+        SetupPage.FileNameFilter.SetValue('*.csv');
+        SetupPage.Folder.SetValue('X301-page');
+        SetupPage.OK().Invoke();
+    end;
+
+    local procedure CheckContentType(FileEvent: Codeunit "Storage File Event ori"; Path: Text; Expected: Text)
+    var
+        Values: JsonObject;
+    begin
+        FileEvent.BuildValues(Path, 1, Values);
+        LibraryAssert.AreEqual(Expected, Fixture.ReadText(Values, 'contentType'), 'Content type of ' + Path);
+    end;
+
+    local procedure AssertRefusedSettings(EventSetup: Interface "Bifrost Event Setup ori"; var Settings: JsonObject; ExpectedText: Text)
+    begin
+        asserterror EventSetup.SetSettings('X301', Settings);
+        LibraryAssert.ExpectedErrorCode('Dialog');
+        LibraryAssert.IsTrue(GetLastErrorText().Contains(ExpectedText), 'The refusal names ' + ExpectedText);
+        Clear(Settings);
     end;
 
     local procedure InitializeStorage(var Setup: Record "Storage Setup ori")
