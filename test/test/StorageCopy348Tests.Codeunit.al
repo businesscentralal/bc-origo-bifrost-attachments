@@ -704,6 +704,7 @@ codeunit 96232 "Storage Copy 348 Tests ori"
         QuoteToInvoice: Codeunit "Sales-Quote to Invoice";
         BlanketToOrder: Codeunit "Blanket Sales Order to Order";
         RecRef: RecordRef;
+        TargetTable: Integer;
     begin
         Initialize(false);
         if Blanket then begin
@@ -714,6 +715,13 @@ codeunit 96232 "Storage Copy 348 Tests ori"
         end else
             LibrarySales.CreateSalesQuoteForCustomerNo(Header, '');
         RecRef.GetTable(Header);
+        TargetTable := Database::"Sales Header";
+        if Blanket then begin
+            // BC 29 copies blanket sales line attachments after inserting the order line.
+            // Its header-copy event runs before a new order number exists and copies no header attachments.
+            RecRef.GetTable(Line);
+            TargetTable := Database::"Sales Line";
+        end;
         Attach(RecRef, Attachment);
         Offload(Attachment);
         Source := Attachment;
@@ -728,7 +736,7 @@ codeunit 96232 "Storage Copy 348 Tests ori"
                 QuoteToOrder.Run(Header);
                 QuoteToOrder.GetSalesOrderHeader(NewHeader);
             end;
-        FindAttachment(Database::"Sales Header", NewHeader."No.", Attachment);
+        FindAttachment(TargetTable, NewHeader."No.", Attachment);
         AssertOffloaded(Attachment);
         if Blanket then begin
             Source.GetBySystemId(Source.SystemId);
