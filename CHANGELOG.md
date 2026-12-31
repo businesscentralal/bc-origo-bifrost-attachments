@@ -7,10 +7,10 @@ Business Central release versioning (`major.minor.build.revision`).
 ## [Unreleased] — #345
 
 ### Added
-- The effect chapter of `Storage.Attachment.CreateLinked`, `Storage.Upload.CommitToRecord`, `Storage.Attachment.CreateFromStaging`, `DataExchange.PaymentExport.Run` and `DataExchange.Entry.Process` has `commits: true`: the type can commit even when it is called with Omit Commit. Orchestrator will refuse these five in a commit group (orchestrator#632), also for calls that would not have committed. No other type has the key, and no behaviour changes.
+- The effect chapter of `Storage.Attachment.CreateLinked`, `Storage.Upload.CommitToRecord`, `Storage.Attachment.CreateFromStaging`, `DataExchange.PaymentExport.Run`, `DataExchange.Entry.Process` and `DataExchange.Export.Run` has `commits: true`: the type can commit even when it is called with Omit Commit. Orchestrator will refuse these six in a commit group (orchestrator#632), also for calls that would not have committed. No other type has the key, and no behaviour changes.
 
 ### Changed
-- Effect texts (English) of those five types say when they commit; `DataExchange.Export.Run`, `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
+- Effect texts (English) of those six types say when they commit; `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
 
 ## [Unreleased] — #342
 

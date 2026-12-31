@@ -122,7 +122,7 @@ codeunit 10035183 "Storage Contract Parts ori"
         DataExchangePreconditionsLbl: Label 'The caller holds BIFROST DataExch ori and the Business Central permissions of the tables the operation writes; supplied definitions and entries must exist and support the operation. A storageCode must name an enabled storage connection.', Locked = true;
         PaymentChangesLbl: Label 'Runs the base-app payment export, which commits its own steps, also under Omit Commit: the journal lines are marked Exported to Payment File and a credit transfer register keeps the file. The file is then written to storage; that write is not rolled back.', Locked = true;
         DefinitionCommitLbl: Label 'A codeunit on the definition that commits by itself cannot be rolled back.', Locked = true;
-        EntryProcessCommitLbl: Label 'A mapping codeunit that commits, such as the Business Central currency exchange rate mapping, commits here, also under Omit Commit; what it committed cannot be rolled back.', Locked = true;
+        RunCodeunitCommitLbl: Label 'A codeunit on the definition that commits, such as the Business Central currency exchange rate mapping, commits here, also under Omit Commit; what it committed cannot be rolled back.', Locked = true;
         LinkedCommitLbl: Label 'Commits, also under Omit Commit: with process true before the processing, and when an XML file becomes the default attachment of an incoming document.', Locked = true;
         RecordCommitEffectLbl: Label 'Writes Business Central records only (upload session, chunks or document attachments); the external storage is not changed. Commits, also under Omit Commit, with process true before the processing, and when an XML file becomes the default attachment of an incoming document; otherwise it writes inside the caller''s transaction.', Locked = true;
         DataExchangeTypeParamLbl: Label 'Optional Data Exchange Type code for IncomingDocument. The type must already exist.', Locked = true;
@@ -1675,7 +1675,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             MessageType = 'DataExchange.Export.Run':
                 begin
                     Effect.Add('effect', 'write');
-                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + DataExchangeExportIrreversibleLbl + ' ' + DefinitionCommitLbl);
+                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + DataExchangeExportIrreversibleLbl + ' ' + RunCodeunitCommitLbl);
                 end;
             MessageType = 'Storage.Upload.CommitToDataExchange':
                 begin
@@ -1690,7 +1690,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             MessageType = 'DataExchange.Entry.Process':
                 begin
                     Effect.Add('effect', 'write');
-                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + EntryProcessCommitLbl);
+                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + RunCodeunitCommitLbl);
                 end;
             MessageType in ['DataExchange.Type.Set', 'DataExchange.Entry.Delete', 'DataExchange.Definition.Import']:
                 begin
@@ -1779,7 +1779,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             else
                 Effect.Add('preconditions', 'The storage connection exists, is enabled and permits the requested operation.');
         // True only for the types that can commit under Omit Commit, in this app's code or in Business Central's; false is not written (#345).
-        if MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord', 'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process'] then
+        if MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord', 'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process', 'DataExchange.Export.Run'] then
             Effect.Add('commits', true);
     end;
 
