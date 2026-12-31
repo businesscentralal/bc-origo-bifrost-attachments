@@ -18,6 +18,12 @@ Business Central release versioning (`major.minor.build.revision`).
 - An unlinked move with no open write transaction now returns Success with `eventError` when a File Arrived listener fails. Inside the caller's write transaction, the listener error still reaches the caller. Unlinked moves add no commit.
 - Added mock regression tests in codeunit 96230; no new product objects.
 
+## [Unreleased] — #341
+
+### Added
+- Regression coverage for deleting an independent Data Exchange entry while another import holds uncommitted writes, and for restoring the entry, parsed fields and both Bifröst markers after a failed delete. The lock correction is delivered by Orchestrator #616 / PR #618; Attachments product behavior is unchanged.
+- Test codeunits 96255, 96257 and 96259; test permission set 96299. Incoming-document refusal fixtures choose their own unused keys so unrelated auto-number sequence state cannot prevent those checks.
+
 ## [Unreleased] — #342
 
 ### Fixed

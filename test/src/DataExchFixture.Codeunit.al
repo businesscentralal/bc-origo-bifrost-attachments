@@ -42,6 +42,22 @@ codeunit 96241 "DataExch Fixture ori"
         StorageSetup.Insert();
     end;
 
+    /// <summary>Creates an incoming-document fixture with an unused explicit key, independent of the company-wide auto-number sequence.</summary>
+    /// <param name="Description">The synthetic fixture description.</param>
+    /// <returns>The entry number owned by the calling test.</returns>
+    procedure CreateIncomingDocument(Description: Text[100]) IncomingEntryNo: Integer
+    var
+        IncomingDocument: Record "Incoming Document";
+    begin
+        repeat
+            IncomingEntryNo += 1;
+        until not IncomingDocument.Get(IncomingEntryNo);
+        IncomingDocument.Init();
+        IncomingDocument."Entry No." := IncomingEntryNo;
+        IncomingDocument.Description := Description;
+        IncomingDocument.Insert(true);
+    end;
+
     /// <summary>Removes only a test-owned connection and its linked records before deleting the setup.</summary>
     /// <param name="OwnedStorageCode">The connection code owned by the calling test.</param>
     procedure CleanupStorage(OwnedStorageCode: Code[20])
