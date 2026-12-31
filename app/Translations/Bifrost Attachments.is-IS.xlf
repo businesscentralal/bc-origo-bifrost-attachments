@@ -195,6 +195,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Viðhengjatenging Bifröst geymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 4034440960 - Field 4068902960 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the document attachment ID retained when Business Central copies the attachment.</source>
+          <target>Tilgreinir viðhengjakennið sem helst þegar Business Central afritar viðhengið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir viðhengjakennið sem helst þegar Business Central afritar viðhengið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Attachment ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 4034440960 - Field 4068902960 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Attachment ID</source>
+          <target>Viðhengjakenni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðhengjakenni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Attachment ID - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4034440960 - Field 2140627312 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the size in bytes of the offloaded content.</source>
           <target>Tilgreinir stærð útvistaða innihaldsins í bætum.</target>
@@ -208,9 +220,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Content Size - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 4034440960 - Field 335761825 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies whether this attachment created a new storage file. Restore and attachment deletion preserve pre-existing files and links with unknown ownership.</source>
-          <target>Tilgreinir hvort þetta viðhengi stofnaði nýja geymsluskrá. Endurheimt og eyðing viðhengis varðveita fyrirliggjandi skrár og tengingar með óþekkt eignarhald.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort þetta viðhengi stofnaði nýja geymsluskrá. Endurheimt og eyðing viðhengis varðveita fyrirliggjandi skrár og tengingar með óþekkt eignarhald.</note>
+          <source>Specifies whether Bifrost created the shared storage file. Restore and deletion remove it only after its last attachment link is removed. Pre-existing files are preserved.</source>
+          <target>Tilgreinir hvort Bifröst stofnaði sameiginlegu geymsluskrána. Endurheimt og eyðing fjarlægja hana ekki fyrr en síðasta viðhengjatengingin hefur verið fjarlægð. Fyrirliggjandi skrár eru varðveittar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort Bifröst stofnaði sameiginlegu geymsluskrána. Endurheimt og eyðing fjarlægja hana ekki fyrr en síðasta viðhengjatengingin hefur verið fjarlægð. Fyrirliggjandi skrár eru varðveittar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Created Storage File - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Table 4034440960 - Field 335761825 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

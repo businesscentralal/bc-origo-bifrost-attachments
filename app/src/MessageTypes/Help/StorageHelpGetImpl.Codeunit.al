@@ -217,6 +217,8 @@ codeunit 10035182 "Storage Help Get Impl ori" implements "Msg Interface ori", "M
         Guide.AppendLine();
         Guide.AppendLine('A stored file that backs a document attachment is protected. Deleting it and writing a create, copy, move or upload commit onto its path are refused with `PreconditionFailed`; use `Storage.Attachment.Restore` to bring the content back first. When the storage connection of the attachment no longer exists, a file on another external connection that may hold its content is protected in the same way; create the connection again or use another path. A connection that attachments keep their content in cannot be deleted or given another code.');
         Guide.AppendLine();
+        Guide.AppendLine('When Business Central copies an offloaded document attachment during posting, document conversion or rename, each copy keeps its own storage link, content and size. The copies share the file. Restore and attachment deletion remove only their own link; a file created by Bifrost is deleted only after the last document or incoming-document attachment link is removed. Files that already existed before linking or offload are preserved. CreateLinked and CreateForRecord still refuse an already linked file.');
+        Guide.AppendLine();
         Guide.AppendLine('## Errors');
         Guide.AppendLine();
         Guide.AppendLine('A refused call answers `status = Error` with `code`, `parameter`, `received`, `expected` and `nextStep` for every problem found, so all problems can be fixed in one retry.');

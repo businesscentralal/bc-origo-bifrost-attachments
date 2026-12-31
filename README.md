@@ -87,7 +87,12 @@ For uploads destined for a record, omit `storageCode` in `Storage.Upload.Begin` 
    Document Attachment or an Incoming Document Attachment out of the BC database into cloud storage
    and leaves a `Storage Attachment Link ori` row behind. `Storage.Attachment.Restore` brings it
    back. Event subscribers serve the offloaded content transparently, so the standard BC UI keeps
-   working.
+   working. When Business Central copies an offloaded attachment while posting, converting a document
+   or renaming a record, the copy receives its own link to the same storage file. Deleting or restoring
+   one attachment preserves the file while another document or incoming-document attachment uses it,
+   including through another connection to the same account. The last link deletes the file only if
+   Bifröst created it; pre-existing files are preserved. CreateLinked and CreateForRecord continue to
+   refuse files already linked to an attachment.
 6. **Link and create.** `Storage.Attachment.CreateLinked` registers an existing storage file as an
    attachment; `Storage.Attachment.CreateForRecord` creates an attachment on a record directly from
    supplied content.

@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #348
+
+### Fixed
+- Offloaded document attachments keep their content, size and storage links when Business Central posts, converts or copies documents, or renames a customer. Each copy has its own link to the shared file. Restore and deletion preserve the file until its last attachment link is removed, and never delete pre-existing storage files. Mock posting and deletion no longer perform database writes inside a TryFunction.
+- Earlier versions could delete the stored file when posting purchase or sales invoices and credit memos, receiving and invoicing purchase orders, converting quotes, or renaming records. The app cannot recover files already deleted. Capture details are tracked separately in #349.
+- Internal field 12 `Attachment ID` and its index on table 10035135 are backfilled for existing links. Test codeunit 96231. No new product objects.
+
 ## [Unreleased] — #342
 
 ### Fixed

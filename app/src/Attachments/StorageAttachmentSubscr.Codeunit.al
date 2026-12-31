@@ -2,8 +2,8 @@ namespace Origo.Bifrost.Attachments;
 
 using Microsoft.EServices.EDocument;
 using Microsoft.Foundation.Attachment;
-using System.Reflection;
 using System.IO;
+using System.Reflection;
 using System.Utilities;
 
 /// <summary>
@@ -105,6 +105,81 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         if Rec.IsTemporary() then
             exit;
         RestorePersistedStoredInternally(Rec);
+    end;
+
+    /// <summary>Allows only identifiable offloaded copies to pass the local-content insert check.</summary>
+    [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnInsertOnBeforeCheckDocRefID', '', false, false)]
+    internal procedure AllowOffloadedCopy(var DocumentAttachment: Record "Document Attachment"; var IsHandled: Boolean)
+    var
+        SourceLink: Record "Storage Attachment Link ori";
+    begin
+        if DocumentAttachment.IsTemporary() or DocumentAttachment."Document Reference ID".HasValue() then
+            exit;
+        if FindCopySource(DocumentAttachment, SourceLink) then
+            IsHandled := true;
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnAfterInsertEvent', '', false, false)]
+    local procedure LinkOffloadedCopy(var Rec: Record "Document Attachment"; RunTrigger: Boolean)
+    var
+        SourceLink: Record "Storage Attachment Link ori";
+        CopyLink: Record "Storage Attachment Link ori";
+        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
+    begin
+        if Rec.IsTemporary() or Rec."Document Reference ID".HasValue() then
+            exit;
+        if CopyLink.Get(Database::"Document Attachment", Rec.SystemId) then
+            exit;
+        if not FindCopySource(Rec, SourceLink) then
+            exit;
+        CopyLink := SourceLink;
+        CopyLink."Record System Id" := Rec.SystemId;
+        Clear(CopyLink.SystemId);
+        CopyLink.Insert(true);
+        AttachmentMgt.SetNativeExternalStorageFields(Rec.SystemId, CopyLink."Storage Code", CopyLink."Storage Path");
+    end;
+
+    /// <summary>Identifies an offloaded BC copy without guessing between different stored files.</summary>
+    /// <param name="Attachment">The copied attachment, before or after insertion.</param>
+    /// <param name="SourceLink">The unambiguous source storage link.</param>
+    /// <returns>True when matching links identify the same file and size.</returns>
+    internal procedure FindCopySource(Attachment: Record "Document Attachment"; var SourceLink: Record "Storage Attachment Link ori"): Boolean
+    var
+        Candidate: Record "Storage Attachment Link ori";
+        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
+        Found: Boolean;
+        Ambiguous: Boolean;
+        FileName: Text;
+    begin
+        if Attachment.ID = 0 then
+            exit(false);
+        FileName := Attachment."File Name";
+        if Attachment."File Extension" <> '' then
+            FileName += '.' + Attachment."File Extension";
+        Candidate.SetCurrentKey("Table ID", "Attachment ID");
+        Candidate.SetRange("Table ID", Database::"Document Attachment");
+        Candidate.SetRange("Attachment ID", Attachment.ID);
+        Candidate.SetLoadFields("File Name", "Content Size", "Storage Code", "Storage Path", "Created Storage File", "Offloaded At", "Offloaded By");
+        if Candidate.FindSet() then
+            repeat
+                if (Candidate."Record System Id" <> Attachment.SystemId) and (Candidate."File Name" = FileName) then
+                    if not Found then begin
+                        SourceLink := Candidate;
+                        Found := true;
+                    end else
+                        if (Candidate."Content Size" <> SourceLink."Content Size") or
+                           not AttachmentMgt.LinkMatches(Candidate, SourceLink."Storage Code", SourceLink."Storage Path", false)
+                        then
+                            Ambiguous := true;
+            until Candidate.Next() = 0;
+        if Ambiguous then begin
+            // Insert(false) can bypass the content check. Keep every possible source file in
+            // that case too, even if BC subsequently deletes the original attachments.
+            Candidate.ModifyAll("Created Storage File", false);
+            Session.LogMessage('BFA-COPY-348', 'Ambiguous offloaded attachment copy; stored files preserved without selecting a source.', Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'attachmentId', Format(Attachment.ID, 0, 9));
+            exit(false);
+        end;
+        exit(Found);
     end;
 
     local procedure RestorePersistedStoredInternally(var Rec: Record "Document Attachment")
@@ -233,15 +308,25 @@ codeunit 10035137 "Storage Attachment Subscr ori"
     local procedure RemoveLink(TableId: Integer; RecSystemId: Guid)
     var
         Link: Record "Storage Attachment Link ori";
+        StorageSetup: Record "Storage Setup ori";
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
     begin
         Link.SetLoadFields("Storage Code", "Storage Path", "Created Storage File");
         if not Link.Get(TableId, RecSystemId) then
             exit;
-        if Link."Created Storage File" then
+        Link.Delete(true);
+        if not Link."Created Storage File" then
+            exit;
+        StorageSetup.SetLoadFields(Code);
+        if not StorageSetup.Get(Link."Storage Code") then
+            exit;
+        if AttachmentMgt.IsStorageFileLinked(Link."Storage Code", Link."Storage Path") then
+            exit;
+        if AttachmentMgt.RemoteWritesInTransaction(Link."Storage Code") then
+            AttachmentMgt.DeleteRemote(Link."Storage Code", Link."Storage Path")
+        else
             if not TryDeleteRemote(AttachmentMgt, Link."Storage Code", Link."Storage Path") then
                 ClearLastError();
-        Link.Delete(true);
     end;
 
     [TryFunction]

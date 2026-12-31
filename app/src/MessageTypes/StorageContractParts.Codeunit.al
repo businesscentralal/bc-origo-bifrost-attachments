@@ -82,7 +82,7 @@ codeunit 10035183 "Storage Contract Parts ori"
         DefinitionUploadLbl: Label 'The uploadId of a complete chunked upload that holds the XML. The upload is consumed.', Locked = true;
         StorageOverwriteLbl: Label 'Default false. An existing destination is refused with PreconditionFailed on path. Set overwrite true to replace it explicitly. Files backing attachments remain protected.', Locked = true;
         StorageOverwriteNextLbl: Label 'Choose a new path or send overwrite true. Restore or remove any linked attachment before replacing its file.', Locked = true;
-        RestoreOwnedFileLbl: Label 'Writes the content back into the Business Central attachment and removes its link. Deletes the external file only when this attachment created a new file. Pre-existing files, explicitly overwritten files and legacy links with unknown ownership are preserved.', Locked = true;
+        RestoreOwnedFileLbl: Label 'Writes the content back into the Business Central attachment and removes its link. Deletes the external file only when Bifrost created it and no attachment links remain. Pre-existing files, explicitly overwritten files and legacy links with unknown ownership are preserved.', Locked = true;
         LinkedSourceEffectLbl: Label 'Storage input links the existing file and takes responsibility for serving attachment content from it, without copying or taking deletion ownership. Restore copies the content into Business Central and preserves the source file; deleting the attachment also preserves that file.', Locked = true;
         OverwriteLbl: Label 'When true, an existing definition with the same code is deleted and installed again. Default false.', Locked = true;
         NewCodeLbl: Label 'Optional code to install a file with one definition under, for example to copy a definition.', Locked = true;
@@ -532,7 +532,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             'Storage.Attachment.Offload':
                 exit('Moves the content of an existing IncomingDocument or DocumentAttachment into storage and keeps a link so Business Central can still open it. The external file write is outside the Business Central transaction.');
             'Storage.Attachment.Restore':
-                exit('Restores an offloaded IncomingDocument or DocumentAttachment to Business Central. Deletes only a stored file newly created by that attachment; pre-existing files and legacy links are preserved. Any external deletion cannot be rolled back with the Business Central transaction.');
+                exit('Restores an offloaded IncomingDocument or DocumentAttachment to Business Central. Deletes a file created by Bifrost only after the last attachment link is removed; pre-existing files and legacy links are preserved. Any external deletion cannot be rolled back with the Business Central transaction.');
             'Storage.Upload.Begin':
                 exit('Opens a chunked upload and returns its uploadId. Append numbered base64 chunks, then choose Commit, CommitToRecord, CommitToDataExchange or CommitToStaging; use Abort to discard an open session.');
             'Storage.Upload.Append':

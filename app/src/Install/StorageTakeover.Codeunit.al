@@ -36,8 +36,11 @@ codeunit 10035145 "Storage Takeover ori"
     /// point and the order of the steps is visible there.
     /// </summary>
     procedure TakeOverAll()
+    var
+        Link: Record "Storage Attachment Link ori";
     begin
         TakeOverData();
+        Link.BackfillAttachmentIDs();
         TakeOverAccessControl();
     end;
 

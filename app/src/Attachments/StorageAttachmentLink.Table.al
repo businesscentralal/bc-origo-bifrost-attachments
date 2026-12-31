@@ -1,5 +1,7 @@
 namespace Origo.Bifrost.Attachments;
 
+using Microsoft.Foundation.Attachment;
+
 /// <summary>
 /// Tracks attachment records whose file content has been offloaded to external storage.
 /// One row per externalized attachment, keyed by the host attachment table id and the
@@ -69,7 +71,12 @@ table 10035135 "Storage Attachment Link ori"
         field(11; "Created Storage File"; Boolean)
         {
             Caption = 'Created Storage File', Comment = 'is-IS=Stofnaði geymsluskrá';
-            ToolTip = 'Specifies whether this attachment created a new storage file. Restore and attachment deletion preserve pre-existing files and links with unknown ownership.', Comment = 'is-IS=Tilgreinir hvort þetta viðhengi stofnaði nýja geymsluskrá. Endurheimt og eyðing viðhengis varðveita fyrirliggjandi skrár og tengingar með óþekkt eignarhald.';
+            ToolTip = 'Specifies whether Bifrost created the shared storage file. Restore and deletion remove it only after its last attachment link is removed. Pre-existing files are preserved.', Comment = 'is-IS=Tilgreinir hvort Bifröst stofnaði sameiginlegu geymsluskrána. Endurheimt og eyðing fjarlægja hana ekki fyrr en síðasta viðhengjatengingin hefur verið fjarlægð. Fyrirliggjandi skrár eru varðveittar.';
+        }
+        field(12; "Attachment ID"; Integer)
+        {
+            Caption = 'Attachment ID', Comment = 'is-IS=Viðhengjakenni';
+            ToolTip = 'Specifies the document attachment ID retained when Business Central copies the attachment.', Comment = 'is-IS=Tilgreinir viðhengjakennið sem helst þegar Business Central afritar viðhengið.';
         }
     }
 
@@ -85,5 +92,41 @@ table 10035135 "Storage Attachment Link ori"
         key(ByStoragePath; "Storage Code", "Storage Path")
         {
         }
+        key(ByAttachment; "Table ID", "Attachment ID")
+        {
+        }
     }
+
+    trigger OnInsert()
+    begin
+        FillAttachmentID();
+    end;
+
+    /// <summary>Records the base attachment ID for new and upgraded document links.</summary>
+    internal procedure FillAttachmentID()
+    var
+        Attachment: Record "Document Attachment";
+    begin
+        if "Table ID" <> Database::"Document Attachment" then
+            exit;
+        Attachment.SetLoadFields(ID);
+        if Attachment.GetBySystemId("Record System Id") then
+            "Attachment ID" := Attachment.ID;
+    end;
+
+    /// <summary>Backfills existing links, including links copied by legacy take-over.</summary>
+    internal procedure BackfillAttachmentIDs()
+    var
+        Link: Record "Storage Attachment Link ori";
+    begin
+        Link.SetLoadFields("Attachment ID");
+        Link.SetRange("Table ID", Database::"Document Attachment");
+        Link.SetRange("Attachment ID", 0);
+        if Link.FindSet(true) then
+            repeat
+                Link.FillAttachmentID();
+                if Link."Attachment ID" <> 0 then
+                    Link.Modify(false);
+            until Link.Next() = 0;
+    end;
 }
