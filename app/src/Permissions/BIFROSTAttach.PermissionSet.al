@@ -14,6 +14,12 @@ permissionset 10035135 "BIFROST Attach ori"
     Caption = 'Bifrost Storage', Comment = 'is-IS=Bifröst geymsla';
 
     Permissions =
+        codeunit "Storage Event Reporter ori" = X,
+        codeunit "Storage File Event ori" = X,
+        codeunit "DataExch Import Event ori" = X,
+        table "Storage File Event Setup ori" = X,
+        tabledata "Storage File Event Setup ori" = RIMD,
+        page "Storage File Event Setup ori" = X,
         codeunit "Storage Upload Staging ori" = X,
         tabledata "Incoming Document" = RM,
         tabledata "Incoming Document Attachment" = RIMD,

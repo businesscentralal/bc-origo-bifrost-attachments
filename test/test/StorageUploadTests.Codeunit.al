@@ -20,6 +20,7 @@ codeunit 96205 "Storage Upload Tests"
     TestPermissions = Disabled;
 
     var
+        EventListener301: Codeunit "Storage Event Listener301 ori";
         LibraryAssert: Codeunit System.TestLibraries.Utilities."Library Assert";
         MockCodeTok: Label 'MOCK', Locked = true;
         TestCustNoTok: Label 'BIFTS-UPL-TST', Locked = true;
@@ -173,6 +174,8 @@ codeunit 96205 "Storage Upload Tests"
         UploadId: Text;
         Path: Text;
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         // [SCENARIO] A file delivered as two chunks is assembled and stored, byte-for-byte.
         Initialize();
 
@@ -187,6 +190,8 @@ codeunit 96205 "Storage Upload Tests"
 
         // [THEN] The stored file is the concatenation of the chunks, in order
         LibraryAssert.AreEqual('Hello world', GetStoredText(Path), 'The assembled file should match the chunk sequence.');
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]

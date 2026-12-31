@@ -660,6 +660,8 @@ codeunit 10035141 "DataExch Import Mgt ori"
         ErrorEntry: JsonObject;
         ErrorCode: Enum "Bifrost Error Code ori";
         ErrorText: Text;
+        SafeError: Text;
+        MappingFailedLbl: Label 'The mapping of definition %1 failed for entry %2. Error code: %3', Comment = '%1 = definition, %2 = entry number, %3 = error code||is-IS=Vörpun skilgreiningar %1 mistókst fyrir færslu %2. Villukóði: %3';
         Expected: Text;
         NextStep: Text;
         StartTime: DateTime;
@@ -670,6 +672,7 @@ codeunit 10035141 "DataExch Import Mgt ori"
             AddErrorEntry(Errors, ErrorCode, ErrorText, NextStep);
             BuildProcessResult(DataExch, '', Counts, 0DT, false, Result);
             Result.Add('errors', Errors);
+            EventReporter.ImportFinished(DataExch, 'Failed', ErrorText);
             exit(false);
         end;
         // The import is kept when the processing fails (D3/D5), so it is committed before the isolated run.
@@ -678,6 +681,9 @@ codeunit 10035141 "DataExch Import Mgt ori"
         Worker.SetLineDef('');
         ClearLastError();
         Processed := Worker.Run(DataExch);
+        if not Processed then
+            // The error text can hold values from the file, so the event gets only the code. Read it before any other call.
+            SafeError := StrSubstNo(MappingFailedLbl, DataExch."Data Exch. Def Code", EntryNo, GetLastErrorCode());
         if Processed then
             MarkProcessed(EntryNo)
         else begin
@@ -689,6 +695,10 @@ codeunit 10035141 "DataExch Import Mgt ori"
         DataExch.Get(EntryNo);
         BuildProcessResult(DataExch, '', Counts, StartTime, Processed, Result);
         Result.Add('errors', Errors);
+        if Processed then
+            EventReporter.ImportFinished(DataExch, 'Processed', '')
+        else
+            EventReporter.ImportFinished(DataExch, 'Failed', SafeError);
         exit(Processed);
     end;
 
@@ -885,4 +895,7 @@ codeunit 10035141 "DataExch Import Mgt ori"
         Warning.Add('code', Code);
         Warning.Add('message', Message);
     end;
+
+    var
+        EventReporter: Codeunit "Storage Event Reporter ori";
 }

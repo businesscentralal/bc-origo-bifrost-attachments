@@ -18,6 +18,7 @@ codeunit 96248 "DataExch PayReExport251 ori"
     TestPermissions = Disabled;
 
     var
+        EventListener301: Codeunit "Storage Event Listener301 ori";
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
         TemplateTok: Label 'ZZDXPAY', Locked = true;
@@ -56,13 +57,23 @@ codeunit 96248 "DataExch PayReExport251 ori"
     [Test]
     procedure AC02_ReExportTrue_CreatesNewFile_1033()
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         CheckReExportCreatesNewFile(1033);
+        // The first export and the re-export each write one file; the refused call between them writes none.
+        EventListener301.AssertFileCount(2);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]
     procedure AC02_ReExportTrue_CreatesNewFile_1039()
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         CheckReExportCreatesNewFile(1039);
+        // The first export and the re-export each write one file; the refused call between them writes none.
+        EventListener301.AssertFileCount(2);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]

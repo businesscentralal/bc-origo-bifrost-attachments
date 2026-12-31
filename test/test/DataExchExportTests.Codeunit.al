@@ -18,6 +18,7 @@ codeunit 96243 "DataExch Export Tests ori"
     TestPermissions = Disabled;
 
     var
+        EventListener301: Codeunit "Storage Event Listener301 ori";
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
         OneCustomerViewTok: Label 'WHERE(No.=FILTER(%1))', Locked = true;
@@ -35,6 +36,8 @@ codeunit 96243 "DataExch Export Tests ori"
         Content: Text;
         Lines: List of [Text];
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         // [SCENARIO] AC01: a view on three customers writes a file with three data lines to storage.
         Fixture.InitializeStorage();
         DefCode := Fixture.CreateExportDefinition();
@@ -60,6 +63,8 @@ codeunit 96243 "DataExch Export Tests ori"
         LibraryAssert.IsTrue(Content.Contains(Customer."No."), 'AC01 file carries the customer number.');
         LibraryAssert.IsTrue(Content.Contains(Customer.Name), 'AC01 file carries the customer name.');
         LibraryAssert.AreEqual(StrLen(Content), Fixture.ReadInt(Fixture.Data(Response), 'contentLength'), 'AC01 contentLength.');
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]
@@ -371,11 +376,15 @@ codeunit 96243 "DataExch Export Tests ori"
         Writer: Codeunit "DataExch Test Big Writer ori";
         Response: JsonObject;
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         // [SCENARIO] AC02: the same writer delivers the XML to the Mock storage; the stored bytes are read back.
         PrepareWriterExport(Response, 2, true, Writer);
         LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'AC02 status. ' + Fixture.ReadText(Response, 'error'));
         LibraryAssert.IsTrue(MockState.HasFile('out/ac02xml.xml'), 'AC02 file in storage.');
         LibraryAssert.AreEqual(Writer.SmallContent(), Fixture.Decode(MockState.GetFileContent('out/ac02xml.xml')), 'AC02 stored bytes.');
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]

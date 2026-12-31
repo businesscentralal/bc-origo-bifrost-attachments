@@ -1003,6 +1003,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
                 exit(FailDelivery(Argument, RaiseOnFailure, "Bifrost Error Code ori"::BusinessCentralError, ErrorText));
             end;
         if HasStorage then begin
+            EventReporter.FileArrived(StorageSetup, Path, TempBlob.Length());
             ResponseJson.Add('storageCode', StorageSetup.Code);
             ResponseJson.Add('path', Path);
         end;
@@ -1296,4 +1297,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
         EntryLink.SetRange("Entry No.", EntryNo);
         exit(not EntryLink.IsEmpty());
     end;
+
+    var
+        EventReporter: Codeunit "Storage Event Reporter ori";
 }

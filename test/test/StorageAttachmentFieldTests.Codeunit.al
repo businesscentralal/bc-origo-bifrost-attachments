@@ -18,6 +18,7 @@ codeunit 96203 "Storage Attachment Field Tests"
     TestPermissions = Disabled;
 
     var
+        EventListener301: Codeunit "Storage Event Listener301 ori";
         LibraryAssert: Codeunit System.TestLibraries.Utilities."Library Assert";
         MockCodeTok: Label 'MOCK', Locked = true;
         TestCustNoTok: Label 'BIFTS-FLD-TST', Locked = true;
@@ -48,6 +49,8 @@ codeunit 96203 "Storage Attachment Field Tests"
         Attachment: Record "Incoming Document Attachment";
         TempArgument: Record "Message Argument ori" temporary;
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         // [SCENARIO] After offloading, the Bifrost Offloaded FlowField reports true.
         Initialize();
 
@@ -61,6 +64,8 @@ codeunit 96203 "Storage Attachment Field Tests"
 
         // [THEN] The FlowField reflects the link
         LibraryAssert.IsTrue(Attachment."Offloaded ori", 'An offloaded attachment should report Bifrost Offloaded = true.');
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     [Test]
@@ -112,6 +117,8 @@ codeunit 96203 "Storage Attachment Field Tests"
         DocAttachment: Record "Document Attachment";
         TempArgument: Record "Message Argument ori" temporary;
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         // [SCENARIO] After offloading a document attachment, the Bifrost Offloaded FlowField reports true.
         Initialize();
 
@@ -125,6 +132,8 @@ codeunit 96203 "Storage Attachment Field Tests"
 
         // [THEN] The FlowField reflects the link
         LibraryAssert.IsTrue(DocAttachment."Offloaded ori", 'An offloaded document attachment should report Bifrost Offloaded = true.');
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     // ————— Data.Records.Get with Offloaded ori filter —————

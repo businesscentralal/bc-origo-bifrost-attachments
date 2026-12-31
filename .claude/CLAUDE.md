@@ -276,3 +276,5 @@ Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Stor
 #321 (27.12.2026, Óinn worker-36): test codeunit **96277** `Storage Guard Rights 321 ori`; test permission set **96297** `Att321 Reader ori` (codeunit 96297 is a different object). No new product objects. A codeunit with automatic subscribers on Foundation's `Message Argument ori` needs `InherentPermissions = X` and `InherentEntitlements = X`, because the events run in the session of the calling user.
 
 #330 (28.12.2026, Veggr worker-39): test codeunit **96253** `Storage Mock Missing 330 ori` (96252 belongs to #329/PR #331). No new product objects.
+
+#301 (30.12.2026, Alvíss worker-4): event enum extension 10035143 (values 10035143/10035144), codeunits 10035210–10035212, settings table 10035143 and page 10035141. Tests: codeunits 96220–96223, receipt table 96220, permission set 96298. Next free product codeunit 10035213, table 10035144, page 10035142, enum extension 10035144.

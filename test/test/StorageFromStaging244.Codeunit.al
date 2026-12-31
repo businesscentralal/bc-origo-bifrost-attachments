@@ -19,6 +19,7 @@ codeunit 96284 "Storage FromStaging 244 ori"
     TestPermissions = Disabled;
 
     var
+        EventListener301: Codeunit "Storage Event Listener301 ori";
         Fixture: Codeunit "DataExch Fixture ori";
         LibraryAssert: Codeunit "Library Assert";
         Staging: Codeunit "Blob Staging ori";
@@ -43,7 +44,11 @@ codeunit 96284 "Storage FromStaging 244 ori"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure Scenario_AC02_FileHappyPath_TakesStaging()
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         CheckFileHappyPath(1033);
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     /// <summary>AC02/AC04 again in 1039.</summary>
@@ -51,7 +56,11 @@ codeunit 96284 "Storage FromStaging 244 ori"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure Scenario_AC02_FileHappyPath_TakesStaging_1039()
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         CheckFileHappyPath(1039);
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     /// <summary>AC05: an existing destination is refused without overwrite; nothing is written, the row is kept.</summary>
@@ -251,7 +260,11 @@ codeunit 96284 "Storage FromStaging 244 ori"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure Scenario_AC03_AttachmentOnRecord_Offloaded()
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         CheckRecordAttachment(1033);
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     /// <summary>AC03/AC04 again in 1039.</summary>
@@ -259,7 +272,11 @@ codeunit 96284 "Storage FromStaging 244 ori"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure Scenario_AC03_AttachmentOnRecord_Offloaded_1039()
     begin
+        EventListener301.Reset();
+        BindSubscription(EventListener301);
         CheckRecordAttachment(1039);
+        EventListener301.AssertFileCount(1);
+        UnbindSubscription(EventListener301);
     end;
 
     /// <summary>AC03: a staged file becomes an offloaded incoming document attachment; fileName override wins.</summary>

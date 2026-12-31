@@ -589,6 +589,7 @@ codeunit 10035193 "Storage Request Mgt ori"
             Argument.AddError("Bifrost Error Code ori"::BusinessCentralError, WriteFailedErr, 'path', Path, '', WriteFailedNextLbl);
             Argument.RaiseCollectedErrors("Bifrost Error Code ori"::BusinessCentralError, WriteFailedErr);
         end;
+        EventReporter.FileArrived(StorageSetup, Path, TempBlob.Length());
         DataObject.Add('path', Path);
         DataObject.Add('contentLength', TempBlob.Length());
         DataObject.Add('stagingId', Format(StagingId, 0, 4));
@@ -618,6 +619,7 @@ codeunit 10035193 "Storage Request Mgt ori"
             Argument.RespondWithLastError();
             exit;
         end;
+        EventReporter.FileArrived(StorageSetup, Path, TempBlob.Length());
         DataObject.Add('path', Path);
         DataObject.Add('contentLength', TempBlob.Length());
         RespondSuccess(Argument, DataObject);
@@ -730,12 +732,14 @@ codeunit 10035193 "Storage Request Mgt ori"
             if RespondIfMissing(Argument, StorageSetup, Connector, SourcePath, 'sourcePath', Enum::"Ext. File Storage File Type"::File) then
                 exit;
             Connector.CopyFile(StorageSetup, SourcePath, TargetPath);
+            EventReporter.FileArrived(StorageSetup, TargetPath, -1);
             RespondTransfer(Argument, SourcePath, TargetPath);
             exit;
         end;
-        if TryCopyFile(StorageSetup, Connector, SourcePath, TargetPath) then
-            RespondTransfer(Argument, SourcePath, TargetPath)
-        else
+        if TryCopyFile(StorageSetup, Connector, SourcePath, TargetPath) then begin
+            EventReporter.FileArrived(StorageSetup, TargetPath, -1);
+            RespondTransfer(Argument, SourcePath, TargetPath);
+        end else
             RespondStorageFailure(Argument, StorageSetup, Connector, SourcePath, 'sourcePath', Enum::"Ext. File Storage File Type"::File);
     end;
 
@@ -782,6 +786,7 @@ codeunit 10035193 "Storage Request Mgt ori"
         // Do not catch that error and turn it into a successful transaction after changing links.
         AttachmentMgt.UpdateMovedStorageFile(StorageSetup."Code", SourcePath, TargetPath);
         Connector.MoveFile(StorageSetup, SourcePath, TargetPath);
+        EventReporter.FileArrived(StorageSetup, TargetPath, -1);
         RespondTransfer(Argument, SourcePath, TargetPath);
     end;
 
@@ -1063,4 +1068,7 @@ codeunit 10035193 "Storage Request Mgt ori"
         else
             Exists := Connector.FileExists(StorageSetup, Path);
     end;
+
+    var
+        EventReporter: Codeunit "Storage Event Reporter ori";
 }

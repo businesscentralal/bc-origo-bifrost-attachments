@@ -180,6 +180,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
             SetNativeExternalStorageFields(RecSystemId, StorageSetup.Code, Path);
         // Native field persistence can fail; complete it before the irreversible upload.
         Connector.CreateFile(StorageSetup, Path, TempBlob);
+        EventReporter.FileArrived(StorageSetup, Path, TempBlob.Length());
 
         if TaskScheduler.CanCreateTask() then
             TaskScheduler.CreateTask(Codeunit::"Media Cleanup Runner", 0, true, CompanyName, CurrentDateTime() + 5000);
@@ -1011,6 +1012,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         if Target = Target::DocumentAttachment then
             SetNativeExternalStorageFields(RecSystemId, StorageSetup.Code, Path);
         Connector.CreateFile(StorageSetup, Path, TempBlob);
+        EventReporter.FileArrived(StorageSetup, Path, TempBlob.Length());
 
         if Target = Target::DocumentAttachment then
             AddDocumentAttachmentResult(DocumentAttachment, TempBlob, true, ResultData)
@@ -2241,4 +2243,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         else
             Dimensions.Add('operation', 'ClearNativeExternalStorageFields');
     end;
+
+    var
+        EventReporter: Codeunit "Storage Event Reporter ori";
 }
