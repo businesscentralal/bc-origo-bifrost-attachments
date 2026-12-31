@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #351
+
+### Changed
+- The Attachments setup wizard no longer asks for HTTP client requests: this app makes no HTTP calls itself. It has two steps, the introduction and the storage connections, with actions that open Storage Setup Wizard and Bifrost Storage Setup. The texts say that the storage connector is a separate app that may need Allow HttpClient Requests. The wizard changes no HTTP setting and no existing connection.
+- The Setup Wizard tooltip on Attachments Setup says what the Bifrost setup wizard does now. New installations get a new description in Assisted Setup; existing entries keep theirs.
+- No new product objects. Tests: codeunit 96231 `Storage Wizard 351 Tests ori`.
+
 ## [Unreleased] — #342
 
 ### Fixed

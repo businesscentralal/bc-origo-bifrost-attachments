@@ -3826,9 +3826,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Help Get Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 934377432 - NamedType 1724580414" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enable HTTP client requests and configure external storage connections for Bifrost.</source>
-          <target>Virkja HTTP-biðlarabeiðnir og stilla ytri geymslutengingar fyrir Bifröst.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Virkja HTTP-biðlarabeiðnir og stilla ytri geymslutengingar fyrir Bifröst.</note>
+          <source>Configure external storage connections for Bifrost.</source>
+          <target>Stilla ytri geymslutengingar fyrir Bifröst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stilla ytri geymslutengingar fyrir Bifröst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Install ori - NamedType SetupWizardDescriptionTok</note>
         </trans-unit>
         <trans-unit id="Codeunit 934377432 - NamedType 3453183738" size-unit="char" translate="yes" xml:space="preserve">
@@ -4846,9 +4846,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page Attachments Setup ori - Action PurgeUploadSessions - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 672734192 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Opens the Bifrost setup wizard, which enables HTTP client requests for all Bifrost apps and walks through the credentials of every app.</source>
-          <target>Opnar uppsetningarleiðsögn Bifröst, sem virkjar HTTP biðlarabeiðnir fyrir öll Bifröst forrit og fer yfir aðgangsupplýsingar hvers forrits.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnar uppsetningarleiðsögn Bifröst, sem virkjar HTTP biðlarabeiðnir fyrir öll Bifröst forrit og fer yfir aðgangsupplýsingar hvers forrits.</note>
+          <source>Opens the Bifrost setup wizard. It turns on HTTP client requests for the Bifrost apps that need them and guides you through licensing and the other shared setup.</source>
+          <target>Opnar uppsetningarleiðsögn Bifröst. Hún kveikir á HTTP-biðlarabeiðnum fyrir þau Bifröst-forrit sem þurfa þær og leiðir þig í gegnum leyfismál og aðra sameiginlega uppsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnar uppsetningarleiðsögn Bifröst. Hún kveikir á HTTP-biðlarabeiðnum fyrir þau Bifröst-forrit sem þurfa þær og leiðir þig í gegnum leyfismál og aðra sameiginlega uppsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Attachments Setup ori - Action SetupWizard - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1933601227 - Action 672734192 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -4995,18 +4995,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning Bifröst viðhengja</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 3144968819 - NamedType 802772300" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Not Enabled - Please enable Allow HttpClient Requests</source>
-          <target>Ekki virkt - Vinsamlegast virkjaðu Leyfa HttpClient-beiðnir</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki virkt - Vinsamlegast virkjaðu Leyfa HttpClient-beiðnir</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - NamedType HttpDisabledTok</note>
-        </trans-unit>
-        <trans-unit id="Page 3144968819 - NamedType 913957415" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enabled</source>
-          <target>Virkt</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Virkt</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - NamedType HttpEnabledTok</note>
-        </trans-unit>
         <trans-unit id="Page 3144968819 - Control 2080860199 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>This wizard helps you set up external storage for Bifrost. The extension exposes Azure Blob, Azure File Share and SharePoint connectors as Bifrost message types, giving read/write access to cloud storage from Business Central.</source>
           <target>Þessi leiðsögn hjálpar þér að setja upp ytri geymslu fyrir Bifröst. Viðbótin býður upp á Azure Blob, Azure File Share og SharePoint tengla sem skilaboðategundir Bifröst og veitir þannig les- og skrifaðgang að skýjageymslu úr Business Central.</target>
@@ -5020,9 +5008,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control WelcomeHeader - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 3144968819 - Control 1646251390 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You need a configured file storage account (Azure Blob, Azure File Share, or SharePoint) and outbound HTTP must be enabled for this extension.</source>
-          <target>Þú þarft uppsettan skráageymslureikning (Azure Blob, Azure File Share eða SharePoint) og HTTP-biðlarabeiðnir þurfa að vera virkar fyrir þessa viðbót.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft uppsettan skráageymslureikning (Azure Blob, Azure File Share eða SharePoint) og HTTP-biðlarabeiðnir þurfa að vera virkar fyrir þessa viðbót.</note>
+          <source>You need a configured file storage account (Azure Blob, Azure File Share, or SharePoint). The storage connector is a separate app. If it cannot reach the storage, an administrator may need to turn on Allow HttpClient Requests for the connector app in Extension Management.</source>
+          <target>Þú þarft uppsettan skráageymslureikning (Azure Blob, Azure File Share eða SharePoint). Geymslutengillinn er sérstakt forrit. Ef hann nær ekki sambandi við geymsluna gæti kerfisstjóri þurft að kveikja á Leyfa HttpClient-beiðnir fyrir tengilforritið í Viðbótastjórnun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft uppsettan skráageymslureikning (Azure Blob, Azure File Share eða SharePoint). Geymslutengillinn er sérstakt forrit. Ef hann nær ekki sambandi við geymsluna gæti kerfisstjóri þurft að kveikja á Leyfa HttpClient-beiðnir fyrir tengilforritið í Viðbótastjórnun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control WelcomeNote - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 3144968819 - Control 1646251390 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -5031,59 +5019,29 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugasemd</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control WelcomeNote - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 3144968819 - Control 2902201321 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bifrost Attachments requires outbound HTTP to communicate with external storage providers. Please enable Allow HttpClient Requests for this extension.</source>
-          <target>Bifröst viðhengi þarf útleið HTTP til að eiga samskipti við ytri geymsluveitendur. Vinsamlegast virkjaðu Leyfa HttpClient-beiðnir fyrir þessa viðbót.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst viðhengi þarf útleið HTTP til að eiga samskipti við ytri geymsluveitendur. Vinsamlegast virkjaðu Leyfa HttpClient-beiðnir fyrir þessa viðbót.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control HttpHeader - Property InstructionalText</note>
+        <trans-unit id="Page 3144968819 - Control 73498539 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The storage connector is a separate app. If it cannot reach the storage, an administrator may need to turn on Allow HttpClient Requests for the connector app in Extension Management.</source>
+          <target>Geymslutengillinn er sérstakt forrit. Ef hann nær ekki sambandi við geymsluna gæti kerfisstjóri þurft að kveikja á Leyfa HttpClient-beiðnir fyrir tengilforritið í Viðbótastjórnun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Geymslutengillinn er sérstakt forrit. Ef hann nær ekki sambandi við geymsluna gæti kerfisstjóri þurft að kveikja á Leyfa HttpClient-beiðnir fyrir tengilforritið í Viðbótastjórnun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control ConnectionHeader - Property InstructionalText</note>
         </trans-unit>
-        <trans-unit id="Page 3144968819 - Control 2902201321 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enable HTTP Client Requests</source>
-          <target>Virkja HTTP-biðlarabeiðnir</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Virkja HTTP-biðlarabeiðnir</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control HttpHeader - Property Caption</note>
+        <trans-unit id="Page 3144968819 - Control 73498539 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Storage connection</source>
+          <target>Geymslutenging</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Geymslutenging</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control ConnectionHeader - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 3144968819 - Control 2079942224 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Status</source>
-          <target>Staða</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staða</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control HttpStatus - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 3144968819 - Control 2601530425 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Shows whether HTTP client requests are currently enabled for this extension.</source>
-          <target>Sýnir hvort HTTP-biðlarabeiðnir séu virkar fyrir þessa viðbót.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir hvort HTTP-biðlarabeiðnir séu virkar fyrir þessa viðbót.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control HttpEnabledField - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 3144968819 - Control 2601530425 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>HTTP Client Requests</source>
-          <target>HTTP-biðlarabeiðnir</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP-biðlarabeiðnir</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control HttpEnabledField - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 3144968819 - Control 1952643920 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
-          <source>HTTP client requests are enabled. You can now configure storage connections from the Bifrost Storage Setup page. Use the Storage Setup Wizard action on the Bifrost Setup page to add file accounts.</source>
-          <target>HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control FinishHeader - Property InstructionalText</note>
-        </trans-unit>
-        <trans-unit id="Page 3144968819 - Control 1952643920 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Setup Complete</source>
-          <target>Uppsetningu lokið</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningu lokið</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control FinishHeader - Property Caption</note>
+        <trans-unit id="Page 3144968819 - Control 1505505696 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Storage Connections</source>
+          <target>Geymslutengingar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Geymslutengingar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Control ConnectionList - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 3144968819 - Action 2438272767 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Back</source>
           <target>Til baka</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Til baka</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action ActionBack - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 3144968819 - Action 2717986361 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enable HTTP Client Requests</source>
-          <target>Virkja HTTP-biðlarabeiðnir</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Virkja HTTP-biðlarabeiðnir</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action ActionEnableHttp - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 3144968819 - Action 3259912055 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Finish</source>
@@ -5097,17 +5055,29 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Áfram</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action ActionNext - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 3144968819 - Action 2611821730 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Open Extension Settings</source>
-          <target>Opna stillingar viðbótar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opna stillingar viðbótar</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action ActionOpenExtSettings - Property Caption</note>
+        <trans-unit id="Page 3144968819 - Action 2633900544 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run the guided setup to add a new file storage account (Azure Blob, Azure File Share, SharePoint, etc.).</source>
+          <target>Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action FileAccountWizard - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 3144968819 - Action 1943278477 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Verify</source>
-          <target>Staðfesta</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðfesta</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action ActionRefreshHttp - Property Caption</note>
+        <trans-unit id="Page 3144968819 - Action 2633900544 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Storage Setup Wizard</source>
+          <target>Uppsetningarleiðsögn geymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningarleiðsögn geymslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action FileAccountWizard - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3144968819 - Action 809289658 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>View and manage storage connections used to route Bifrost file requests to file accounts.</source>
+          <target>Skoða og stjórna geymslutengingum sem eru notaðar til að beina skráarbeiðnum Bifröst á skráageymslureikninga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoða og stjórna geymslutengingum sem eru notaðar til að beina skráarbeiðnum Bifröst á skráageymslureikninga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action StorageSetup - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3144968819 - Action 809289658 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Storage Setup</source>
+          <target>Uppsetning Bifröst geymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning Bifröst geymslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Storage Setup Wizard ori - Action StorageSetup - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 853273088 - Action 2692177247 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
           <source>Open the setup page of Bifrost Attachments, where storage connections and file accounts are configured.</source>

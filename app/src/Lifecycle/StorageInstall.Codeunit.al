@@ -77,5 +77,5 @@ codeunit 10035147 "Storage Install ori"
     var
         SetupWizardTitleTok: Label 'Set up Bifrost Attachments', Comment = 'is-IS=Setja upp Bifröst viðhengi';
         SetupWizardShortTitleTok: Label 'Bifrost Attachments', Comment = 'is-IS=Bifröst viðhengi';
-        SetupWizardDescriptionTok: Label 'Enable HTTP client requests and configure external storage connections for Bifrost.', Comment = 'is-IS=Virkja HTTP-biðlarabeiðnir og stilla ytri geymslutengingar fyrir Bifröst.';
+        SetupWizardDescriptionTok: Label 'Configure external storage connections for Bifrost.', Comment = 'is-IS=Stilla ytri geymslutengingar fyrir Bifröst.';
 }

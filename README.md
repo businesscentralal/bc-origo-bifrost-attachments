@@ -63,7 +63,7 @@ For uploads destined for a record, omit `storageCode` in `Storage.Upload.Begin` 
 
 
 1. **Configure a connection.** An administrator opens **Bifröst viðhengi Setup** (`Attachments Setup ori`),
-   runs the setup wizard, enables *Allow HttpClient Requests* for the extension, picks a registered
+   runs the Storage Setup Wizard to register a File Account, opens Bifrost Storage Setup, picks the
    File Account and saves it as a `Storage Setup ori` row with a short `storageCode`.
 2. **Discover.** A caller invokes `Storage.Account.List` to learn which `storageCode` values exist,
    `Help.Storage.Get` for the module overview, and `Help.Implementation.Get` to read the contract
@@ -166,7 +166,7 @@ Supporting paths:
 
 | Step | Where | What |
 | --- | --- | --- |
-| 1 | Extension Management (page 2500) | Enable **Allow HttpClient Requests** for Bifrost Attachments. The shared **Bifröst Setup** page notifies the administrator when it is off — this app registers itself with Foundation's `App Registry ori` so that notification can name it and offer *Start setup wizard*. |
+| 1 | Extension Management (page 2500) | Nothing for Bifrost Attachments: it makes no HTTP requests itself and registers as an app that does not need them. The storage connector is a separate app. If it cannot reach the storage, an administrator may need to turn on **Allow HttpClient Requests** for the connector app. |
 | 2 | Business Central **File Accounts** | Register and configure the storage account in the Azure Blob Storage, Azure File Share or SharePoint connector app. That app owns the credentials. |
 | 3 | **Bifröst** → **Setup** in the menu bar (or **Related**) → **Bifrost Attachments Setup**, or **Bifröst Setup** → *Apps* → **Bifröst viðhengi** | Open `Attachments Setup ori` (page 10035135), the single place this module is configured. |
 | 4 | `Storage Conn. Part ori` on that page | Add one row per connection. |
@@ -270,7 +270,7 @@ object carries the mandatory ` ori` affix.
 | 10035137 | `Storage Card ori` | Edits one storage connection and tests it. |
 | 10035138 | `Storage Conn. Part ori` | List part embedded in the setup page showing the connections. |
 | 10035139 | `Storage Setup ori` | List of storage connections; reached from the setup page, not searchable. |
-| 10035140 | `Storage Setup Wizard ori` | Assisted setup: HTTP client permission, file account, finish. |
+| 10035140 | `Storage Setup Wizard ori` | Assisted setup: introduction, then the storage connections with the actions **Storage Setup Wizard** and **Bifrost Storage Setup**. It writes no connection. |
 
 ### Page extension
 
