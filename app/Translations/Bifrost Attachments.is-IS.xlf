@@ -3579,6 +3579,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Listar undirmöppur einnar möppu í geymslutengingu; notaðu skráalista til að sjá skrár í möppunni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Dir List Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1489800740 - Method 3375155882 - NamedType 2502768064" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An Attachments event listener failed without an error message.</source>
+          <target>Atburðahlustari viðhengja brást án villuskilaboða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Atburðahlustari viðhengja brást án villuskilaboða.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Event Reporter ori - Method Report - NamedType ListenerErrorLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 932189238 - NamedType 1361799667" size-unit="char" translate="yes" xml:space="preserve">
           <source>The storage path is invalid. Nothing was changed.</source>
           <target>Geymsluslóðin er ógild. Engu var breytt.</target>

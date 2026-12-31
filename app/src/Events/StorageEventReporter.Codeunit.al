@@ -23,14 +23,15 @@ codeunit 10035210 "Storage Event Reporter ori"
         Values: JsonObject;
 
     /// <summary>Reports one completed storage write; a negative size means it is unknown.</summary>
-    procedure FileArrived(StorageSetup: Record "Storage Setup ori"; Path: Text; Size: Integer)
+    /// <returns>The isolated listener error, or empty text when reporting succeeds.</returns>
+    procedure FileArrived(StorageSetup: Record "Storage Setup ori"; Path: Text; Size: Integer): Text
     var
         FileEvent: Codeunit "Storage File Event ori";
     begin
         EventType := EventType::"Storage File Arrived ori";
         MainRecord.GetTable(StorageSetup);
         FileEvent.BuildValues(Path, Size, Values);
-        Report();
+        exit(Report());
     end;
 
     /// <summary>Reports a final result only for an entry created by this app.</summary>
@@ -54,10 +55,14 @@ codeunit 10035210 "Storage Event Reporter ori"
         Report();
     end;
 
-    local procedure Report()
+    local procedure Report() EventError: Text
     var
         Events: Codeunit "Bifrost Events ori";
         Reporter: Codeunit "Storage Event Reporter ori";
+        ErrorCode: Text;
+        ErrorCallStack: Text;
+        Dimensions: Dictionary of [Text, Text];
+        ListenerErrorLbl: Label 'An Attachments event listener failed without an error message.', Comment = 'is-IS=Atburðahlustari viðhengja brást án villuskilaboða.';
         ListenerFailedLbl: Label 'An Attachments event listener failed.', Locked = true;
     begin
         if Database.IsInWriteTransaction() then begin
@@ -65,8 +70,19 @@ codeunit 10035210 "Storage Event Reporter ori"
             exit;
         end;
         Reporter.SetSnapshot(EventType, MainRecord, Values);
-        if not Reporter.Run() then
-            Session.LogMessage('ATT301', ListenerFailedLbl, Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'Category', 'Events');
+        ClearLastError();
+        if not Reporter.Run() then begin
+            // Capture the failed isolated run before any call can replace its error state.
+            EventError := GetLastErrorText();
+            ErrorCode := GetLastErrorCode();
+            ErrorCallStack := GetLastErrorCallStack();
+            if EventError = '' then
+                EventError := ListenerErrorLbl;
+            Dimensions.Add('Category', 'Events');
+            Dimensions.Add('errorCode', ErrorCode);
+            Dimensions.Add('errorCallStack', ErrorCallStack);
+            Session.LogMessage('ATT301', ListenerFailedLbl, Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, Dimensions);
+        end;
     end;
 
     /// <summary>Supplies the immutable snapshot for an isolated reporter run.</summary>

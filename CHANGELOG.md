@@ -11,6 +11,13 @@ Business Central release versioning (`major.minor.build.revision`).
 - Earlier versions could delete the stored file when posting purchase or sales invoices and credit memos, receiving and invoicing purchase orders, converting quotes, or renaming records. The app cannot recover files already deleted. Capture details are tracked separately in #349.
 - Internal field 12 `Attachment ID` and its index on table 10035135 are backfilled for existing links. Test codeunit 96231. No new product objects.
 
+## [Unreleased] — #346
+
+### Fixed
+- Moving a file that backs an attachment in external storage keeps the attachment at the new location even if a File Arrived listener fails. The successful linked move commits before listeners run, also saving any earlier work in the caller's transaction. A successful answer includes `eventError` when an isolated listener fails.
+- An unlinked move with no open write transaction now returns Success with `eventError` when a File Arrived listener fails. Inside the caller's write transaction, the listener error still reaches the caller. Unlinked moves add no commit.
+- Added mock regression tests in codeunit 96230; no new product objects.
+
 ## [Unreleased] — #342
 
 ### Fixed

@@ -364,7 +364,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                     '- ' + ExternalWriteRule());
             'Storage.File.Move':
                 exit('- The target must not exist: there is no overwrite option, and an existing target is refused with PreconditionFailed.' + Lf() +
-                    '- When the file backs Business Central attachments, their links are updated to the new path in the same transaction, before the connector moves the file; a connector error rolls the links back. The caller needs read and write permission on those attachments (PermissionDenied otherwise), and the target must lie inside the base path of every linked connection.' + Lf() +
+                    '- When the file backs Business Central attachments, their links are updated before the connector moves the file; a connector error rolls the links back. A successful move in external storage always commits before reporting File Arrived. This also saves everything else open in the caller''s transaction. A connector whose content shares the Business Central transaction keeps the caller''s transaction. The caller needs read and write permission on those attachments (PermissionDenied otherwise), and the target must lie inside the base path of every linked connection.' + Lf() +
                     '- A file that backs attachments is moved only with a connector that guarantees the source stays intact when a move fails; any other connector is refused with PreconditionFailed.' + Lf() +
                     '- A source that does not exist is answered RecordNotFound on `sourcePath`. ' + PathRules() + '' + Lf() +
                     '- ' + ExternalWriteRule());
