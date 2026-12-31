@@ -702,3 +702,30 @@ written by the current user with Created Storage File set, then the newest own r
 import with a still-existing storage connection. Import samples use the newest entry that the
 current user imported through this app. Missing read permissions or missing local examples return no
 sample.
+
+
+### Linked moves and listener failures (#346)
+
+A successful `Storage.File.Move` of a file backing an attachment in external storage commits the updated Bifröst link and native Document Attachment path before reporting File Arrived. This also saves everything else open in the caller's transaction, even when the caller requested Omit Commit. Unlinked moves make no additional commit. Connectors whose file content shares the Business Central transaction keep the caller's rollback ownership.
+
+When an isolated File Arrived listener fails, the move returns Success with optional `data.eventError`. A failed isolated run rolls back what **all** listeners of that event wrote; the event is not reported again. ATT301 records the error code and call stack, never the error text. Other storage writers keep their existing response shapes.
+
+`CommitBehavior::Ignore` prevents the protective commit: a subsequent listener error reaches the caller, rolls links back and produces no success answer, while the external file remains moved. `CommitBehavior::Error` raises at that commit after the external move; links roll back and the event is not reported. These restrictions cannot make the external move transactional. File Arrived remains asynchronous-only (`IsSyncAllowed = false`). A failed connector preserves the source and links; the linked-move interface permits an additional target copy after a failed copy-then-delete attempt.
+
+The #346 audit follows all nine direct File Arrived call sites plus Move, including indirect callers within this app. An external file survives a database rollback. For every writer that permits replacing an existing **unlinked** file, the previous external contents do not return after rollback; that is the existing #301 contract. Linked destinations remain protected.
+
+| Message type | Database work undone by a listener failure in the caller's transaction | Content reachable after rollback; conclusion |
+|---|---|---|
+| `Storage.File.Create` | Any uncommitted caller work | The request still contains the bytes; the external destination also remains. Existing behavior is recoverable; an overwritten unlinked file's old bytes do not return. |
+| `Storage.File.CreateFromStaging` | The staging Take and caller work | The staging row returns with its bytes, and the external destination remains. Recoverable; overwritten unlinked contents do not return. |
+| `Storage.File.Copy` | Caller work | The source remains, as does the external copy. Recoverable; Copy refuses an existing target. Its native-copy and read/create fallback are two direct report sites. |
+| `Storage.File.Move` | Unlinked: caller work. Linked external: the successful move commits before reporting; isolated listener writes roll back. | Linked source bytes have moved, so rolling its links back was the fault fixed here. Unlinked files remain reachable at the new path; no additional commit. With no open write transaction an unlinked move now returns Success with `eventError` on listener failure; inside the caller's write transaction the error still reaches the caller. Move refuses an existing target. CommitBehavior limits are described above. |
+| `Storage.Upload.Commit` | Session completion and chunk deletion | The open upload and chunks return, and the external destination remains. Recoverable; overwritten unlinked contents do not return. |
+| `Storage.Upload.CommitToDataExchange` with `keepFileInStorage: true` | Imported entry/link, session completion and chunk deletion, before processing | The upload and chunks return; the external destination remains. Recoverable; overwritten unlinked contents do not return. |
+| `Storage.Attachment.Offload` | Link creation, content clearing and native external path fields | Original attachment content returns in Business Central; the external destination remains. Recoverable; overwritten unlinked contents do not return. |
+| `Storage.Attachment.CreateFromStaging` | Staging Take, attachment creation, link creation and native path fields | Staged content returns; the external destination remains. Recoverable; overwritten unlinked contents do not return. |
+| `DataExchange.Definition.Export` with storage delivery | Caller work and any uncommitted export work | The definition remains available to export again; the delivered external file remains. Recoverable; overwritten unlinked contents do not return. |
+| `DataExchange.Export.Run` with storage delivery | Uncommitted export entry/fields/link and caller work | The source records remain available to export again; the external destination remains. Recoverable; overwritten unlinked contents do not return. |
+| `DataExchange.PaymentExport.Run` with storage delivery | Only work after commits made by the base payment export, including an uncommitted app link | The base export commits its own steps; its source/payment export data and the external file remain reachable. Existing partial-commit behavior, not a new linked-move fault; overwritten unlinked contents do not return. |
+
+File deletes report no File Arrived event. This audit found no additional fault within this app.

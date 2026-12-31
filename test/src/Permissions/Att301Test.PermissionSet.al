@@ -4,6 +4,7 @@ namespace Origo.Bifrost.Attachments.Test;
 permissionset 96298 "Att301 Test ori"
 {
     Assignable = true;
-    Permissions = table "Storage Event Receipt301 ori" = X,
+    Permissions = codeunit "Storage Move 346 Tests ori" = X,
+                  table "Storage Event Receipt301 ori" = X,
                   tabledata "Storage Event Receipt301 ori" = RIMD;
 }

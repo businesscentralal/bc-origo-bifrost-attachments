@@ -754,6 +754,9 @@ codeunit 10035193 "Storage Request Mgt ori"
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
         Reader: Codeunit "Storage Request Reader ori";
         BlockReason: Text;
+        EventError: Text;
+        WasLinked: Boolean;
+        DataObject: JsonObject;
     begin
         if not CheckTransferPaths(Argument, StorageSetup, SourcePath, TargetPath) then
             exit;
@@ -772,7 +775,8 @@ codeunit 10035193 "Storage Request Mgt ori"
         AttachmentMgt.CheckMovedPath(Argument, StorageSetup.Code, SourcePath, TargetPath);
         if Reader.RespondIfErrors(Argument) then
             exit;
-        if AttachmentMgt.IsStorageFileLinked(StorageSetup.Code, SourcePath) and
+        WasLinked := AttachmentMgt.IsStorageFileLinked(StorageSetup.Code, SourcePath);
+        if WasLinked and
            not SupportsLinkedMove(Connector)
         then begin
             Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, MoveRecoveryErr, 'sourcePath', SourcePath, MoveRecoveryLbl, MoveRecoveryNextStepLbl);
@@ -784,10 +788,19 @@ codeunit 10035193 "Storage Request Mgt ori"
             exit;
         // Database changes first; a raised connector error rolls them back with the message.
         // Do not catch that error and turn it into a successful transaction after changing links.
-        AttachmentMgt.UpdateMovedStorageFile(StorageSetup."Code", SourcePath, TargetPath);
+        if WasLinked then
+            AttachmentMgt.UpdateMovedStorageFile(StorageSetup."Code", SourcePath, TargetPath);
         Connector.MoveFile(StorageSetup, SourcePath, TargetPath);
-        EventReporter.FileArrived(StorageSetup, TargetPath, -1);
-        RespondTransfer(Argument, SourcePath, TargetPath);
+        // An external linked move is final: preserve both link representations before listeners run.
+        // This intentionally also saves earlier caller writes, including an Omit Commit caller.
+        if WasLinked and not WritesInTransaction(Connector) then
+            Commit();
+        EventError := EventReporter.FileArrived(StorageSetup, TargetPath, -1);
+        DataObject.Add('sourcePath', SourcePath);
+        DataObject.Add('targetPath', TargetPath);
+        if EventError <> '' then
+            DataObject.Add('eventError', EventError);
+        RespondSuccess(Argument, DataObject);
     end;
 
     /// <summary>Checks whether a file exists and responds with the result.</summary>
