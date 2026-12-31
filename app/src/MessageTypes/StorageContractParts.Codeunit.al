@@ -120,7 +120,11 @@ codeunit 10035183 "Storage Contract Parts ori"
         OmitInlineLbl: Label 'Omit includeFileContent or send false and retrieve the file through storage.', Locked = true;
         DataExchangeChangesLbl: Label 'Writes Data Exchange definitions, types, entries and parsed fields, and the business records of processed mappings, within the transaction of the call. A file written to storage is the last step; a later failure rolls the call back. With process true the import is committed before the mappings run.', Locked = true;
         DataExchangePreconditionsLbl: Label 'The caller holds BIFROST DataExch ori and the Business Central permissions of the tables the operation writes; supplied definitions and entries must exist and support the operation. A storageCode must name an enabled storage connection.', Locked = true;
-        PaymentChangesLbl: Label 'Runs the base-app payment export, which commits its own steps: the journal lines are marked Exported to Payment File and a credit transfer register keeps the file. The file is then written to storage; that write is not rolled back.', Locked = true;
+        PaymentChangesLbl: Label 'Runs the base-app payment export, which commits its own steps, also under Omit Commit: the journal lines are marked Exported to Payment File and a credit transfer register keeps the file. The file is then written to storage; that write is not rolled back.', Locked = true;
+        DefinitionCommitLbl: Label 'A codeunit on the definition that commits by itself cannot be rolled back.', Locked = true;
+        EntryProcessCommitLbl: Label 'A mapping codeunit that commits, such as the Business Central currency exchange rate mapping, commits here, also under Omit Commit; what it committed cannot be rolled back.', Locked = true;
+        LinkedCommitLbl: Label 'Commits, also under Omit Commit: with process true before the processing, and when an XML file becomes the default attachment of an incoming document.', Locked = true;
+        RecordCommitEffectLbl: Label 'Writes Business Central records only (upload session, chunks or document attachments); the external storage is not changed. Commits, also under Omit Commit, with process true before the processing, and when an XML file becomes the default attachment of an incoming document; otherwise it writes inside the caller''s transaction.', Locked = true;
         DataExchangeTypeParamLbl: Label 'Optional Data Exchange Type code for IncomingDocument. The type must already exist.', Locked = true;
         ProcessParamLbl: Label 'When true, run CreateDocumentWithDataExchange after the incoming document is created. Default false. The upload still succeeds when processing reports errors.', Locked = true;
         VendorNoParamLbl: Label 'Optional vendor number for a new incoming document.', Locked = true;
@@ -1644,10 +1648,11 @@ codeunit 10035183 "Storage Contract Parts ori"
         end;
         if MessageType = 'Storage.Attachment.CreateFromStaging' then begin
             Effect.Add('effect', 'write');
-            Effect.Add('changes', 'Creates one attachment row (and a new incoming document when none is named), its storage link, writes one file to the storage connection and deletes the consumed Foundation staging row. On any failure everything rolls back and the staging row is kept.');
+            Effect.Add('changes', 'Creates one attachment row (and a new incoming document when none is named), its storage link, writes one file to the storage connection and deletes the consumed Foundation staging row. A failure rolls everything back and the staging row is kept. Exception: an XML file that becomes the default attachment of an incoming document makes Business Central commit, also under Omit Commit; a later failure then does not bring back the consumed staging row or remove a new incoming document.');
             Effect.Add('idempotent', false);
             Effect.Add('permissionSet', 'BIFROST Attach ori');
             Effect.Add('preconditions', 'The storage connection is enabled, the staging row belongs to the caller in this company and has content, the target record exists, and the destination is new or overwrite is true and it backs no attachment.');
+            Effect.Add('commits', true);
             exit;
         end;
         if MessageType = 'Storage.File.CreateFromStaging' then begin
@@ -1670,15 +1675,24 @@ codeunit 10035183 "Storage Contract Parts ori"
             MessageType = 'DataExchange.Export.Run':
                 begin
                     Effect.Add('effect', 'write');
-                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + DataExchangeExportIrreversibleLbl);
+                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + DataExchangeExportIrreversibleLbl + ' ' + DefinitionCommitLbl);
                 end;
             MessageType = 'Storage.Upload.CommitToDataExchange':
                 begin
                     Effect.Add('effect', 'write');
-                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + DataExchangeUploadIrreversibleLbl);
+                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + DataExchangeUploadIrreversibleLbl + ' ' + DefinitionCommitLbl);
                 end;
-            MessageType in ['DataExchange.Type.Set', 'DataExchange.Import.Run',
-                'DataExchange.Entry.Process', 'DataExchange.Entry.Delete', 'DataExchange.Definition.Import']:
+            MessageType = 'DataExchange.Import.Run':
+                begin
+                    Effect.Add('effect', 'write');
+                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + DefinitionCommitLbl);
+                end;
+            MessageType = 'DataExchange.Entry.Process':
+                begin
+                    Effect.Add('effect', 'write');
+                    Effect.Add('changes', DataExchangeChangesLbl + ' ' + EntryProcessCommitLbl);
+                end;
+            MessageType in ['DataExchange.Type.Set', 'DataExchange.Entry.Delete', 'DataExchange.Definition.Import']:
                 begin
                     Effect.Add('effect', 'write');
                     Effect.Add('changes', DataExchangeChangesLbl);
@@ -1718,7 +1732,12 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Effect.Add('effect', 'write');
                     Effect.Add('changes', 'Writes to the external storage. The external write happens outside the Business Central transaction and is not rolled back with it.');
                 end;
-            MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Attachment.CreateForRecord', 'Storage.Upload.Begin', 'Storage.Upload.Append', 'Storage.Upload.Abort', 'Storage.Upload.CommitToRecord']:
+            MessageType = 'Storage.Upload.CommitToRecord':
+                begin
+                    Effect.Add('effect', 'write');
+                    Effect.Add('changes', RecordCommitEffectLbl);
+                end;
+            MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Attachment.CreateForRecord', 'Storage.Upload.Begin', 'Storage.Upload.Append', 'Storage.Upload.Abort']:
                 begin
                     Effect.Add('effect', 'write');
                     Effect.Add('changes', 'Writes Business Central records only (upload session, chunks or document attachments) inside the caller''s transaction; the external storage is not changed.');
@@ -1744,6 +1763,8 @@ codeunit 10035183 "Storage Contract Parts ori"
         end;
         if MessageType in ['Storage.Attachment.CreateForRecord', 'Storage.Attachment.CreateLinked'] then
             Effect.Replace('changes', LinkedSourceEffectLbl);
+        if MessageType = 'Storage.Attachment.CreateLinked' then
+            Effect.Replace('changes', LinkedSourceEffectLbl + ' ' + LinkedCommitLbl);
         Effect.Add('idempotent', MessageType in ['Storage.Account.List', 'Storage.File.List', 'Storage.File.Get', 'Storage.File.Exists', 'Storage.Directory.List', 'Storage.Directory.Exists', 'Storage.Upload.Status', 'DataExchange.Definition.List', 'DataExchange.Definition.Get', 'DataExchange.Type.List', 'DataExchange.Entry.List', 'DataExchange.Entry.Get']);
         // The Data Exchange tables are granted by BIFROST DataExch ori only; BIFROST Attach ori does not include them.
         if IsDataExchangeType(MessageType) or (MessageType = 'Storage.Upload.CommitToDataExchange') then
@@ -1757,6 +1778,9 @@ codeunit 10035183 "Storage Contract Parts ori"
                 Effect.Add('preconditions', RecordUploadPreconditionsLbl)
             else
                 Effect.Add('preconditions', 'The storage connection exists, is enabled and permits the requested operation.');
+        // True only for the types that can commit under Omit Commit, in this app's code or in Business Central's; false is not written (#345).
+        if MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord', 'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process'] then
+            Effect.Add('commits', true);
     end;
 
     /// <summary>Builds related message types for one message type.</summary>

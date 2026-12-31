@@ -4,6 +4,14 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #345
+
+### Added
+- The effect chapter of `Storage.Attachment.CreateLinked`, `Storage.Upload.CommitToRecord`, `Storage.Attachment.CreateFromStaging`, `DataExchange.PaymentExport.Run` and `DataExchange.Entry.Process` has `commits: true`: the type can commit even when it is called with Omit Commit. Orchestrator will refuse these five in a commit group (orchestrator#632), also for calls that would not have committed. No other type has the key, and no behaviour changes.
+
+### Changed
+- Effect texts (English) of those five types say when they commit; `DataExchange.Export.Run`, `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
+
 ## [Unreleased] — #301
 
 ### Added
