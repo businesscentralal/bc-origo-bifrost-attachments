@@ -11,7 +11,7 @@ codeunit 96222 "Storage Event Rights301 ori"
     TestPermissions = Restrictive;
     RequiredTestIsolation = Function;
 
-    /// <summary>Issue 342 AC2: the Attachments capability can read a partial progress sample.</summary>
+    /// <summary>Issue 342 AC2: the Data Exchange capability can read a partial progress sample.</summary>
     [Test]
     procedure AC02_RestrictedImportProgressSample()
     var
@@ -39,7 +39,7 @@ codeunit 96222 "Storage Event Rights301 ori"
         Mapping."Data Exch. Line Def Code" := 'XOTHER';
         Mapping.Insert();
         ImportMgt.RecordCompletedLine(Entry."Entry No.", 'LINES');
-        LowerPermissions.SetExactPermissionSet('BIFROST Attach ori');
+        LowerPermissions.SetExactPermissionSet('BIFROST DataExch ori');
         LowerPermissions.AddPermissionSet('Att321 Reader ori');
         ImportEvent := "Bifrost Event Type ori"::"DataExch Import Finished ori";
         LibraryAssert.IsTrue(ImportEvent.GetSample('', Snapshot, Values), 'Restricted sample is readable.');
