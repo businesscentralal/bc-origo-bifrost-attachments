@@ -136,6 +136,65 @@ codeunit 96265 "Storage Contract Tests ori"
     end;
 
     [Test]
+    procedure Issue345_CommitsKey_OnlyOnTypesThatCommit_AllLanguages()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        EffectToken: JsonToken;
+        ValueToken: JsonToken;
+        Ordinals: List of [Integer];
+        Committing: List of [Text];
+        Declared: List of [Text];
+        Ordinal: Integer;
+        LanguageId: Integer;
+        LanguageIds: List of [Integer];
+        SavedLanguageId: Integer;
+        Name: Text;
+        Json: Text;
+        Offenders: Text;
+    begin
+        // [SCENARIO] #345 AC2: the published contract carries commits true, a JSON Boolean, on the write types that can commit under Omit Commit, and no commits key on any other type, in 1033 and 1039.
+        Committing.AddRange('Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord', 'Storage.Attachment.CreateFromStaging',
+            'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process', 'DataExchange.Export.Run', 'Storage.File.Move');
+        // Every type the app declares, over its whole ID range: AppOrdinals() stops at 10035173.
+        foreach Ordinal in Enum::"Message Type ori".Ordinals() do
+            if (Ordinal >= 10035135) and (Ordinal <= 10035234) then
+                Ordinals.Add(Ordinal);
+        LibraryAssert.AreEqual(44, Ordinals.Count(), 'Bifröst Attachments declares 44 message types.');
+        SavedLanguageId := GlobalLanguage();
+        LanguageIds.Add(1033);
+        LanguageIds.Add(1039);
+        foreach LanguageId in LanguageIds do begin
+            GlobalLanguage(LanguageId);
+            Clear(Declared);
+            foreach Ordinal in Ordinals do begin
+                Name := TypeName(Ordinal);
+                Clear(Contract);
+                ContractMgt.GetContract(Enum::"Message Type ori".FromInteger(Ordinal), Contract);
+                Contract.Get('effect', EffectToken);
+                if EffectToken.AsObject().Get('commits', ValueToken) then begin
+                    Declared.Add(Name);
+                    EffectToken.AsObject().WriteTo(Json);
+                    if not Json.Contains('"commits":true') then
+                        Offenders += Name + '|commits is not the Boolean true ';
+                    if ReadText(EffectToken.AsObject(), 'effect') <> 'write' then
+                        Offenders += Name + '|commits on a type that is not write ';
+                    if not ReadText(EffectToken.AsObject(), 'changes').Contains('under Omit Commit') then
+                        Offenders += Name + '|effect text does not say that it commits under Omit Commit ';
+                end;
+            end;
+            foreach Name in Committing do
+                if not Declared.Contains(Name) then
+                    Offenders += Name + '|commits is missing ';
+            foreach Name in Declared do
+                if not Committing.Contains(Name) then
+                    Offenders += Name + '|unexpected commits ';
+        end;
+        GlobalLanguage(SavedLanguageId);
+        LibraryAssert.AreEqual('', Offenders, 'Commits key: ' + Offenders);
+    end;
+
+    [Test]
     procedure EveryType_ResponseFieldsAreDescribed()
     var
         Contract: Interface "Msg Contract ori";
