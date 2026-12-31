@@ -1,6 +1,7 @@
 param([string] $ProjectPath = (Split-Path -Parent $PSScriptRoot))
 
 $ErrorActionPreference = 'Stop'
+& (Join-Path $ProjectPath 'tools/Test-TestIsolation.ps1')
 $failures = [Collections.Generic.List[string]]::new()
 
 function Require([bool] $Condition, [string] $Message) {

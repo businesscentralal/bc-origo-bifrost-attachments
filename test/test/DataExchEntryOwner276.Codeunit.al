@@ -77,7 +77,6 @@ codeunit 96291 "DataExch Entry Owner276 ori"
     procedure AC1_OtherCaller_IncomingEntry_RecordNotFoundBeforeGuard()
     var
         DataExch: Record "Data Exch.";
-        IncomingDocument: Record "Incoming Document";
         CallerSeam: Codeunit "DataExch Caller Seam276 ori";
         Request: JsonObject;
         DefCode: Code[20];
@@ -88,7 +87,7 @@ codeunit 96291 "DataExch Entry Owner276 ori"
         DefCode := Fixture.CreateImportDefinition(0);
         EntryNo := ImportEntry(DefCode);
         DataExch.Get(EntryNo);
-        DataExch."Incoming Entry No." := IncomingDocument.CreateIncomingDocument('DXO276 incoming', '');
+        DataExch."Incoming Entry No." := Fixture.CreateIncomingDocument('DXO276 incoming');
         DataExch.Modify();
         Request.Add('entryNo', EntryNo);
         CallerSeam.SetCaller(CreateGuid());
