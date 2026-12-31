@@ -17,6 +17,7 @@ codeunit 96221 "Storage Event Listener301 ori"
         LastValues: JsonObject;
         Fail: Boolean;
         Durable: Boolean;
+        FailProcessed: Boolean;
 
     /// <summary>Starts one independent observation.</summary>
     procedure Reset()
@@ -26,6 +27,7 @@ codeunit 96221 "Storage Event Listener301 ori"
         Failures := 0;
         Fail := false;
         Durable := false;
+        FailProcessed := false;
         Clear(LastValues);
     end;
 
@@ -75,11 +77,18 @@ codeunit 96221 "Storage Event Listener301 ori"
         Durable := true;
     end;
 
+    /// <summary>Fails only after transactional listener work for Processed, allowing Failed to be reported.</summary>
+    procedure SetProcessedFailure()
+    begin
+        FailProcessed := true;
+    end;
+
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Bifrost Events ori", 'OnBifrostEvent', '', false, false)]
     local procedure OnEvent(EventType: Enum "Bifrost Event Type ori"; MainRecord: RecordRef; Values: JsonObject; var Handled: Boolean)
     var
         Receipt: Record "Storage Event Receipt301 ori";
         ListenerFailedErr: Label 'X301 listener failure with a private marker.', Locked = true;
+        Result: JsonToken;
     begin
         if not (EventType in [EventType::"Storage File Arrived ori", EventType::"DataExch Import Finished ori"]) then
             exit;
@@ -97,6 +106,11 @@ codeunit 96221 "Storage Event Listener301 ori"
         end;
         if Durable then
             Receipt.Insert();
+        if FailProcessed and Values.Get('result', Result) then
+            if Result.AsValue().AsText() = 'Processed' then begin
+                Failures += 1;
+                Error(ListenerFailedErr);
+            end;
         LastValues := Values.Clone().AsObject();
         Handled := true;
     end;

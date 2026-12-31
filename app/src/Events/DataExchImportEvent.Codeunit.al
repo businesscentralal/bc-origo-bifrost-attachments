@@ -27,7 +27,7 @@ codeunit 10035212 "DataExch Import Event ori" implements "Bifrost Event ori"
     var
         DefinitionLbl: Label 'Data exchange definition code.', Comment = 'is-IS=Kóði gagnaskiptaskilgreiningar.';
         LinesLbl: Label 'Number of imported lines.', Comment = 'is-IS=Fjöldi innfluttra lína.';
-        ResultLbl: Label 'Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains. If DataExchange.Entry.Process fails, its caller gets the error and there is no event. Imports by Business Central itself, also of incoming documents, give no event.', Comment = 'is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. Ef DataExchange.Entry.Process mistekst fær sá sem kallaði villuna og enginn atburður verður til. Innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kallar ekki fram atburð.';
+        ResultLbl: Label 'Imported: processing was not requested. Processed: no mapped line remains. PartlyProcessed: a mapped line completed and others remain. Failed: mapping failed or could not start; the entry remains. DataExchange.Entry.Process reports Failed after a started mapping rolls back, except with Omit Commit or an open write transaction. Refusals before mapping and imports by Business Central itself, also of incoming documents, give no event.', Comment = 'is-IS=Imported: ekki var óskað eftir vinnslu. Processed: engin vörpuð lína er eftir. PartlyProcessed: vörpuð lína hefur verið unnin en aðrar eru eftir. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. DataExchange.Entry.Process tilkynnir Failed eftir að hafin vörpun er afturkölluð, nema með Omit Commit eða opinni skriffærslu. Höfnun áður en vörpun hefst og innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kalla ekki fram atburð.';
         ErrorLbl: Label 'Only for Failed: which entry failed and the error code, or why the mapping could not start. Never holds values from the file.', Comment = 'is-IS=Aðeins fyrir Failed: hvaða færsla mistókst og villukóðinn, eða hvers vegna vörpunin gat ekki hafist. Inniheldur aldrei gildi úr skránni.';
     begin
         AddDefinition(Definitions, 'definition', 'text', DefinitionLbl);
@@ -54,7 +54,10 @@ codeunit 10035212 "DataExch Import Event ori" implements "Bifrost Event ori"
         EntryLink: Record "DataExch Entry Link ori";
         DataExch: Record "Data Exch.";
         DataExchField: Record "Data Exch. Field";
+        CompletedLine: Record "DataExch Entry Line ori";
+        Mapping: Record "Data Exch. Mapping";
         ImportMgt: Codeunit "DataExch Import Mgt ori";
+        Remaining: List of [Code[20]];
         Result: Text;
     begin
         if not (EntryLink.ReadPermission() and DataExch.ReadPermission() and DataExchField.ReadPermission()) then
@@ -71,7 +74,16 @@ codeunit 10035212 "DataExch Import Event ori" implements "Bifrost Event ori"
         MainRecord.GetTable(DataExch);
         Result := 'Imported';
         if EntryLink.Processed then
-            Result := 'Processed';
+            Result := 'Processed'
+        else begin
+            if not (CompletedLine.ReadPermission() and Mapping.ReadPermission()) then
+                exit(false);
+            if ImportMgt.FindRemainingLines(DataExch."Entry No.", DataExch."Data Exch. Def Code", Remaining) then
+                if Remaining.Count() = 0 then
+                    Result := 'Processed'
+                else
+                    Result := 'PartlyProcessed';
+        end;
         Clear(Values);
         Values.Add('definition', DataExch."Data Exch. Def Code");
         Values.Add('lines', ImportMgt.LineCount(DataExch."Entry No."));

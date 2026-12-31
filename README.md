@@ -683,15 +683,17 @@ telemetry.
 
 Data Exchange Import Finished uses `Data Exch.` as its main record; for example filter `Data Exch.
 Def Code` to `CSVIMPORT`. Its values are `definition`, `lines`, `result` and `error`. Imported means
-processing was not requested. Processed means the requested mapping finished; other line definitions
-can still be unprocessed. Failed means the mapping failed and its changes rolled back, or could not
+processing was not requested. Processed means no mapped line remains. PartlyProcessed means a mapped line completed and other
+mapped lines remain. Failed means the mapping failed and its changes rolled back, or could not
 start; the imported entry remains. When the mapping fails, `error` names the definition, the entry
 and the platform error code, never the error text or values from the file. When the mapping cannot
 start, `error` tells why, with the definition, line, table or codeunit.
 
 Import and processing in one call produce one final import event. Successfully processing an
-existing app-created entry produces another Processed event, including a selected line mapping. A
-failure in DataExchange.Entry.Process keeps its existing error response and reports no event. A
+existing app-created entry produces another Processed or PartlyProcessed event. A failure after
+mapping starts in DataExchange.Entry.Process reports Failed after rollback and preserves the error
+answer. With Omit Commit or an open write transaction, the caller owns rollback and no Failed
+event survives. A refusal before mapping starts reports no event. A
 refused import before an entry exists, and Business Central's own imports or incoming-document
 imports, report no import event.
 
