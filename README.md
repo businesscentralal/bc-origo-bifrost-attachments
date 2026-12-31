@@ -92,7 +92,9 @@ For uploads destined for a record, omit `storageCode` in `Storage.Upload.Begin` 
    one attachment preserves the file while another document or incoming-document attachment uses it,
    including through another connection to the same account. The last link deletes the file only if
    Bifröst created it; pre-existing files are preserved. CreateLinked and CreateForRecord continue to
-   refuse files already linked to an attachment.
+   refuse files already linked to an attachment. Automatic link updates also work for Business Central
+   users without storage rights. If such a user deletes the last attachment, the file stays in storage
+   and the app logs why. Moving, fetching and deleting files directly still require storage rights.
 6. **Link and create.** `Storage.Attachment.CreateLinked` registers an existing storage file as an
    attachment; `Storage.Attachment.CreateForRecord` creates an attachment on a record directly from
    supplied content.

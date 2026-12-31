@@ -324,7 +324,7 @@ codeunit 96217 "Storage Native Fields Tests"
         CopyAttachment.Insert(true);
         CopyId := CopyAttachment.SystemId;
         LibraryAssert.AreNotEqual(AttachmentId, CopyId, 'Insert stores a new row.');
-        LibraryAssert.IsFalse(Link.Get(Database::"Document Attachment", CopyId), 'Insert must not create a Bifrost link.');
+        LibraryAssert.IsTrue(Link.Get(Database::"Document Attachment", CopyId), 'A BC copy must receive its own Bifrost link.');
         LibraryAssert.IsFalse(StoredInternally(CopyId), 'Insert must not persist Stored Internally.');
         LibraryAssert.IsTrue(StoredExternally(CopyId), 'Stored Externally is copied.');
         LibraryAssert.AreEqual(ExpectedPath, NativePath(CopyId), 'The external path is copied.');

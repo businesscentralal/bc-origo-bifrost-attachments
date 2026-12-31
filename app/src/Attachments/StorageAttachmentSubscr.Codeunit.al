@@ -16,6 +16,8 @@ using System.Utilities;
 codeunit 10035137 "Storage Attachment Subscr ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     [EventSubscriber(ObjectType::Table, Database::"Incoming Document Attachment", 'OnGetBinaryContent', '', false, false)]
     local procedure ServeIncomingDocumentContent(var Sender: Record "Incoming Document Attachment"; var TempBlob: Codeunit "Temp Blob"; IncomingDocumentEntryNo: Integer)
@@ -117,14 +119,17 @@ codeunit 10035137 "Storage Attachment Subscr ori"
     internal procedure AllowOffloadedCopy(var DocumentAttachment: Record "Document Attachment"; var IsHandled: Boolean)
     var
         SourceLink: Record "Storage Attachment Link ori";
+        HasCandidates: Boolean;
     begin
         if DocumentAttachment.IsTemporary() or DocumentAttachment."Document Reference ID".HasValue() then
             exit;
-        if FindCopySource(DocumentAttachment, SourceLink) then
+        if ResolveCopySource(DocumentAttachment, SourceLink, HasCandidates) or HasCandidates then
             IsHandled := true;
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnAfterInsertEvent', '', false, false)]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'RI')]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Setup ori", 'R')]
     local procedure LinkOffloadedCopy(var Rec: Record "Document Attachment"; RunTrigger: Boolean)
     var
         SourceLink: Record "Storage Attachment Link ori";
@@ -141,7 +146,8 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         CopyLink."Record System Id" := Rec.SystemId;
         Clear(CopyLink.SystemId);
         CopyLink.Insert(true);
-        AttachmentMgt.SetNativeExternalStorageFields(Rec.SystemId, CopyLink."Storage Code", CopyLink."Storage Path");
+        if NativeExternalPath(Rec) = '' then
+            AttachmentMgt.SetNativeExternalStorageFields(Rec.SystemId, CopyLink."Storage Code", CopyLink."Storage Path");
     end;
 
     /// <summary>Identifies an offloaded BC copy without guessing between different stored files.</summary>
@@ -149,6 +155,15 @@ codeunit 10035137 "Storage Attachment Subscr ori"
     /// <param name="SourceLink">The unambiguous source storage link.</param>
     /// <returns>True when matching links identify the same file and size.</returns>
     internal procedure FindCopySource(Attachment: Record "Document Attachment"; var SourceLink: Record "Storage Attachment Link ori"): Boolean
+    var
+        HasCandidates: Boolean;
+    begin
+        exit(ResolveCopySource(Attachment, SourceLink, HasCandidates));
+    end;
+
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'RM')]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Setup ori", 'R')]
+    local procedure ResolveCopySource(Attachment: Record "Document Attachment"; var SourceLink: Record "Storage Attachment Link ori"; var HasCandidates: Boolean): Boolean
     var
         Candidate: Record "Storage Attachment Link ori";
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
@@ -167,7 +182,10 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         Candidate.SetLoadFields("File Name", "Content Size", "Storage Code", "Storage Path", "Created Storage File", "Offloaded At", "Offloaded By");
         if Candidate.FindSet() then
             repeat
-                if (Candidate."Record System Id" <> Attachment.SystemId) and (Candidate."File Name" = FileName) then
+                if (Candidate."Record System Id" <> Attachment.SystemId) and (Candidate."File Name" = FileName) and
+                   CandidateMatchesNativePath(Attachment, Candidate)
+                then begin
+                    HasCandidates := true;
                     if not Found then begin
                         SourceLink := Candidate;
                         Found := true;
@@ -176,17 +194,57 @@ codeunit 10035137 "Storage Attachment Subscr ori"
                            not AttachmentMgt.LinkMatches(Candidate, SourceLink."Storage Code", SourceLink."Storage Path", false)
                         then
                             Ambiguous := true;
+                end;
             until Candidate.Next() = 0;
         if Ambiguous then begin
             // Insert(false) can bypass the content check. Keep every possible source file in
             // that case too, even if BC subsequently deletes the original attachments.
-            Candidate.ModifyAll("Created Storage File", false);
+            Candidate.FindSet(true);
+            repeat
+                if (Candidate."Record System Id" <> Attachment.SystemId) and (Candidate."File Name" = FileName) and
+                   CandidateMatchesNativePath(Attachment, Candidate)
+                then begin
+                    Candidate."Created Storage File" := false;
+                    Candidate.Modify(false);
+                end;
+            until Candidate.Next() = 0;
             Session.LogMessage('BFA-COPY-348', 'Ambiguous offloaded attachment copy; stored files preserved without selecting a source.', Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'attachmentId', Format(Attachment.ID, 0, 9));
             exit(false);
         end;
         exit(Found);
     end;
 
+    local procedure NativeExternalPath(Attachment: Record "Document Attachment"): Text
+    var
+        AttachmentRef: RecordRef;
+    begin
+        AttachmentRef.GetTable(Attachment);
+        if AttachmentRef.FieldExist(8752) then
+            exit(Format(AttachmentRef.Field(8752).Value));
+        exit('');
+    end;
+
+    local procedure CandidateMatchesNativePath(Attachment: Record "Document Attachment"; Candidate: Record "Storage Attachment Link ori"): Boolean
+    var
+        Setup: Record "Storage Setup ori";
+        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
+        ExternalPath: Text;
+        StorageCode: Code[20];
+        ColonAt: Integer;
+    begin
+        ExternalPath := NativeExternalPath(Attachment);
+        if ExternalPath = '' then
+            exit(true);
+        ColonAt := StrPos(ExternalPath, ':');
+        if ColonAt <= 1 then
+            exit(false);
+        StorageCode := CopyStr(CopyStr(ExternalPath, 1, ColonAt - 1), 1, MaxStrLen(StorageCode));
+        if not Setup.Get(StorageCode) then
+            exit(false);
+        exit(AttachmentMgt.LinkMatches(Candidate, StorageCode, CopyStr(ExternalPath, ColonAt + 1), false));
+    end;
+
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'R')]
     local procedure RestorePersistedStoredInternally(var Rec: Record "Document Attachment")
     var
         Link: Record "Storage Attachment Link ori";
@@ -269,6 +327,7 @@ codeunit 10035137 "Storage Attachment Subscr ori"
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnBeforeHasContent', '', false, false)]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'R')]
     local procedure ReportOffloadedDocumentAttachmentHasContent(var DocumentAttachment: Record "Document Attachment"; var AttachmentIsAvailable: Boolean; var IsHandled: Boolean)
     var
         Link: Record "Storage Attachment Link ori";
@@ -288,21 +347,26 @@ codeunit 10035137 "Storage Attachment Subscr ori"
 
     [EventSubscriber(ObjectType::Table, Database::"Incoming Document Attachment", 'OnAfterDeleteEvent', '', false, false)]
     local procedure CleanupIncomingDocumentAttachment(var Rec: Record "Incoming Document Attachment"; RunTrigger: Boolean)
+    var
+        Link: Record "Storage Attachment Link ori";
     begin
         if Rec.IsTemporary() then
             exit;
-        RemoveLink(Database::"Incoming Document Attachment", Rec.SystemId);
+        RemoveLink(Database::"Incoming Document Attachment", Rec.SystemId, Link.WritePermission());
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnAfterDeleteEvent', '', false, false)]
     local procedure CleanupDocumentAttachment(var Rec: Record "Document Attachment"; RunTrigger: Boolean)
+    var
+        Link: Record "Storage Attachment Link ori";
     begin
         if Rec.IsTemporary() then
             exit;
-        RemoveLink(Database::"Document Attachment", Rec.SystemId);
+        RemoveLink(Database::"Document Attachment", Rec.SystemId, Link.WritePermission());
         RemoveCaptureMeta(Rec.SystemId);
     end;
 
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attach. Meta ori", 'RD')]
     local procedure RemoveCaptureMeta(RecSystemId: Guid)
     var
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
@@ -310,7 +374,9 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         AttachmentMgt.DeleteCaptureMeta(RecSystemId);
     end;
 
-    local procedure RemoveLink(TableId: Integer; RecSystemId: Guid)
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'RD')]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Setup ori", 'R')]
+    local procedure RemoveLink(TableId: Integer; RecSystemId: Guid; CanDeleteRemote: Boolean)
     var
         Link: Record "Storage Attachment Link ori";
         StorageSetup: Record "Storage Setup ori";
@@ -327,6 +393,10 @@ codeunit 10035137 "Storage Attachment Subscr ori"
             exit;
         if AttachmentMgt.IsStorageFileLinked(Link."Storage Code", Link."Storage Path") then
             exit;
+        if not CanDeleteRemote then begin
+            Session.LogMessage('BFA-RIGHTS-348', 'Attachment link removed; storage file retained because the user has no storage rights.', Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'tableId', Format(TableId, 0, 9));
+            exit;
+        end;
         if AttachmentMgt.RemoteWritesInTransaction(Link."Storage Code") then
             AttachmentMgt.DeleteRemote(Link."Storage Code", Link."Storage Path")
         else

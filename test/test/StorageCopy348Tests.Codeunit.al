@@ -12,10 +12,10 @@ using Origo.Bifrost.Attachments;
 using System.Utilities;
 
 /// <summary>Regression tests for #348: BC copies keep independent links to offloaded content.</summary>
-codeunit 96231 "Storage Copy 348 Tests ori"
+codeunit 96232 "Storage Copy 348 Tests ori"
 {
     Subtype = Test;
-    TestPermissions = Disabled;
+    TestPermissions = Restrictive;
     RequiredTestIsolation = Function;
 
     var
@@ -38,6 +38,42 @@ codeunit 96231 "Storage Copy 348 Tests ori"
     procedure PurchaseInvoice_External()
     begin
         PurchasePosting(false, false, false, false);
+    end;
+
+    [Test]
+    procedure PurchaseInvoice_NoStorageRights_Mock()
+    begin
+        PurchaseWithoutStorageRights(true);
+    end;
+
+    [Test]
+    procedure PurchaseInvoice_NoStorageRights_External()
+    begin
+        PurchaseWithoutStorageRights(false);
+    end;
+
+    [Test]
+    procedure NativeCopyDelete_NoStorageRights_Mock()
+    begin
+        NativeCopyDeleteWithoutStorageRights(true);
+    end;
+
+    [Test]
+    procedure NativeCopyDelete_NoStorageRights_External()
+    begin
+        NativeCopyDeleteWithoutStorageRights(false);
+    end;
+
+    [Test]
+    procedure IncomingDelete_NoStorageRights_Mock()
+    begin
+        IncomingDeleteWithoutStorageRights(true);
+    end;
+
+    [Test]
+    procedure IncomingDelete_NoStorageRights_External()
+    begin
+        IncomingDeleteWithoutStorageRights(false);
     end;
 
     [Test]
@@ -71,35 +107,30 @@ codeunit 96231 "Storage Copy 348 Tests ori"
     end;
 
     [Test]
-    [HandlerFunctions('ConfirmYes,IgnoreMessage')]
     procedure SalesQuote_ToOrder()
     begin
         SalesConversion(false, false);
     end;
 
     [Test]
-    [HandlerFunctions('ConfirmYes,IgnoreMessage')]
     procedure SalesQuote_ToInvoice()
     begin
         SalesConversion(true, false);
     end;
 
     [Test]
-    [HandlerFunctions('ConfirmYes,IgnoreMessage')]
     procedure SalesBlanketOrder_ToOrder()
     begin
         SalesConversion(false, true);
     end;
 
     [Test]
-    [HandlerFunctions('ConfirmYes,IgnoreMessage')]
     procedure PurchaseQuote_ToOrder()
     begin
         PurchaseConversion(false);
     end;
 
     [Test]
-    [HandlerFunctions('ConfirmYes,IgnoreMessage')]
     procedure PurchaseBlanketOrder_ToOrder()
     begin
         PurchaseConversion(true);
@@ -248,11 +279,15 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         Link: Record "Storage Attachment Link ori";
         OtherLink: Record "Storage Attachment Link ori";
         Subscriber: Codeunit "Storage Attachment Subscr ori";
+        AttachmentRef: RecordRef;
+        Path: Text;
+        Handled: Boolean;
     begin
         Initialize(false);
         CreateCustomerAttachment(Customer, Attachment);
         Offload(Attachment);
         Link.Get(Database::"Document Attachment", Attachment.SystemId);
+        Path := Link."Storage Path";
         Assert.AreEqual(Attachment.ID, Link."Attachment ID", 'New links index the attachment ID.');
         Link."Attachment ID" := 0;
         Link.Modify();
@@ -271,9 +306,54 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         OtherLink."Storage Path" := 'Xambiguous.txt';
         Clear(OtherLink.SystemId);
         OtherLink.Insert(false);
+        AttachmentRef.GetTable(CopyAttachment);
+        if AttachmentRef.FieldExist(8752) then
+            Assert.IsTrue(Subscriber.FindCopySource(CopyAttachment, OtherLink), 'The native path selects the matching file before ambiguity is considered.');
+        AttachmentRef.GetTable(CopyAttachment);
+        if AttachmentRef.FieldExist(8752) then begin
+            AttachmentRef.Field(8752).Value := '';
+            AttachmentRef.SetTable(CopyAttachment);
+        end;
         Assert.IsFalse(Subscriber.FindCopySource(CopyAttachment, OtherLink), 'Different stored files with the same ID and name are ambiguous.');
+        Subscriber.AllowOffloadedCopy(CopyAttachment, Handled);
+        Assert.IsTrue(Handled, 'An ambiguous offloaded copy still passes the content check.');
+        CopyAttachment.Insert(true);
+        Assert.IsFalse(OtherLink.Get(Database::"Document Attachment", CopyAttachment.SystemId), 'An ambiguous copy is inserted without a guessed link.');
         Link.Get(Database::"Document Attachment", Attachment.SystemId);
         Assert.IsFalse(Link."Created Storage File", 'Ambiguity must preserve source files.');
+        CopyAttachment.Delete(true);
+        Attachment.Delete(true);
+        Assert.IsTrue(FileExists(Path), 'Ambiguity preserves storage when BC subsequently deletes the source.');
+        AttachmentMgt.DeleteRemote(StorageCode, Path);
+    end;
+
+    [Test]
+    procedure AttachmentID_OrphanAndRepeatedBackfill()
+    var
+        Customer: Record Customer;
+        Attachment: Record "Document Attachment";
+        Link: Record "Storage Attachment Link ori";
+        Orphan: Record "Storage Attachment Link ori";
+    begin
+        Initialize(true);
+        CreateCustomerAttachment(Customer, Attachment);
+        Offload(Attachment);
+        Link.Get(Database::"Document Attachment", Attachment.SystemId);
+        Orphan := Link;
+        Orphan."Record System Id" := CreateGuid();
+        Orphan."Attachment ID" := 0;
+        Clear(Orphan.SystemId);
+        Orphan.Insert(false);
+        Link.BackfillAttachmentIDs();
+        Orphan.Get(Database::"Document Attachment", Orphan."Record System Id");
+        Assert.AreEqual(0, Orphan."Attachment ID", 'An orphan retains zero; an upgrade must not invent an attachment ID.');
+        Link."Attachment ID" := 0;
+        Link.Modify();
+        Link.BackfillAttachmentIDs();
+        Link.Get(Database::"Document Attachment", Attachment.SystemId);
+        Assert.AreEqual(Attachment.ID, Link."Attachment ID", 'Repeated backfill covers links taken over after an earlier upgrade.');
+        Orphan.Delete();
+        Attachment.Delete(true);
     end;
 
     [Test]
@@ -359,7 +439,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         CopyRow(Source, CopyAttachment);
         Setup.Get(StorageCode);
         AliasSetup := Setup;
-        AliasSetup.Code := 'X348ALIAS';
+        AliasSetup.Code := CopyStr('XA' + StorageCode, 1, MaxStrLen(AliasSetup.Code));
         AliasSetup."Base Path" := 'bifrost-attachments';
         Clear(AliasSetup.SystemId);
         AliasSetup.Insert(true);
@@ -418,6 +498,121 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         AssertContent(Attachment);
         Attachment.CalcFields("Offloaded ori");
         Assert.IsFalse(Attachment."Offloaded ori", 'Local control stays local.');
+    end;
+
+    local procedure PurchaseWithoutStorageRights(UseMock: Boolean)
+    var
+        Header: Record "Purchase Header";
+        Attachment: Record "Document Attachment";
+        SourceLink: Record "Storage Attachment Link ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        HeaderRef: RecordRef;
+        PostedNo: Code[20];
+    begin
+        Initialize(UseMock);
+        LibraryPurchase.CreatePurchaseInvoice(Header);
+        HeaderRef.GetTable(Header);
+        Attach(HeaderRef, Attachment);
+        Offload(Attachment);
+        SourceLink.Get(Database::"Document Attachment", Attachment.SystemId);
+        Commit();
+        LowerToNativeUser(LowerPermissions);
+        Assert.IsTrue(Attachment.HasContent(), 'HasContent may read the automatic link without storage rights.');
+        PostedNo := LibraryPurchase.PostPurchaseDocument(Header, true, true);
+        LowerPermissions.StopLoggingNAVPermissions();
+        FindAttachment(Database::"Purch. Inv. Header", PostedNo, Attachment);
+        AssertOffloaded(Attachment);
+        Assert.IsTrue(FileExists(SourceLink."Storage Path"), 'Posting without storage rights keeps the shared file.');
+        Restore(Attachment);
+    end;
+
+    local procedure NativeCopyDeleteWithoutStorageRights(UseMock: Boolean)
+    var
+        Customer: Record Customer;
+        Source: Record "Document Attachment";
+        CopyAttachment: Record "Document Attachment";
+        Link: Record "Storage Attachment Link ori";
+        Meta: Record "Storage Attach. Meta ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Blob: Codeunit "Temp Blob";
+        Path: Text;
+    begin
+        Initialize(UseMock);
+        CreateCustomerAttachment(Customer, Source);
+        Offload(Source);
+        Link.Get(Database::"Document Attachment", Source.SystemId);
+        Path := Link."Storage Path";
+        Meta.Init();
+        Meta."Attachment System Id" := Source.SystemId;
+        if not Meta.Get(Source.SystemId) then
+            Meta.Insert();
+        Commit();
+        LowerToNativeUser(LowerPermissions);
+        Assert.IsTrue(Source.HasContent(), 'The content check reads the automatic link.');
+        CopyRow(Source, CopyAttachment);
+        Source.Delete(true);
+        Assert.IsTrue(CopyAttachment.HasContent(), 'Automatic copies remain available without storage rights.');
+        asserterror AttachmentMgt.FetchContent(StorageCode, Path, Blob);
+        Assert.IsFalse(Blob.HasValue(), 'Direct fetching still requires storage rights.');
+        CopyAttachment.Delete(true);
+        LowerPermissions.StopLoggingNAVPermissions();
+        Assert.IsFalse(Link.Get(Database::"Document Attachment", Source.SystemId), 'The source link is removed.');
+        Assert.IsFalse(Link.Get(Database::"Document Attachment", CopyAttachment.SystemId), 'The last link is removed.');
+        Assert.IsFalse(Meta.Get(Source.SystemId), 'Automatic deletion also removes capture details.');
+        Assert.IsTrue(FileExists(Path), 'Without storage rights, the last deletion retains the file on both connectors.');
+        AttachmentMgt.DeleteRemote(StorageCode, Path);
+    end;
+
+    local procedure IncomingDeleteWithoutStorageRights(UseMock: Boolean)
+    var
+        Incoming: Record "Incoming Document";
+        Attachment: Record "Incoming Document Attachment";
+        Source: Record "Document Attachment";
+        Customer: Record Customer;
+        Link: Record "Storage Attachment Link ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Blob: Codeunit "Temp Blob";
+        Output: OutStream;
+        Input: InStream;
+        Path: Text;
+    begin
+        Initialize(UseMock);
+        CreateCustomerAttachment(Customer, Source);
+        Offload(Source);
+        Link.Get(Database::"Document Attachment", Source.SystemId);
+        Path := Link."Storage Path";
+        Incoming.Get(Incoming.CreateIncomingDocument('X348 rights incoming', ''));
+        Blob.CreateOutStream(Output);
+        Output.WriteText(ContentTok);
+        Blob.CreateInStream(Input);
+        Incoming.AddAttachmentFromStream(Attachment, 'X348', 'txt', Input);
+        Link."Table ID" := Database::"Incoming Document Attachment";
+        Link."Record System Id" := Attachment.SystemId;
+        Link."Inc. Doc. Entry No." := Attachment."Incoming Document Entry No.";
+        Link."Inc. Doc. Line No." := Attachment."Line No.";
+        Clear(Link.SystemId);
+        Link.Insert(true);
+        Source.Delete(true);
+        Commit();
+        LowerToNativeUser(LowerPermissions);
+        Attachment.Delete(true);
+        LowerPermissions.StopLoggingNAVPermissions();
+        Assert.IsFalse(Link.Get(Database::"Incoming Document Attachment", Attachment.SystemId), 'Incoming deletion removes its link without storage rights.');
+        Assert.IsTrue(FileExists(Path), 'Incoming deletion without storage rights retains the last file.');
+        AttachmentMgt.DeleteRemote(StorageCode, Path);
+    end;
+
+    local procedure LowerToNativeUser(var LowerPermissions: Codeunit "Library - Lower Permissions")
+    var
+        Link: Record "Storage Attachment Link ori";
+        Setup: Record "Storage Setup ori";
+    begin
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('D365 BUS FULL ACCESS');
+        LowerPermissions.AddPermissionSet('Att348 Native ori');
+        Assert.IsTrue(LowerPermissions.HasChangedPermissions(), 'The native BC user permissions are active.');
+        Assert.IsFalse(Link.WritePermission(), 'The caller has no right to change links before automatic maintenance.');
+        Assert.IsFalse(Setup.ReadPermission(), 'The caller has no storage setup read.');
     end;
 
     local procedure PurchasePosting(CreditMemo: Boolean; Order: Boolean; OnLine: Boolean; UseMock: Boolean)
@@ -535,8 +730,10 @@ codeunit 96231 "Storage Copy 348 Tests ori"
             end;
         FindAttachment(Database::"Sales Header", NewHeader."No.", Attachment);
         AssertOffloaded(Attachment);
-        if Blanket then
-            AssertOffloaded(Source)
+        if Blanket then begin
+            Source.GetBySystemId(Source.SystemId);
+            AssertOffloaded(Source);
+        end
         else
             Assert.IsFalse(Source.GetBySystemId(Source.SystemId), 'The quote attachment is deleted.');
     end;
@@ -573,8 +770,10 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         end;
         FindAttachment(Database::"Purchase Header", NewHeader."No.", Attachment);
         AssertOffloaded(Attachment);
-        if Blanket then
-            AssertOffloaded(Source)
+        if Blanket then begin
+            Source.GetBySystemId(Source.SystemId);
+            AssertOffloaded(Source);
+        end
         else
             Assert.IsFalse(Source.GetBySystemId(Source.SystemId), 'The quote attachment is deleted.');
     end;
@@ -616,7 +815,9 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         Setup: Record "Storage Setup ori";
         MockState: Codeunit "Storage Mock State";
         External: Codeunit "Storage External 282 ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        LowerPermissions.StopLoggingNAVPermissions();
         StorageCode := CopyStr('X348' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(StorageCode));
         LibraryERM.SetAllowPostingFromTo(0D, 0D);
         MockState.Reset();
@@ -688,6 +889,8 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         Request.Add('storageCode', StorageCode);
         Request.Add('folderPath', 'X348pre');
         Request.Add('overwrite', true);
+        TempTempArgument.Init();
+        TempTempArgument.Insert(true);
         TempTempArgument.SetRequestJson(Request);
         Assert.IsTrue(AttachmentMgt.Offload(TempTempArgument, Result), 'Explicitly overwriting a pre-existing file succeeds.');
         Attachment.GetBySystemId(Attachment.SystemId);
