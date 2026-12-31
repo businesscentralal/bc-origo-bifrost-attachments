@@ -10,5 +10,8 @@ permissionset 96246 "DX Test Target ori"
     Access = Internal;
 
     Permissions =
-        tabledata "DataExch Test Target ori" = RIMD;
+        tabledata "DataExch Test Target ori" = RIMD,
+        codeunit "DataExch Failure342 Map ori" = X,
+        codeunit "DataExch Tx342 Runner ori" = X,
+        codeunit "DataExch Process342 Tests ori" = X;
 }
