@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #346
+
+### Fixed
+- Moving a file that backs an attachment in external storage keeps the attachment at the new location even if a File Arrived listener fails. The successful linked move commits before listeners run, also saving any earlier work in the caller's transaction. A successful answer includes `eventError` when an isolated listener fails.
+- Added mock regression tests in codeunit 96230; no new product objects.
+
 ## [Unreleased] — #301
 
 ### Added
