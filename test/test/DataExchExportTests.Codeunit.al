@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Attachments.Test;
 
+using Microsoft.Finance.Currency;
 using Microsoft.Finance.GeneralLedger.Journal;
 using Microsoft.Sales.Customer;
 using Origo.Bifrost;
@@ -421,6 +422,57 @@ codeunit 96243 "DataExch Export Tests ori"
         LibraryAssert.IsTrue(GetLastErrorText().Contains('Test writer failure.'), 'AC03 carries the cause: ' + GetLastErrorText());
         LibraryAssert.AreEqual(0, EntryCount(DefCode), 'AC03 no entry.');
         LibraryAssert.IsFalse(MockState.HasFile('out/ac02xml.xml'), 'AC03 no file.');
+    end;
+
+    /// <summary>#345: a standard Business Central post-mapping codeunit commits under Omit Commit, so Export.Run publishes commits true.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Issue345_StandardPostMapping_CommitsUnderOmitCommit()
+    var
+        Customer: Record Customer;
+        DataExchMapping: Record "Data Exch. Mapping";
+        CurrencyExchangeRate: Record "Currency Exchange Rate";
+        Writer: Codeunit "DataExch Test Big Writer ori";
+        Request: JsonObject;
+        DefCode: Code[20];
+        CustomerNos: List of [Code[20]];
+        CallerNameTok: Label 'DXE 345 caller write', Locked = true;
+    begin
+        // [SCENARIO] #345 AC1: with Map Currency Exchange Rate as post-mapping, a writer error rolls back neither the caller's earlier write nor the export entry.
+        // Scenario_AC03_StepFailure shows the opposite for a definition without a committing codeunit.
+        DefCode := PrepareWriterRequest(Request, false);
+        DataExchMapping.SetRange("Data Exch. Def Code", DefCode);
+        DataExchMapping.FindFirst();
+        DataExchMapping."Post-Mapping Codeunit" := Codeunit::"Map Currency Exchange Rate";
+        DataExchMapping.Modify();
+        AddRateFieldMapping(DataExchMapping, 1, CurrencyExchangeRate.FieldNo("Currency Code"));
+        AddRateFieldMapping(DataExchMapping, 2, CurrencyExchangeRate.FieldNo("Relational Exch. Rate Amount"));
+        CustomerNos := Fixture.CreateCustomers(1, 'DXE 345');
+        Commit();
+        Customer.Get(CustomerNos.Get(1));
+        Customer.Name := CallerNameTok;
+        Customer.Modify();
+        Writer.SetMode(4);
+
+        asserterror DispatchRaw("Message Type ori"::"DataExchange.Export.Run", Request);
+
+        LibraryAssert.IsTrue(GetLastErrorText().Contains('Test writer failure.'), '#345 the writer failed after the mapping: ' + GetLastErrorText());
+        LibraryAssert.AreEqual(1, EntryCount(DefCode), '#345 the export entry was committed.');
+        Customer.Get(CustomerNos.Get(1));
+        LibraryAssert.AreEqual(CallerNameTok, Customer.Name, '#345 the earlier write of the caller was committed.');
+    end;
+
+    local procedure AddRateFieldMapping(DataExchMapping: Record "Data Exch. Mapping"; ColumnNo: Integer; FieldNo: Integer)
+    var
+        FieldMapping: Record "Data Exch. Field Mapping";
+    begin
+        FieldMapping.Init();
+        FieldMapping."Data Exch. Def Code" := DataExchMapping."Data Exch. Def Code";
+        FieldMapping."Data Exch. Line Def Code" := DataExchMapping."Data Exch. Line Def Code";
+        FieldMapping."Table ID" := Database::"Currency Exchange Rate";
+        FieldMapping."Column No." := ColumnNo;
+        FieldMapping."Field ID" := FieldNo;
+        FieldMapping.Insert();
     end;
 
     local procedure PrepareWriterExport(var Response: JsonObject; Mode: Integer; ToStorage: Boolean; var Writer: Codeunit "DataExch Test Big Writer ori") DefCode: Code[20]

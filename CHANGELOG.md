@@ -13,6 +13,14 @@ Business Central release versioning (`major.minor.build.revision`).
 - The catalogue and selection descriptions of `Storage.Attachment.Restore` say, in English and Icelandic, that a file created by Bifröst is deleted only when no other attachment uses it.
 - Internal field 12 `Attachment ID` and its index on table 10035135 are backfilled for existing links. Test codeunit 96232 and test permission set 96238. No new product objects.
 
+## [Unreleased] — #345
+
+### Added
+- The effect chapter of `Storage.Attachment.CreateLinked`, `Storage.Upload.CommitToRecord`, `Storage.Attachment.CreateFromStaging`, `DataExchange.PaymentExport.Run`, `DataExchange.Entry.Process`, `DataExchange.Export.Run` and `Storage.File.Move` has `commits: true`: the type can commit even when it is called with Omit Commit. Orchestrator will refuse these seven in a commit group (orchestrator#632), also for calls that would not have committed. No other type has the key, and no behaviour changes.
+
+### Changed
+- Effect texts (English) of those seven types say when they commit; `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
+
 ## [Unreleased] — #346
 
 ### Fixed
