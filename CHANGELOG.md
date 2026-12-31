@@ -11,6 +11,14 @@ Business Central release versioning (`major.minor.build.revision`).
 - The Setup Wizard tooltip on Attachments Setup says what the Bifrost setup wizard does now. New installations get a new description in Assisted Setup; existing entries keep theirs.
 - No new product objects. Tests: codeunit 96231 `Storage Wizard 351 Tests ori`.
 
+## [Unreleased] — #345
+
+### Added
+- The effect chapter of `Storage.Attachment.CreateLinked`, `Storage.Upload.CommitToRecord`, `Storage.Attachment.CreateFromStaging`, `DataExchange.PaymentExport.Run`, `DataExchange.Entry.Process`, `DataExchange.Export.Run` and `Storage.File.Move` has `commits: true`: the type can commit even when it is called with Omit Commit. Orchestrator will refuse these seven in a commit group (orchestrator#632), also for calls that would not have committed. No other type has the key, and no behaviour changes.
+
+### Changed
+- Effect texts (English) of those seven types say when they commit; `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
+
 ## [Unreleased] — #346
 
 ### Fixed
