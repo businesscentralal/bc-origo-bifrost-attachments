@@ -336,7 +336,6 @@ codeunit 96242 "DataExch Import Tests ori"
     procedure AC06_EntryDelete_RefusedForIncomingDocument()
     var
         DataExch: Record "Data Exch.";
-        IncomingDocument: Record "Incoming Document";
         Request: JsonObject;
         Response: JsonObject;
         DefCode: Code[20];
@@ -347,7 +346,7 @@ codeunit 96242 "DataExch Import Tests ori"
         DefCode := Fixture.CreateImportDefinition(0);
         EntryNo := Fixture.ReadInt(Fixture.Data(ImportInline(DefCode, Fixture.TwoLineCsv(false), false)), 'entryNo');
         DataExch.Get(EntryNo);
-        DataExch."Incoming Entry No." := IncomingDocument.CreateIncomingDocument('DXI AC06', '');
+        DataExch."Incoming Entry No." := Fixture.CreateIncomingDocument('DXI AC06');
         DataExch.Modify();
         Request.Add('entryNo', EntryNo);
 
