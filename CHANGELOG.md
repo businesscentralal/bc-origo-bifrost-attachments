@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #341
+
+### Added
+- Regression coverage for deleting an independent Data Exchange entry while another import holds uncommitted writes, and for restoring the entry, parsed fields and both Bifröst markers after a failed delete. The lock correction is delivered by Orchestrator #616 / PR #618; Attachments product behavior is unchanged.
+- Test codeunits 96255, 96257 and 96259; test permission set 96299.
+
 ## [Unreleased] — #301
 
 ### Added
