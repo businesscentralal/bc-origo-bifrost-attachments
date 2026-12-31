@@ -107,8 +107,13 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         RestorePersistedStoredInternally(Rec);
     end;
 
-    /// <summary>Allows only identifiable offloaded copies to pass the local-content insert check.</summary>
     [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnInsertOnBeforeCheckDocRefID', '', false, false)]
+    local procedure CheckCopyContent(var DocumentAttachment: Record "Document Attachment"; var IsHandled: Boolean)
+    begin
+        AllowOffloadedCopy(DocumentAttachment, IsHandled);
+    end;
+
+    /// <summary>Allows only identifiable offloaded copies to pass the local-content insert check.</summary>
     internal procedure AllowOffloadedCopy(var DocumentAttachment: Record "Document Attachment"; var IsHandled: Boolean)
     var
         SourceLink: Record "Storage Attachment Link ori";

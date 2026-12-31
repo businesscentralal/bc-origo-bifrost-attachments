@@ -25,7 +25,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         LibraryPurchase: Codeunit "Library - Purchase";
         LibrarySales: Codeunit "Library - Sales";
         AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
-        SetupCodeTok: Label 'X348', Locked = true;
+        StorageCode: Code[20];
         ContentTok: Label 'X348 attachment content', Locked = true;
 
     [Test]
@@ -215,7 +215,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         CreateCustomerAttachment(Customer, Attachment);
         Offload(Attachment);
         Link.Get(Database::"Document Attachment", Attachment.SystemId);
-        Setup.Get(SetupCodeTok);
+        Setup.Get(StorageCode);
         Connector := Setup."Storage Type";
         Connector.DeleteFile(Setup, Link."Storage Path");
         Attachment.Delete(true);
@@ -233,7 +233,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         Initialize(true);
         CreateCustomerAttachment(Customer, Attachment);
         Offload(Attachment);
-        Setup.Get(SetupCodeTok);
+        Setup.Get(StorageCode);
         Setup.Delete(false);
         Attachment.Delete(true);
         Assert.IsFalse(Link.Get(Database::"Document Attachment", Attachment.SystemId), 'A missing connection must not prevent link cleanup.');
@@ -357,7 +357,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         CreateCustomerAttachment(Customer, Source);
         Offload(Source);
         CopyRow(Source, CopyAttachment);
-        Setup.Get(SetupCodeTok);
+        Setup.Get(StorageCode);
         AliasSetup := Setup;
         AliasSetup.Code := 'X348ALIAS';
         AliasSetup."Base Path" := 'bifrost-attachments';
@@ -607,7 +607,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
             Source.Delete(true);
         end;
         Assert.AreEqual(PreExisting, FileExists(Path), 'Only the last link may delete a file created by Bifrost.');
-        Link.SetRange("Storage Code", SetupCodeTok);
+        Link.SetRange("Storage Code", StorageCode);
         Assert.IsTrue(Link.IsEmpty(), 'Both attachments remove their own links.');
     end;
 
@@ -617,11 +617,12 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         MockState: Codeunit "Storage Mock State";
         External: Codeunit "Storage External 282 ori";
     begin
+        StorageCode := CopyStr('X348' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(StorageCode));
         LibraryERM.SetAllowPostingFromTo(0D, 0D);
         MockState.Reset();
         External.Configure(false, false);
         Setup.Init();
-        Setup.Code := SetupCodeTok;
+        Setup.Code := StorageCode;
         Setup.Enabled := true;
         Setup."Storage Type" := Setup."Storage Type"::"External 282";
         if UseMock then
@@ -634,7 +635,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         RecRef: RecordRef;
     begin
         Customer.Init();
-        Customer."No." := 'X348CUSTOMER';
+        Customer."No." := CopyStr('X348' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, MaxStrLen(Customer."No."));
         Customer.Insert(true);
         RecRef.GetTable(Customer);
         Attach(RecRef, Attachment);
@@ -660,7 +661,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
     begin
         Request.Add('target', 'DocumentAttachment');
         Request.Add('systemId', Format(Attachment.SystemId, 0, 4));
-        Request.Add('storageCode', SetupCodeTok);
+        Request.Add('storageCode', StorageCode);
         TempArgument.Insert(true);
         TempArgument.SetRequestJson(Request);
         Assert.IsTrue(AttachmentMgt.Offload(TempArgument, Result), 'Offload succeeds.');
@@ -677,14 +678,14 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         Request: JsonObject;
         Result: JsonObject;
     begin
-        Setup.Get(SetupCodeTok);
+        Setup.Get(StorageCode);
         Connector := Setup."Storage Type";
         Blob.CreateOutStream(Stream);
         Stream.WriteText(ContentTok);
         Connector.CreateFile(Setup, 'X348pre/X348.txt', Blob);
         Request.Add('target', 'DocumentAttachment');
         Request.Add('systemId', Format(Attachment.SystemId, 0, 4));
-        Request.Add('storageCode', SetupCodeTok);
+        Request.Add('storageCode', StorageCode);
         Request.Add('folderPath', 'X348pre');
         Request.Add('overwrite', true);
         TempTempArgument.SetRequestJson(Request);
@@ -799,7 +800,7 @@ codeunit 96231 "Storage Copy 348 Tests ori"
         Setup: Record "Storage Setup ori";
         Connector: Interface "Storage Connector ori";
     begin
-        Setup.Get(SetupCodeTok);
+        Setup.Get(StorageCode);
         Connector := Setup."Storage Type";
         exit(Connector.FileExists(Setup, Path));
     end;
