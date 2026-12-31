@@ -6,7 +6,7 @@ using Origo.Bifrost;
 /// <summary>
 /// Implementation of the <c>Storage.Attachment.Restore</c> message type. Brings an offloaded
 /// attachment's file back into the Business Central database from its storage connection and
-/// deletes only a remote file created by that attachment, reversing <c>Storage.Attachment.Offload</c>.
+/// deletes a remote file created by Bifrost once no other attachment uses it, reversing <c>Storage.Attachment.Offload</c>.
 /// </summary>
 codeunit 10035154 "Storage Att. Restore Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
@@ -33,7 +33,7 @@ codeunit 10035154 "Storage Att. Restore Impl ori" implements "Msg Interface ori"
     /// <returns>The description label in the current language.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Restores an offloaded attachment''s file from storage back into the database. Deletes only a remote file created by that attachment; pre-existing and legacy files are preserved.', Comment = 'is-IS=Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir aðeins skrá í geymslu sem viðhengið stofnaði; skrár sem voru til fyrir og eldri skrár eru varðveittar.';
+        DescriptionLbl: Label 'Restores an offloaded attachment''s file from storage back into the database. Deletes a file created by Bifrost only when no other attachment uses it; pre-existing and legacy files are preserved.', Comment = 'is-IS=Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana; skrár sem voru til fyrir og eldri skrár eru varðveittar.';
     begin
         exit(DescriptionLbl);
     end;
@@ -54,7 +54,7 @@ codeunit 10035154 "Storage Att. Restore Impl ori" implements "Msg Interface ori"
     /// <returns>One sentence.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Brings an offloaded or storage-linked attachment back into the Business Central database. Preserves pre-existing and legacy storage files; deletes only files created by that attachment.', Comment = 'is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.';
+        SelectionDescriptionLbl: Label 'Brings an offloaded or storage-linked attachment back into the Business Central database. Preserves pre-existing and legacy storage files; deletes a file created by Bifrost only when no other attachment uses it.', Comment = 'is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana.';
     begin
         exit(SelectionDescriptionLbl);
     end;

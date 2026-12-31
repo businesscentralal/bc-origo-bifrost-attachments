@@ -2938,9 +2938,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Offload Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 242875302 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Restores an offloaded attachment's file from storage back into the database. Deletes only a remote file created by that attachment; pre-existing and legacy files are preserved.</source>
-          <target>Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir aðeins skrá í geymslu sem viðhengið stofnaði; skrár sem voru til fyrir og eldri skrár eru varðveittar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir aðeins skrá í geymslu sem viðhengið stofnaði; skrár sem voru til fyrir og eldri skrár eru varðveittar.</note>
+          <source>Restores an offloaded attachment's file from storage back into the database. Deletes a file created by Bifrost only when no other attachment uses it; pre-existing and legacy files are preserved.</source>
+          <target>Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana; skrár sem voru til fyrir og eldri skrár eru varðveittar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana; skrár sem voru til fyrir og eldri skrár eru varðveittar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Restore Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 242875302 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -2950,9 +2950,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Restore Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 242875302 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Brings an offloaded or storage-linked attachment back into the Business Central database. Preserves pre-existing and legacy storage files; deletes only files created by that attachment.</source>
-          <target>Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</note>
+          <source>Brings an offloaded or storage-linked attachment back into the Business Central database. Preserves pre-existing and legacy storage files; deletes a file created by Bifrost only when no other attachment uses it.</source>
+          <target>Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Restore Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 555252258 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
