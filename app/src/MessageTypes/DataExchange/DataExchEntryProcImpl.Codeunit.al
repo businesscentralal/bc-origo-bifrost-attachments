@@ -14,6 +14,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
 
     trigger OnRun()
     begin
+        Clear(MappingStarted);
         ProcessEntry(Rec);
     end;
 
@@ -185,7 +186,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
     /// <returns>True; the chapter was supplied.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. Each line definition with mappings is processed once. A run with mappingLineDef records that line as completed; a completed line is refused and nextStep names the lines that remain. After a line has completed, a call without mappingLineDef is refused as well. When no mapped line remains, the entry is marked as processed and every call is refused; import the file again to process it again. On an entry with no completed line, a call without mappingLineDef (or with a blank one) runs every mapping and marks the entry. mappingLineDef is refused while another mapped line definition has no code. The Data Handling Codeunit of the definition runs on every accepted call, so it runs again for each line. A mapping codeunit that calls Commit itself is outside the rollback. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
+        NotesLbl: Label 'Processing accepts only codeunits with no table requirement or Data Exch. (table 1220). Table-typed journal mappings, including payroll mappings, must be run from their Business Central page. A mapping error rolls back the whole processing and is answered as an error; the entry stays for another attempt. Outside Omit Commit and an open write transaction, a failure after mapping starts reports a Failed event after rollback. Refusals before mapping report no event. A completed line with other mapped lines remaining reports PartlyProcessed; Processed means no mapped line remains. Each line definition with mappings is processed once. A run with mappingLineDef records that line as completed; a completed line is refused and nextStep names the lines that remain. After a line has completed, a call without mappingLineDef is refused as well. When no mapped line remains, the entry is marked as processed and every call is refused; import the file again to process it again. On an entry with no completed line, a call without mappingLineDef (or with a blank one) runs every mapping and marks the entry. mappingLineDef is refused while another mapped line definition has no code. The Data Handling Codeunit of the definition runs on every accepted call, so it runs again for each line. A mapping codeunit that calls Commit itself is outside the rollback. Mappings to the intermediate table belong to the incoming document path (Storage.Upload.CommitToRecord with dataExchangeType). The counts compare the target tables before and after the run, so writes by other sessions at the same time can be counted too. Only a Bifröst entry created by you is accepted: an entry without the Bifröst marker (for example one Business Central created itself) or one another user created is answered RecordNotFound exactly like an unknown entry number.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -203,6 +204,11 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         Reader: Codeunit "Storage Request Reader ori";
+        Worker: Codeunit "DataExch Entry Proc Impl ori";
+        LastErrorCode: Text;
+        LastErrorText: Text;
+        LastErrorCallStack: Text;
+        UnknownOutcomeNextStepTxt: Label 'The call may have saved changes before this error. Read the record state before you repeat the call.', Comment = 'is-IS=Kallið gæti hafa vistað breytingar á undan þessari villu. Lestu stöðu færslunnar áður en þú endurtekur kallið.';
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -211,8 +217,36 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
             Reader.RespondIfErrors(Argument);
             exit;
         end;
-        // No Boolean return: an error after a write rolls back every write of the call.
-        Codeunit.Run(Codeunit::"DataExch Entry Proc Impl ori", Argument);
+        // Transaction ownership stays with a playbook group or another caller with open writes.
+        if Argument."Omit Commit" or Database.IsInWriteTransaction() then begin
+            Codeunit.Run(Codeunit::"DataExch Entry Proc Impl ori", Argument);
+            exit;
+        end;
+        if not Worker.Run(Argument) then begin
+            LastErrorCode := GetLastErrorCode();
+            LastErrorText := GetLastErrorText();
+            LastErrorCallStack := GetLastErrorCallStack();
+            Worker.ReportFailure(LastErrorCode, LastErrorCallStack);
+            if LastErrorCode = 'DB:RecordChanged' then
+                Argument.SetErrorContext('', '', UnknownOutcomeNextStepTxt);
+            Error('%1', LastErrorText);
+        end;
+    end;
+
+    /// <summary>Reports a started mapping after its isolated work has rolled back, without exposing file values.</summary>
+    /// <param name="LastErrorCode">The original platform error code.</param>
+    /// <param name="LastErrorCallStack">The original call stack, used only in telemetry.</param>
+    procedure ReportFailure(LastErrorCode: Text; LastErrorCallStack: Text)
+    var
+        DataExch: Record "Data Exch.";
+        MappingFailedLbl: Label 'The mapping of definition %1 failed for entry %2. Error code: %3', Comment = '%1 = definition, %2 = entry number, %3 = error code||is-IS=Vörpun skilgreiningar %1 mistókst fyrir færslu %2. Villukóði: %3';
+        MappingFailedTelemetryLbl: Label 'Data Exchange entry processing failed.', Locked = true;
+    begin
+        if not MappingStarted then
+            exit;
+        Session.LogMessage('ATT342', MappingFailedTelemetryLbl, Verbosity::Error, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'ErrorCode', LastErrorCode, 'CallStack', LastErrorCallStack);
+        if DataExch.Get(MappingEntryNo) then
+            EventReporter.ImportFinished(DataExch, 'Failed', StrSubstNo(MappingFailedLbl, MappingDefinition, MappingEntryNo, LastErrorCode));
     end;
 
     local procedure ProcessEntry(var Argument: Record "Message Argument ori")
@@ -320,7 +354,10 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
             exit;
         end;
         ImportMgt.SnapshotTargets(DataExch, LineDefCode, Counts, StartTime);
-        // A mapping error is raised and rolls back the processing; the entry stays.
+        // These globals survive an isolated Run rollback; refusals above never start mapping.
+        MappingEntryNo := EntryNo;
+        MappingDefinition := DataExch."Data Exch. Def Code";
+        MappingStarted := true;
         ImportMgt.RunMappings(DataExch, LineDefCode);
         if LineDefCode <> '' then begin
             ImportMgt.RecordCompletedLine(EntryNo, LineDefCode);
@@ -334,7 +371,10 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
         if LineDefCode <> '' then
             DataObject.Add('mappingLineDef', LineDefText);
         ImportMgt.BuildProcessResult(DataExch, LineDefCode, Counts, StartTime, true, DataObject);
-        EventReporter.ImportFinished(DataExch, 'Processed', '');
+        if Remaining.Count() = 0 then
+            EventReporter.ImportFinished(DataExch, 'Processed', '')
+        else
+            EventReporter.ImportFinished(DataExch, 'PartlyProcessed', '');
         RequestMgt.RespondSuccess(Argument, DataObject);
     end;
 
@@ -351,4 +391,7 @@ codeunit 10035163 "DataExch Entry Proc Impl ori" implements "Msg Interface ori",
 
     var
         EventReporter: Codeunit "Storage Event Reporter ori";
+        MappingStarted: Boolean;
+        MappingEntryNo: Integer;
+        MappingDefinition: Code[20];
 }
