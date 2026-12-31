@@ -548,12 +548,12 @@ codeunit 96232 "Storage Copy 348 Tests ori"
             Meta.Insert();
         Commit();
         LowerToNativeUser(LowerPermissions);
+        asserterror AttachmentMgt.FetchContent(StorageCode, Path, Blob);
+        Assert.IsFalse(Blob.HasValue(), 'Direct fetching still requires storage rights.');
         Assert.IsTrue(Source.HasContent(), 'The content check reads the automatic link.');
         CopyRow(Source, CopyAttachment);
         Source.Delete(true);
         Assert.IsTrue(CopyAttachment.HasContent(), 'Automatic copies remain available without storage rights.');
-        asserterror AttachmentMgt.FetchContent(StorageCode, Path, Blob);
-        Assert.IsFalse(Blob.HasValue(), 'Direct fetching still requires storage rights.');
         CopyAttachment.Delete(true);
         LowerPermissions.StopLoggingNAVPermissions();
         Assert.IsFalse(Link.Get(Database::"Document Attachment", Source.SystemId), 'The source link is removed.');
@@ -850,8 +850,7 @@ codeunit 96232 "Storage Copy 348 Tests ori"
         Blob.CreateOutStream(Stream);
         Stream.WriteText(ContentTok);
         Attachment.SaveAttachment(RecRef, 'X348.txt', Blob);
-        Attachment.SetRange("Table ID", RecRef.Number());
-        Attachment.FindLast();
+        Assert.AreEqual(RecRef.Number(), Attachment."Table ID", 'SaveAttachment returns the fixture just inserted.');
     end;
 
     local procedure Offload(var Attachment: Record "Document Attachment")
