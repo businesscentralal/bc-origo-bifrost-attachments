@@ -12,6 +12,12 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Changed
 - Effect texts (English) of those five types say when they commit; `DataExchange.Export.Run`, `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
 
+## [Unreleased] — #342
+
+### Fixed
+- A failed later processing of an imported file can start its failure playbook, while the entry stays available for another attempt. Calls within a larger transaction leave failure handling to that transaction. Partly processed files now report PartlyProcessed until all mapped lines are complete. Caller answers are preserved.
+- Changelog entries absent from the published 28.3.4 tag are listed under 28.3.5.0. No new product objects; test codeunits 96260, 96269 and 96270.
+
 ## [Unreleased] — #301
 
 ### Added
@@ -184,17 +190,6 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ## [28.3.5.0] — 2026-12-10
 
-### Added
-- `DataExchange.Import.Run` accepts a Foundation `stagingId` as its sole file source. A successful import consumes the caller/company staging row and returns `stagingId` and `stagingConsumed: true`, including when processing reports errors. Failed imports retain staging for retry; the definition selects the parser and the staging file name is the default. Inline and storage responses retain their existing fields.
-- English contract/help describes staging sources, rollback and response fields; catalogue and refusal text is translated into Icelandic. Test codeunit 96289 `DataExch Staging 278 Tests ori` covers CSV/XML parity, validation, retry, ownership markers, processing errors and legacy sources. No new product object IDs.
-
-### Fixed
-- #286 (partial diagnosis): codeunit 96287 uses Restrictive test permissions and checks effective Customer-read denial before the existing target-denied dispatch. The original PermissionDenied/tableName assertion and named permission sets are unchanged. Worker-6 passes both complete permission suites (73/0/0); the historical worker-8 failures remain unresolved. No new object IDs, product behavior or translation changes.
-- #277: Chunk uploads refuse declared or cumulative totals above 2,147,483,647 bytes with localized `LimitExceeded` and cleanup guidance before storing a session/chunk. Replacements count only their new bytes. Integer table fields are unchanged. Help and contracts state the 240 MiB chunk and total file limits as arithmetic limits, not measured capacity; no row limit is introduced. New test codeunit 96288 `Storage Upload 277 Tests ori`; no new product objects or message types.
-- #271: CI no longer hangs on Alpaca v2.11's replayed readiness log when Test reuses Default's container: an identity-checked live app-info response skips the log wait. Otherwise Test fails after 10 minutes (5 without a new log line), and Default after 20 minutes (10 without a new log line), with a clear diagnostic. Ports Iceland #394 with mocked fixture coverage. No new object IDs; no AL or docs impact.
-
-## [Unreleased] — source [28.3.4.0]
-
 ### Changed (#276)
 - `DataExchange.Entry.Get`, `.Process` and `.Delete` act only on a Bifröst entry created by the caller: the `Data Exch.` entry must carry the `DataExch Entry Link ori` marker (set by `DataExchange.Import.Run`, `Storage.Upload.CommitToDataExchange`, `DataExchange.Export.Run` or `DataExchange.PaymentExport.Run`) and its `SystemCreatedBy` must be the calling user. Any other entry, including one Business Central created itself, is answered with each type's existing `RecordNotFound` (same code and text as an unknown entry number), checked right after the entry lookup and before the definition, incoming-document and already-processed checks. There is no admin override. `DataExchange.Entry.List` lists and counts only the caller's marked entries (filter before `count`). This narrowing is intended; the message-contract fields are unchanged. Descriptions (en-US/is-IS), notes, the errors chapter and `Help.DataExchange.Get` state the rule.
 - System paths stay owner-free: the retention policy on Bifrost Data Exchange Entry and the marker `OnDelete` cascade still remove every user's entries; the owner check lives only in the four message-type implementations (`DataExch Import Mgt ori.IsCallerEntry`). `Data.Records.*` and Copy Table can still read `Data Exch.` / `Data Exch. Field` (follow-up on orchestrator#351).
@@ -219,6 +214,17 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ### Fixed (#262)
 - `DataExchange.Export.Run` with a Generic Export definition whose writer fills the entry file without a `Modify` (Reading/Writing Codeunit 1283 Export Generic XML) now delivers the file: the writer output is read before the entry is reloaded. A mapping or writer step that raises now answers `BusinessCentralError` on `dataExchDefCode` with a translated `nextStep`, and the export rolls back. No new objects; is-IS in sync.
+
+### Added
+- `DataExchange.Import.Run` accepts a Foundation `stagingId` as its sole file source. A successful import consumes the caller/company staging row and returns `stagingId` and `stagingConsumed: true`, including when processing reports errors. Failed imports retain staging for retry; the definition selects the parser and the staging file name is the default. Inline and storage responses retain their existing fields.
+- English contract/help describes staging sources, rollback and response fields; catalogue and refusal text is translated into Icelandic. Test codeunit 96289 `DataExch Staging 278 Tests ori` covers CSV/XML parity, validation, retry, ownership markers, processing errors and legacy sources. No new product object IDs.
+
+### Fixed
+- #286 (partial diagnosis): codeunit 96287 uses Restrictive test permissions and checks effective Customer-read denial before the existing target-denied dispatch. The original PermissionDenied/tableName assertion and named permission sets are unchanged. Worker-6 passes both complete permission suites (73/0/0); the historical worker-8 failures remain unresolved. No new object IDs, product behavior or translation changes.
+- #277: Chunk uploads refuse declared or cumulative totals above 2,147,483,647 bytes with localized `LimitExceeded` and cleanup guidance before storing a session/chunk. Replacements count only their new bytes. Integer table fields are unchanged. Help and contracts state the 240 MiB chunk and total file limits as arithmetic limits, not measured capacity; no row limit is introduced. New test codeunit 96288 `Storage Upload 277 Tests ori`; no new product objects or message types.
+- #271: CI no longer hangs on Alpaca v2.11's replayed readiness log when Test reuses Default's container: an identity-checked live app-info response skips the log wait. Otherwise Test fails after 10 minutes (5 without a new log line), and Default after 20 minutes (10 without a new log line), with a clear diagnostic. Ports Iceland #394 with mocked fixture coverage. No new object IDs; no AL or docs impact.
+
+## [Unreleased] — source [28.3.4.0]
 
 ### Added (#255)
 - Requires Foundation 28.0.19.0 for the extensible Bifröst page (10077942) and its `BifrostSetup` navigation action.

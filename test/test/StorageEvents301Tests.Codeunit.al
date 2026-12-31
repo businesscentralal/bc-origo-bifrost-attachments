@@ -283,10 +283,10 @@ codeunit 96220 "Storage Events 301 Tests ori"
         DeleteEntry(Response);
     end;
 
-    /// <summary>AC4/clarification 2: a mapping error in Entry.Process goes to the caller and gives no event.</summary>
+    /// <summary>AC4, updated by issue 342: a started mapping failure goes to the caller and reports Failed.</summary>
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
-    procedure AC04_FailedEntryProcessGivesNoEvent()
+    procedure AC04_FailedEntryProcessReportsFailed()
     var
         DataExch: Record "Data Exch.";
         Dispatcher: Codeunit "Dispatcher ori";
@@ -304,7 +304,7 @@ codeunit 96220 "Storage Events 301 Tests ori"
         asserterror Confirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.Entry.Process", Request, 0, true);
         LibraryAssert.IsTrue(GetLastErrorText().Contains('selected test mapping failed'), 'The caller gets the mapping error.');
         LibraryAssert.IsTrue(DataExch.Get(DataExch."Entry No."), 'The entry stays.');
-        Listener.AssertNoImport();
+        Listener.AssertImport(1, 'Failed');
         UnbindSubscription(Listener);
         DeleteEntry(ImportResponse);
     end;
