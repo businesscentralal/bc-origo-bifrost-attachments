@@ -788,7 +788,8 @@ codeunit 10035193 "Storage Request Mgt ori"
             exit;
         // Database changes first; a raised connector error rolls them back with the message.
         // Do not catch that error and turn it into a successful transaction after changing links.
-        AttachmentMgt.UpdateMovedStorageFile(StorageSetup."Code", SourcePath, TargetPath);
+        if WasLinked then
+            AttachmentMgt.UpdateMovedStorageFile(StorageSetup."Code", SourcePath, TargetPath);
         Connector.MoveFile(StorageSetup, SourcePath, TargetPath);
         // An external linked move is final: preserve both link representations before listeners run.
         // This intentionally also saves earlier caller writes, including an Omit Commit caller.

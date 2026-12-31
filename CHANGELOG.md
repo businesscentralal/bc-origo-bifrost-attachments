@@ -8,6 +8,7 @@ Business Central release versioning (`major.minor.build.revision`).
 
 ### Fixed
 - Moving a file that backs an attachment in external storage keeps the attachment at the new location even if a File Arrived listener fails. The successful linked move commits before listeners run, also saving any earlier work in the caller's transaction. A successful answer includes `eventError` when an isolated listener fails.
+- An unlinked move with no open write transaction now returns Success with `eventError` when a File Arrived listener fails. Inside the caller's write transaction, the listener error still reaches the caller. Unlinked moves add no commit.
 - Added mock regression tests in codeunit 96230; no new product objects.
 
 ## [Unreleased] — #301
