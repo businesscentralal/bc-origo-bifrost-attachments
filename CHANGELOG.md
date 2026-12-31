@@ -7,10 +7,17 @@ Business Central release versioning (`major.minor.build.revision`).
 ## [Unreleased] — #345
 
 ### Added
-- The effect chapter of `Storage.Attachment.CreateLinked`, `Storage.Upload.CommitToRecord`, `Storage.Attachment.CreateFromStaging`, `DataExchange.PaymentExport.Run`, `DataExchange.Entry.Process` and `DataExchange.Export.Run` has `commits: true`: the type can commit even when it is called with Omit Commit. Orchestrator will refuse these six in a commit group (orchestrator#632), also for calls that would not have committed. No other type has the key, and no behaviour changes.
+- The effect chapter of `Storage.Attachment.CreateLinked`, `Storage.Upload.CommitToRecord`, `Storage.Attachment.CreateFromStaging`, `DataExchange.PaymentExport.Run`, `DataExchange.Entry.Process`, `DataExchange.Export.Run` and `Storage.File.Move` has `commits: true`: the type can commit even when it is called with Omit Commit. Orchestrator will refuse these seven in a commit group (orchestrator#632), also for calls that would not have committed. No other type has the key, and no behaviour changes.
 
 ### Changed
-- Effect texts (English) of those six types say when they commit; `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
+- Effect texts (English) of those seven types say when they commit; `DataExchange.Import.Run` and `Storage.Upload.CommitToDataExchange` say that a codeunit on the definition that commits by itself cannot be rolled back.
+
+## [Unreleased] — #346
+
+### Fixed
+- Moving a file that backs an attachment in external storage keeps the attachment at the new location even if a File Arrived listener fails. The successful linked move commits before listeners run, also saving any earlier work in the caller's transaction. A successful answer includes `eventError` when an isolated listener fails.
+- An unlinked move with no open write transaction now returns Success with `eventError` when a File Arrived listener fails. Inside the caller's write transaction, the listener error still reaches the caller. Unlinked moves add no commit.
+- Added mock regression tests in codeunit 96230; no new product objects.
 
 ## [Unreleased] — #342
 

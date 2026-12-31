@@ -155,7 +155,7 @@ codeunit 96265 "Storage Contract Tests ori"
     begin
         // [SCENARIO] #345 AC2: the published contract carries commits true, a JSON Boolean, on the write types that can commit under Omit Commit, and no commits key on any other type, in 1033 and 1039.
         Committing.AddRange('Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord', 'Storage.Attachment.CreateFromStaging',
-            'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process', 'DataExchange.Export.Run');
+            'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process', 'DataExchange.Export.Run', 'Storage.File.Move');
         // Every type the app declares, over its whole ID range: AppOrdinals() stops at 10035173.
         foreach Ordinal in Enum::"Message Type ori".Ordinals() do
             if (Ordinal >= 10035135) and (Ordinal <= 10035234) then

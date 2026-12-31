@@ -1080,6 +1080,8 @@ codeunit 10035183 "Storage Contract Parts ori"
                 begin
                     Fields.Add(ContractMgt.ResponseField('sourcePath', 'string', SourcePathLbl));
                     Fields.Add(ContractMgt.ResponseField('targetPath', 'string', TargetPathLbl));
+                    if MessageType = 'Storage.File.Move' then
+                        Fields.Add(ContractMgt.ResponseField('eventError', 'string', 'Optional: the error from a failed isolated File Arrived listener. The file move succeeded; listener writes were rolled back and the event is not reported again.'));
                 end;
             'Storage.File.Create':
                 begin
@@ -1727,7 +1729,12 @@ codeunit 10035183 "Storage Contract Parts ori"
                     Effect.Add('effect', 'write');
                     Effect.Add('changes', 'Assembles the staged chunks and writes the file to the external storage. The external write happens outside the Business Central transaction and is not rolled back with it.');
                 end;
-            MessageType in ['Storage.File.Create', 'Storage.File.Copy', 'Storage.File.Move', 'Storage.Directory.Create']:
+            MessageType = 'Storage.File.Move':
+                begin
+                    Effect.Add('effect', 'write');
+                    Effect.Add('changes', 'Moves the file in external storage. When it backs attachments, the successful external move always commits, also under Omit Commit, its updated links and everything else open in the caller''s transaction before reporting File Arrived. A connector whose content shares the Business Central transaction keeps the caller''s transaction.');
+                end;
+            MessageType in ['Storage.File.Create', 'Storage.File.Copy', 'Storage.Directory.Create']:
                 begin
                     Effect.Add('effect', 'write');
                     Effect.Add('changes', 'Writes to the external storage. The external write happens outside the Business Central transaction and is not rolled back with it.');
@@ -1779,7 +1786,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             else
                 Effect.Add('preconditions', 'The storage connection exists, is enabled and permits the requested operation.');
         // True only for the types that can commit under Omit Commit, in this app's code or in Business Central's; false is not written (#345).
-        if MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord', 'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process', 'DataExchange.Export.Run'] then
+        if MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord', 'DataExchange.PaymentExport.Run', 'DataExchange.Entry.Process', 'DataExchange.Export.Run', 'Storage.File.Move'] then
             Effect.Add('commits', true);
     end;
 
