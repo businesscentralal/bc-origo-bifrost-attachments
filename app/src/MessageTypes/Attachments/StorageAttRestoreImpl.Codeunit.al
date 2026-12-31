@@ -54,7 +54,7 @@ codeunit 10035154 "Storage Att. Restore Impl ori" implements "Msg Interface ori"
     /// <returns>One sentence.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Brings an offloaded or storage-linked attachment back into the Business Central database. Preserves pre-existing and legacy storage files; deletes a file created by Bifrost only when no other attachment uses it.', Comment = 'is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana.';
+        SelectionDescriptionLbl: Label 'Brings an offloaded or storage-linked attachment back into the Business Central database. Keeps pre-existing and legacy files; deletes a file created by Bifrost only when no other attachment uses it.', Comment = 'is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Fyrirliggjandi skrár haldast; skrá frá Bifröst er aðeins eytt ef ekkert annað viðhengi notar hana.';
     begin
         exit(SelectionDescriptionLbl);
     end;
