@@ -1299,6 +1299,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Listar afgreiddar gagnaskiptafærslur með síum og síðuskiptingu; notaðu skilaboðategundina fyrir lestur færslu til að lesa reiti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry List Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 3571782927 - NamedType 2733968337" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The call may have saved changes before this error. Read the record state before you repeat the call.</source>
+          <target>Kallið gæti hafa vistað breytingar á undan þessari villu. Lestu stöðu færslunnar áður en þú endurtekur kallið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallið gæti hafa vistað breytingar á undan þessari villu. Lestu stöðu færslunnar áður en þú endurtekur kallið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ExecuteBifrostTask - NamedType UnknownOutcomeNextStepTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4080870884 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Applies the mappings of the definition to a parsed Bifröst Data Exch. entry created by you and reports the records written.</source>
           <target>Beitir vörpunum skilgreiningarinnar á þáttaða Bifröst-gagnaskiptafærslu sem þú stofnaðir og greinir frá færslunum sem voru skrifaðar.</target>
@@ -1424,6 +1430,12 @@
           <target>Gefðu þeirri línuskilgreiningu kóða í Business Central eða slepptu mappingLineDef og keyrðu allar varpanir á óunnu færslunni.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Gefðu þeirri línuskilgreiningu kóða í Business Central eða slepptu mappingLineDef og keyrðu allar varpanir á óunnu færslunni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ProcessEntry - NamedType BlankLineCodeOrOmitLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4080870884 - Method 1292379418 - NamedType 4203375471" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The mapping of definition %1 failed for entry %2. Error code: %3</source>
+          <target>Vörpun skilgreiningar %1 mistókst fyrir færslu %2. Villukóði: %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = definition, %2 = entry number, %3 = error code||is-IS=Vörpun skilgreiningar %1 mistókst fyrir færslu %2. Villukóði: %3</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Entry Proc Impl ori - Method ReportFailure - NamedType MappingFailedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 2947675549" size-unit="char" translate="yes" xml:space="preserve">
           <source>Add a mapping to the definition, or call DataExchange.Definition.Get to see its line definitions and mappings.</source>
@@ -2152,9 +2164,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType LinesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 3691381949" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Imported: processing was not requested. Processed: requested mapping completed; other line definitions can remain unprocessed. Failed: mapping failed or could not start; the entry remains. If DataExchange.Entry.Process fails, its caller gets the error and there is no event. Imports by Business Central itself, also of incoming documents, give no event.</source>
-          <target>Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. Ef DataExchange.Entry.Process mistekst fær sá sem kallaði villuna og enginn atburður verður til. Innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kallar ekki fram atburð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Imported: ekki var óskað eftir vinnslu. Processed: umbeðinni vörpun lauk; aðrar línuskilgreiningar geta enn verið óunnar. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. Ef DataExchange.Entry.Process mistekst fær sá sem kallaði villuna og enginn atburður verður til. Innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kallar ekki fram atburð.</note>
+          <source>Imported: processing was not requested. Processed: no mapped line remains. PartlyProcessed: a mapped line completed and others remain. Failed: mapping failed or could not start; the entry remains. DataExchange.Entry.Process reports Failed after a started mapping rolls back, except with Omit Commit or an open write transaction. Refusals before mapping and imports by Business Central itself, also of incoming documents, give no event.</source>
+          <target>Imported: ekki var óskað eftir vinnslu. Processed: engin vörpuð lína er eftir. PartlyProcessed: vörpuð lína hefur verið unnin en aðrar eru eftir. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. DataExchange.Entry.Process tilkynnir Failed eftir að hafin vörpun er afturkölluð, nema með Omit Commit eða opinni skriffærslu. Höfnun áður en vörpun hefst og innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kalla ekki fram atburð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Imported: ekki var óskað eftir vinnslu. Processed: engin vörpuð lína er eftir. PartlyProcessed: vörpuð lína hefur verið unnin en aðrar eru eftir. Failed: vörpun mistókst eða gat ekki hafist; færslan er áfram til. DataExchange.Entry.Process tilkynnir Failed eftir að hafin vörpun er afturkölluð, nema með Omit Commit eða opinni skriffærslu. Höfnun áður en vörpun hefst og innflutningur sem Business Central sér sjálft um, einnig á skjölum í innleið, kalla ekki fram atburð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Import Event ori - Method GetValueDefinitions - NamedType ResultLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2873245277 - Method 1383401821 - NamedType 3941846598" size-unit="char" translate="yes" xml:space="preserve">
