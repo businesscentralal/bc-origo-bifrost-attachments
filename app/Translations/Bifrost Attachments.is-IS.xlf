@@ -117,6 +117,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lýsigögn viðhengis Bifröst geymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 4068902960 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the document attachment ID retained when Business Central copies the attachment.</source>
+          <target>Tilgreinir viðhengjakennið sem helst þegar Business Central afritar viðhengið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir viðhengjakennið sem helst þegar Business Central afritar viðhengið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Attachment ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 3544859647 - Field 4068902960 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Attachment ID</source>
+          <target>Viðhengjakenni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðhengjakenni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Attachment ID - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 3544859647 - Field 2739864795 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the SystemId of the document attachment the metadata belongs to.</source>
           <target>Tilgreinir kerfiskenni fylgiskjalsins sem lýsigögnin tilheyra.</target>

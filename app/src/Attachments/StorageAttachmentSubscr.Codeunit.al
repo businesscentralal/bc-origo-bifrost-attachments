@@ -11,13 +11,15 @@ using System.Utilities;
 /// attachment tables' content-read hooks and, when a record is offloaded (a
 /// <c>Bifrost Storage Attachment Link</c> row exists), serves the content from external storage so
 /// existing processes behave as if the file were still local. Also cleans up the remote copy
-/// and the link when an attachment record is deleted.
+/// and the link when an attachment record is deleted. Capture details follow every copy that
+/// Business Central makes of an attachment, offloaded or local (#349).
 /// </summary>
 codeunit 10035137 "Storage Attachment Subscr ori"
 {
     Access = Internal;
     InherentPermissions = X;
     InherentEntitlements = X;
+    Permissions = tabledata "Document Attachment" = r;
 
     [EventSubscriber(ObjectType::Table, Database::"Incoming Document Attachment", 'OnGetBinaryContent', '', false, false)]
     local procedure ServeIncomingDocumentContent(var Sender: Record "Incoming Document Attachment"; var TempBlob: Codeunit "Temp Blob"; IncomingDocumentEntryNo: Integer)
@@ -148,6 +150,65 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         CopyLink.Insert(true);
         if NativeExternalPath(Rec) = '' then
             AttachmentMgt.SetNativeExternalStorageFields(Rec.SystemId, CopyLink."Storage Code", CopyLink."Storage Path");
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnAfterInsertEvent', '', false, false)]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attach. Meta ori", 'RI')]
+    local procedure CopyCaptureDetails(var Rec: Record "Document Attachment"; RunTrigger: Boolean)
+    var
+        SourceMeta: Record "Storage Attach. Meta ori";
+        CopyMeta: Record "Storage Attach. Meta ori";
+    begin
+        if Rec.IsTemporary() then
+            exit;
+        if not FindCaptureDetailsSource(Rec, SourceMeta) then
+            exit;
+        CopyMeta := SourceMeta;
+        CopyMeta."Attachment System Id" := Rec.SystemId;
+        Clear(CopyMeta.SystemId);
+        CopyMeta.Insert(true);
+    end;
+
+    /// <summary>Finds the capture details of the attachment that Business Central copied, without guessing between different details.</summary>
+    /// <param name="Attachment">The inserted attachment.</param>
+    /// <param name="SourceMeta">The details to copy.</param>
+    /// <returns>True when attachments with the same ID, file name and extension all have the same details.</returns>
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attach. Meta ori", 'R')]
+    internal procedure FindCaptureDetailsSource(Attachment: Record "Document Attachment"; var SourceMeta: Record "Storage Attach. Meta ori"): Boolean
+    var
+        Candidate: Record "Storage Attach. Meta ori";
+        Found: Boolean;
+    begin
+        // Business Central keeps the ID on a copy; a new attachment gets an ID no other attachment has.
+        if Attachment.ID = 0 then
+            exit(false);
+        Candidate.SetCurrentKey("Attachment ID");
+        Candidate.SetRange("Attachment ID", Attachment.ID);
+        if Candidate.FindSet() then
+            repeat
+                if IsSameFileOfOtherAttachment(Candidate."Attachment System Id", Attachment) then
+                    if not Found then begin
+                        SourceMeta := Candidate;
+                        Found := true;
+                    end else
+                        if not Candidate.HasSameDetails(SourceMeta) then begin
+                            Session.LogMessage('BFA-COPY-349', 'Ambiguous attachment copy; capture details were not copied.', Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'attachmentId', Format(Attachment.ID, 0, 9));
+                            exit(false);
+                        end;
+            until Candidate.Next() = 0;
+        exit(Found);
+    end;
+
+    local procedure IsSameFileOfOtherAttachment(SourceSystemId: Guid; Attachment: Record "Document Attachment"): Boolean
+    var
+        SourceAttachment: Record "Document Attachment";
+    begin
+        if SourceSystemId = Attachment.SystemId then
+            exit(false);
+        SourceAttachment.SetLoadFields("File Name", "File Extension");
+        if not SourceAttachment.GetBySystemId(SourceSystemId) then
+            exit(false);
+        exit((SourceAttachment."File Name" = Attachment."File Name") and (SourceAttachment."File Extension" = Attachment."File Extension"));
     end;
 
     /// <summary>Identifies an offloaded BC copy without guessing between different stored files.</summary>

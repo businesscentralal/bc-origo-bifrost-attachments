@@ -6,13 +6,15 @@ using System.Upgrade;
 /// Deletes <c>Storage Attachment Link ori</c> rows that generic <c>Data.Records.Set</c>
 /// inserted before the write restriction: Table ID 0, or an empty Record System Id.
 /// Purges from install and once per company on upgrade. Every company upgrade first retries
-/// the permission-probed legacy take-over, including when the orphan purge already ran.
+/// the permission-probed legacy take-over, including when the orphan purge already ran, and
+/// fills the attachment ID on links and capture details that were stored without it.
 /// </summary>
 codeunit 10035148 "Storage Link Upgrade ori"
 {
     Access = Internal;
     Subtype = Upgrade;
-    Permissions = tabledata "Storage Attachment Link ori" = RMD;
+    Permissions = tabledata "Storage Attachment Link ori" = RMD,
+                  tabledata "Storage Attach. Meta ori" = RM;
 
     trigger OnUpgradePerCompany()
     begin
@@ -27,11 +29,13 @@ codeunit 10035148 "Storage Link Upgrade ori"
     internal procedure RunCompanyUpgrade()
     var
         Link: Record "Storage Attachment Link ori";
+        Meta: Record "Storage Attach. Meta ori";
         StorageTakeover: Codeunit "Storage Takeover ori";
         UpgradeTag: Codeunit "Upgrade Tag";
     begin
         StorageTakeover.TryRunTakeOverAtInstall();
         Link.BackfillAttachmentIDs();
+        Meta.BackfillAttachmentIDs();
 
         if UpgradeTag.HasUpgradeTag(GetOrphanLinkPurgeTag()) then
             exit;
