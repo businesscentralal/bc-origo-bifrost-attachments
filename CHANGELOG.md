@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #355
+
+### Fixed
+- A user who may open an attachment in Business Central can read its content also when the file is in external storage, without a Bifröst permission set. Before, such a read failed with a permission error on the storage attachment link. The storage tables and storage message types stay closed to that user.
+- If the file cannot be read for such a user, one general message is shown, without the storage path, the connection or the provider's text. Users with read permission on the storage setup still see the detailed error.
+- Test codeunit 96234 and test permission set 96240. No new product objects.
+
 ## [Unreleased] — #349
 
 ### Fixed

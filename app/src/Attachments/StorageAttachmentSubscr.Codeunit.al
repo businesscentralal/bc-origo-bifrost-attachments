@@ -21,18 +21,19 @@ codeunit 10035137 "Storage Attachment Subscr ori"
     InherentEntitlements = X;
     Permissions = tabledata "Document Attachment" = r;
 
+    var
+        ReadFailedErr: Label 'The file could not be read from external storage. Contact your administrator.', Comment = 'is-IS=Ekki tókst að lesa skrána úr ytri skráageymslu. Hafðu samband við kerfisstjóra.';
+
     [EventSubscriber(ObjectType::Table, Database::"Incoming Document Attachment", 'OnGetBinaryContent', '', false, false)]
     local procedure ServeIncomingDocumentContent(var Sender: Record "Incoming Document Attachment"; var TempBlob: Codeunit "Temp Blob"; IncomingDocumentEntryNo: Integer)
     var
         Link: Record "Storage Attachment Link ori";
-        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
     begin
         if TempBlob.HasValue() then
             exit;
-        Link.SetLoadFields("Storage Code", "Storage Path");
-        if not Link.Get(Database::"Incoming Document Attachment", Sender.SystemId) then
+        if not FindReadLink(Database::"Incoming Document Attachment", Sender.SystemId, Link) then
             exit;
-        AttachmentMgt.FetchContent(Link."Storage Code", Link."Storage Path", TempBlob);
+        FetchLinkedContent(Link, TempBlob);
     end;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Incoming Doc. with Data. Exch.", 'OnBeforeSetSourceForDataExch', '', false, false)]
@@ -50,7 +51,7 @@ codeunit 10035137 "Storage Attachment Subscr ori"
         IncomingDocumentAttachment.SetLoadFields(Name);
         if not IncomingDocument.GetMainAttachment(IncomingDocumentAttachment) then
             exit;
-        if not Link.Get(Database::"Incoming Document Attachment", IncomingDocumentAttachment.SystemId) then
+        if not FindReadLink(Database::"Incoming Document Attachment", IncomingDocumentAttachment.SystemId, Link) then
             exit;
         if not IncomingDocumentAttachment.GetContent(TempBlob) then
             exit;
@@ -67,19 +68,17 @@ codeunit 10035137 "Storage Attachment Subscr ori"
     local procedure ServeDocumentAttachmentAsTempBlob(var DocumentAttachment: Record "Document Attachment"; var TempBlob: Codeunit "Temp Blob"; var IsHandled: Boolean)
     var
         Link: Record "Storage Attachment Link ori";
-        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
     begin
         // A Bifrost link owns the bytes. Microsoft's external-storage module also subscribes and,
         // because the native mirror sets Stored Externally, claims the read and looks in its own account.
         // Serve the linked file even when that subscriber already set IsHandled.
-        Link.SetLoadFields("Storage Code", "Storage Path");
-        if not Link.Get(Database::"Document Attachment", DocumentAttachment.SystemId) then begin
+        if not FindReadLink(Database::"Document Attachment", DocumentAttachment.SystemId, Link) then begin
             if IsHandled then
                 LogReadAlreadyHandled(DocumentAttachment.SystemId);
             exit;
         end;
         KeepMicrosoftModuleFromClaimingRead(DocumentAttachment);
-        AttachmentMgt.FetchContent(Link."Storage Code", Link."Storage Path", TempBlob);
+        FetchLinkedContent(Link, TempBlob);
         IsHandled := true;
     end;
 
@@ -370,21 +369,60 @@ codeunit 10035137 "Storage Attachment Subscr ori"
     local procedure ServeDocumentAttachmentToStream(var DocumentAttachment: Record "Document Attachment"; var AttachmentOutStream: OutStream; var IsHandled: Boolean)
     var
         Link: Record "Storage Attachment Link ori";
-        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
         TempBlob: Codeunit "Temp Blob";
         ContentInStream: InStream;
     begin
-        Link.SetLoadFields("Storage Code", "Storage Path");
-        if not Link.Get(Database::"Document Attachment", DocumentAttachment.SystemId) then begin
+        if not FindReadLink(Database::"Document Attachment", DocumentAttachment.SystemId, Link) then begin
             if IsHandled then
                 LogReadAlreadyHandled(DocumentAttachment.SystemId);
             exit;
         end;
         KeepMicrosoftModuleFromClaimingRead(DocumentAttachment);
-        AttachmentMgt.FetchContent(Link."Storage Code", Link."Storage Path", TempBlob);
+        FetchLinkedContent(Link, TempBlob);
         TempBlob.CreateInStream(ContentInStream);
         CopyStream(AttachmentOutStream, ContentInStream);
         IsHandled := true;
+    end;
+
+    // The four standard reads above run as any user who may open the attachment. The grants below cover
+    // that read only (#355); the storage tables stay closed to the user everywhere else.
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Attachment Link ori", 'R')]
+    local procedure FindReadLink(TableId: Integer; RecSystemId: Guid; var Link: Record "Storage Attachment Link ori"): Boolean
+    begin
+        Link.SetLoadFields("Storage Code", "Storage Path");
+        exit(Link.Get(TableId, RecSystemId));
+    end;
+
+    local procedure FetchLinkedContent(var Link: Record "Storage Attachment Link ori"; var TempBlob: Codeunit "Temp Blob")
+    var
+        StorageSetup: Record "Storage Setup ori";
+    begin
+        // Asked here, outside the grant: a user with storage rights keeps the connector's own error.
+        if StorageSetup.ReadPermission() then begin
+            FetchWithReadGrant(Link, TempBlob);
+            exit;
+        end;
+        // The connector's text may name the storage path or the connection, so nobody else sees it.
+        if TryFetchWithReadGrant(Link, TempBlob) then
+            exit;
+        ClearLastError();
+        Session.LogMessage('BFA-READ-355', 'Attachment content could not be read from external storage.', Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'attachmentSystemId', Format(Link."Record System Id", 0, 4), 'tableId', Format(Link."Table ID", 0, 9));
+        Error(ReadFailedErr);
+    end;
+
+    [TryFunction]
+    local procedure TryFetchWithReadGrant(var Link: Record "Storage Attachment Link ori"; var TempBlob: Codeunit "Temp Blob")
+    begin
+        FetchWithReadGrant(Link, TempBlob);
+    end;
+
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Setup ori", 'R')]
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Storage Mock Entry ori", 'R')]
+    local procedure FetchWithReadGrant(var Link: Record "Storage Attachment Link ori"; var TempBlob: Codeunit "Temp Blob")
+    var
+        AttachmentMgt: Codeunit "Storage Attachment Mgt ori";
+    begin
+        AttachmentMgt.FetchContent(Link."Storage Code", Link."Storage Path", TempBlob);
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Document Attachment", 'OnBeforeHasContent', '', false, false)]

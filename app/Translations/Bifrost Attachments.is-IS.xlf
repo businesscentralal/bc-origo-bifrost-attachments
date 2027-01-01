@@ -3501,6 +3501,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Áfangaslóðin er lengri en viðhengjatengingin leyfir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - Method UpdateMovedStorageFile - NamedType MovePathTooLongErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 85128534 - NamedType 1340493656" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The file could not be read from external storage. Contact your administrator.</source>
+          <target>Ekki tókst að lesa skrána úr ytri skráageymslu. Hafðu samband við kerfisstjóra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki tókst að lesa skrána úr ytri skráageymslu. Hafðu samband við kerfisstjóra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Subscr ori - NamedType ReadFailedErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 225158890 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates a directory in the configured storage connection.</source>
           <target>Býr til möppu í uppsettri geymslutengingu.</target>

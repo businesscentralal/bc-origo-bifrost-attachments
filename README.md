@@ -203,6 +203,11 @@ through `Storage Full ori` and need no second assignment.
 
 ---
 
+Reading an attachment needs no Bifröst permission set: a user who may open it in Business Central
+gets its content, also when the file is in external storage. The app grants that read only; the
+storage tables and message types still require the permission set. If such a read fails, the user
+sees a general message without the storage path, the connection or the provider's text.
+
 ## Protect attachment-backed files
 
 `/invoices/scan.pdf/` and `invoices/scan.pdf` address the same file under the configured base path.

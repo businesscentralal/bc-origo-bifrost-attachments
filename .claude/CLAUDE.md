@@ -282,3 +282,5 @@ Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Stor
 #348 (31.12.2026, Dvalinn worker-1): test codeunit **96232** `Storage Copy 348 Tests ori` and test permission set **96238** `Att348 Native ori`. Checked against current main and open PRs #350/#352; #352 keeps codeunit 96231. No new product objects.
 
 #349 (01.01.2027, Álfr worker-46): test codeunit **96233** `Storage Copy 349 Tests ori` and test permission set **96239** `Att349 Native ori`. No open PRs to check against. No new product objects.
+
+#355 (01.01.2027, Ái worker-40): test codeunit **96234** `Storage Read Rights 355 ori` and test permission set **96240** `Att355 Native ori`. No new product objects.
