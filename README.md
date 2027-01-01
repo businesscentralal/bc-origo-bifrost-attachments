@@ -78,6 +78,9 @@ For uploads destined for a record, omit `storageCode` in `Storage.Upload.Begin` 
    `Storage.Upload.CommitToRecord` accept optional `kind` (photo, signature, document, voiceNote), `capturedAt`
    (ISO 8601) and `caption`, stored in `Storage Attach. Meta ori` (no location). `Storage.Attachment.ListForRecord`
    (read) lists a record's document attachments with kind, size and capture metadata, newest first, paged.
+   When Business Central copies an attachment while posting, converting a document or renaming a record, the
+   copy gets its own row with the same values, also for users without storage rights (#349). Deleting one
+   attachment deletes only its own row.
 4. **Upload large files in chunks.** `Storage.Upload.Begin` opens a session, `Storage.Upload.Append`
    adds base64 chunks, `Storage.Upload.Status` reports progress, and `Storage.Upload.Commit`
    assembles the chunks and writes the finished file to storage. `Storage.Upload.Abort` discards a

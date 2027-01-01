@@ -280,3 +280,5 @@ Test-only story #277 allocation (14.12.2026, worker-8): codeunit **96288** `Stor
 #301 (30.12.2026, Alvíss worker-4): event enum extension 10035143 (values 10035143/10035144), codeunits 10035210–10035212, settings table 10035143 and page 10035141. Tests: codeunits 96220–96223, receipt table 96220, permission set 96298. Next free product codeunit 10035213, table 10035144, page 10035142, enum extension 10035144.
 
 #348 (31.12.2026, Dvalinn worker-1): test codeunit **96232** `Storage Copy 348 Tests ori` and test permission set **96238** `Att348 Native ori`. Checked against current main and open PRs #350/#352; #352 keeps codeunit 96231. No new product objects.
+
+#349 (01.01.2027, Álfr worker-46): test codeunit **96233** `Storage Copy 349 Tests ori` and test permission set **96239** `Att349 Native ori`. No open PRs to check against. No new product objects.

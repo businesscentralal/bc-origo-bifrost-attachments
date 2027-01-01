@@ -339,7 +339,7 @@ codeunit 10035199 "Storage Contract Guide ori"
                     '- ' + ExternalWriteRule());
             'Storage.Attachment.ListForRecord':
                 exit('- Lists Document Attachment rows of the record only; Incoming Document attachments and Projects visit photos and signatures are not included.' + Lf() +
-                    '- kind, capturedAt and caption come from Storage.Attachment.CreateForRecord or Storage.Upload.CommitToRecord; rows created without them have an empty kind and are left out when kind is sent.' + Lf() +
+                    '- kind, capturedAt and caption come from Storage.Attachment.CreateForRecord or Storage.Upload.CommitToRecord; rows created without them have an empty kind and are left out when kind is sent. A copy that Business Central makes, for example at posting, keeps the same values.' + Lf() +
                     '- sizeBytes: offloaded rows use the stored link size, other rows the size stored at create, else the media length; null when it cannot be read. capturedBy is empty when the caller cannot read User. No location is stored.' + Lf() +
                     '- take is 1 to 1000 (default 100); skip defaults to 0. noOfRecords counts every matching row.');
             'Storage.Attachment.CreateFromStaging':

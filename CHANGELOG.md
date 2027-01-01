@@ -4,6 +4,15 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #349
+
+### Fixed
+- The capture details of an attachment (kind, caption, when it was captured, who sent it and its size) now follow it when Business Central copies the attachment: when a purchase or sales document is posted, when a quote or blanket order becomes an order or invoice, and when a customer is renamed. This applies to attachments on the document and on its lines, whether or not the file was moved to storage. Before, the details were deleted together with the first attachment.
+- Each copy has its own details. Deleting one attachment deletes only its own. This also works for Business Central users without storage rights; reading or creating the details directly still requires storage rights.
+- If Business Central has several possible first attachments with different details, the copy gets none, posting continues and the app writes a log entry.
+- Details that were lost at posting before this version cannot be recovered. The upgrade does not add details to copies that already exist.
+- Internal field 7 `Attachment ID` and its index on table 10035140, filled at upgrade for existing details. Test codeunit 96233 and test permission set 96239. No new product objects.
+
 ## [Unreleased] — #348
 
 ### Fixed
