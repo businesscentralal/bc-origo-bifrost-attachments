@@ -12,12 +12,20 @@ codeunit 96294 "Storage External 282 ori" implements "Storage Connector ori", "S
     var
         RefuseDelete: Boolean;
         Truncated: Boolean;
+        ReadRefusal: Text;
 
     /// <summary>Configures deterministic delete refusal and incomplete listing.</summary>
     procedure Configure(NewRefuseDelete: Boolean; NewTruncated: Boolean)
     begin
         RefuseDelete := NewRefuseDelete;
         Truncated := NewTruncated;
+        ReadRefusal := '';
+    end;
+
+    /// <summary>Makes every later read fail with the given provider text, until Configure is called.</summary>
+    procedure RefuseRead(NewReadRefusal: Text)
+    begin
+        ReadRefusal := NewReadRefusal;
     end;
 
     /// <summary>Reports whether the simulated provider listing is incomplete.</summary>
@@ -58,6 +66,8 @@ codeunit 96294 "Storage External 282 ori" implements "Storage Connector ori", "S
     var
         Mock: Codeunit "Storage Mock Impl";
     begin
+        if ReadRefusal <> '' then
+            Error(ReadRefusal);
         Mock.GetFile(StorageSetup, Path, TempBlob);
     end;
 
