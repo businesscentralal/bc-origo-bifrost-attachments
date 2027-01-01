@@ -1,11 +1,11 @@
 namespace Origo.Bifrost.Attachments;
 
-using System.Apps;
 using System.Environment.Configuration;
+using System.ExternalFileStorage;
 
 /// <summary>
-/// Setup wizard for Bifrost Attachments. Guides the user through enabling
-/// HTTP client requests so the extension can communicate with external storage.
+/// Setup wizard for Bifrost Attachments: an introduction and the storage connections. The app makes no HTTP
+/// requests itself, so the wizard only points to the connector app. The wizard writes no connection.
 /// </summary>
 page 10035140 "Storage Setup Wizard ori"
 {
@@ -32,36 +32,20 @@ page 10035140 "Storage Setup Wizard ori"
                 group(WelcomeNote)
                 {
                     Caption = 'Note', Comment = 'is-IS=Athugasemd';
-                    InstructionalText = 'You need a configured file storage account (Azure Blob, Azure File Share, or SharePoint) and outbound HTTP must be enabled for this extension.', Comment = 'is-IS=Þú þarft uppsettan skráageymslureikning (Azure Blob, Azure File Share eða SharePoint) og HTTP-biðlarabeiðnir þurfa að vera virkar fyrir þessa viðbót.';
+                    InstructionalText = 'You need a configured file storage account (Azure Blob, Azure File Share, or SharePoint). The storage connector is a separate app. If it cannot reach the storage, an administrator may need to turn on Allow HttpClient Requests for the connector app in Extension Management.', Comment = 'is-IS=Þú þarft uppsettan skráageymslureikning (Azure Blob, Azure File Share eða SharePoint). Geymslutengillinn er sérstakt forrit. Ef hann nær ekki sambandi við geymsluna gæti kerfisstjóri þurft að kveikja á Leyfa HttpClient-beiðnir fyrir tengilforritið í Viðbótastjórnun.';
                 }
             }
-            group(Step2Http)
+            group(Step2Connection)
             {
                 Visible = (CurrentStep = 2);
-                group(HttpHeader)
+                group(ConnectionHeader)
                 {
-                    Caption = 'Enable HTTP Client Requests', Comment = 'is-IS=Virkja HTTP-biðlarabeiðnir';
-                    InstructionalText = 'Bifrost Attachments requires outbound HTTP to communicate with external storage providers. Please enable Allow HttpClient Requests for this extension.', Comment = 'is-IS=Bifröst viðhengi þarf útleið HTTP til að eiga samskipti við ytri geymsluveitendur. Vinsamlegast virkjaðu Leyfa HttpClient-beiðnir fyrir þessa viðbót.';
+                    Caption = 'Storage connection', Comment = 'is-IS=Geymslutenging';
+                    InstructionalText = 'The storage connector is a separate app. If it cannot reach the storage, an administrator may need to turn on Allow HttpClient Requests for the connector app in Extension Management.', Comment = 'is-IS=Geymslutengillinn er sérstakt forrit. Ef hann nær ekki sambandi við geymsluna gæti kerfisstjóri þurft að kveikja á Leyfa HttpClient-beiðnir fyrir tengilforritið í Viðbótastjórnun.';
                 }
-                group(HttpStatus)
+                part(ConnectionList; "Storage Conn. Part ori")
                 {
-                    Caption = 'Status', Comment = 'is-IS=Staða';
-                    field(HttpEnabledField; HttpStatusTxt)
-                    {
-                        Caption = 'HTTP Client Requests', Comment = 'is-IS=HTTP-biðlarabeiðnir';
-                        ToolTip = 'Shows whether HTTP client requests are currently enabled for this extension.', Comment = 'is-IS=Sýnir hvort HTTP-biðlarabeiðnir séu virkar fyrir þessa viðbót.';
-                        Editable = false;
-                        StyleExpr = HttpStatusStyle;
-                    }
-                }
-            }
-            group(Step3Finish)
-            {
-                Visible = (CurrentStep = 3);
-                group(FinishHeader)
-                {
-                    Caption = 'Setup Complete', Comment = 'is-IS=Uppsetningu lokið';
-                    InstructionalText = 'HTTP client requests are enabled. You can now configure storage connections from the Bifrost Storage Setup page. Use the Storage Setup Wizard action on the Bifrost Setup page to add file accounts.', Comment = 'is-IS=HTTP-biðlarabeiðnir eru virkar. Þú getur nú stillt geymslutengingar á uppsetningarsíðu Bifröst geymslu. Notaðu aðgerðina Uppsetningarleiðsögn geymslu á uppsetningarsíðu Bifröst til að bæta við skráageymslureikningum.';
+                    Caption = 'Storage Connections', Comment = 'is-IS=Geymslutengingar';
                 }
             }
         }
@@ -76,12 +60,11 @@ page 10035140 "Storage Setup Wizard ori"
                 Caption = 'Back', Comment = 'is-IS=Til baka';
                 Image = PreviousRecord;
                 InFooterBar = true;
-                Enabled = BackEnabled;
+                Enabled = (CurrentStep > 1);
 
                 trigger OnAction()
                 begin
                     CurrentStep -= 1;
-                    UpdateControls();
                 end;
             }
             action(ActionNext)
@@ -89,14 +72,39 @@ page 10035140 "Storage Setup Wizard ori"
                 Caption = 'Next', Comment = 'is-IS=Áfram';
                 Image = NextRecord;
                 InFooterBar = true;
-                Enabled = NextEnabled;
-                Visible = (CurrentStep < 3);
+                Visible = (CurrentStep < 2);
 
                 trigger OnAction()
                 begin
                     CurrentStep += 1;
-                    OnStepEnter();
-                    UpdateControls();
+                end;
+            }
+            action(FileAccountWizard)
+            {
+                Caption = 'Storage Setup Wizard', Comment = 'is-IS=Uppsetningarleiðsögn geymslu';
+                ToolTip = 'Run the guided setup to add a new file storage account (Azure Blob, Azure File Share, SharePoint, etc.).', Comment = 'is-IS=Keyra uppsetningarleiðsögnina til að bæta við nýjum skráageymslureikningi (Azure Blob, Azure File Share, SharePoint, o.fl.).';
+                Image = Setup;
+                InFooterBar = true;
+                Visible = (CurrentStep = 2);
+
+                trigger OnAction()
+                begin
+                    Page.RunModal(Page::"File Account Wizard");
+                    CurrPage.ConnectionList.Page.Update(false);
+                end;
+            }
+            action(StorageSetup)
+            {
+                Caption = 'Bifrost Storage Setup', Comment = 'is-IS=Uppsetning Bifröst geymslu';
+                ToolTip = 'View and manage storage connections used to route Bifrost file requests to file accounts.', Comment = 'is-IS=Skoða og stjórna geymslutengingum sem eru notaðar til að beina skráarbeiðnum Bifröst á skráageymslureikninga.';
+                Image = Attach;
+                InFooterBar = true;
+                Visible = (CurrentStep = 2);
+
+                trigger OnAction()
+                begin
+                    Page.RunModal(Page::"Storage Setup ori");
+                    CurrPage.ConnectionList.Page.Update(false);
                 end;
             }
             action(ActionFinish)
@@ -104,7 +112,7 @@ page 10035140 "Storage Setup Wizard ori"
                 Caption = 'Finish', Comment = 'is-IS=Ljúka';
                 Image = Approve;
                 InFooterBar = true;
-                Visible = (CurrentStep = 3);
+                Visible = (CurrentStep = 2);
 
                 trigger OnAction()
                 begin
@@ -112,125 +120,19 @@ page 10035140 "Storage Setup Wizard ori"
                     CurrPage.Close();
                 end;
             }
-            action(ActionEnableHttp)
-            {
-                Caption = 'Enable HTTP Client Requests', Comment = 'is-IS=Virkja HTTP-biðlarabeiðnir';
-                Image = Setup;
-                InFooterBar = true;
-                Visible = (CurrentStep = 2) and (not HttpEnabled) and CanWriteAppSetting;
-
-                trigger OnAction()
-                begin
-                    EnableHttpClientRequests();
-                    CheckHttpEnabled();
-                    UpdateControls();
-                end;
-            }
-            action(ActionOpenExtSettings)
-            {
-                Caption = 'Open Extension Settings', Comment = 'is-IS=Opna stillingar viðbótar';
-                Image = Setup;
-                InFooterBar = true;
-                Visible = (CurrentStep = 2) and (not HttpEnabled) and (not CanWriteAppSetting);
-
-                trigger OnAction()
-                begin
-                    Hyperlink(GetUrl(ClientType::Web, CompanyName, ObjectType::Page, 2500));
-                end;
-            }
-            action(ActionRefreshHttp)
-            {
-                Caption = 'Verify', Comment = 'is-IS=Staðfesta';
-                Image = Refresh;
-                InFooterBar = true;
-                Visible = (CurrentStep = 2);
-
-                trigger OnAction()
-                begin
-                    CheckHttpEnabled();
-                    UpdateControls();
-                end;
-            }
         }
     }
 
     var
-        HttpStatusTxt: Text;
-        HttpStatusStyle: Text;
-        HttpEnabled: Boolean;
-        CanWriteAppSetting: Boolean;
-        NextEnabled: Boolean;
-        BackEnabled: Boolean;
         CurrentStep: Integer;
-        HttpEnabledTok: Label 'Enabled', Comment = 'is-IS=Virkt';
-        HttpDisabledTok: Label 'Not Enabled - Please enable Allow HttpClient Requests', Comment = 'is-IS=Ekki virkt - Vinsamlegast virkjaðu Leyfa HttpClient-beiðnir';
 
     trigger OnOpenPage()
     var
         GuidedExperience: Codeunit "Guided Experience";
     begin
         CurrentStep := 1;
-        InitializeData();
         if GuidedExperience.IsAssistedSetupComplete(ObjectType::Page, Page::"Storage Setup Wizard ori") then
-            CurrentStep := 3;
-        UpdateControls();
-    end;
-
-    local procedure InitializeData()
-    var
-        NavAppSetting: Record "NAV App Setting";
-    begin
-        CanWriteAppSetting := NavAppSetting.WritePermission();
-        CheckHttpEnabled();
-    end;
-
-    local procedure OnStepEnter()
-    begin
-        if CurrentStep = 2 then
-            CheckHttpEnabled();
-    end;
-
-    local procedure UpdateControls()
-    begin
-        BackEnabled := CurrentStep > 1;
-        case CurrentStep of
-            2:
-                NextEnabled := HttpEnabled;
-            else
-                NextEnabled := true;
-        end;
-    end;
-
-    local procedure CheckHttpEnabled()
-    var
-        NavAppSetting: Record "NAV App Setting";
-        AppInfo: ModuleInfo;
-    begin
-        NavApp.GetCurrentModuleInfo(AppInfo);
-        NavAppSetting.SetLoadFields("Allow HttpClient Requests");
-        HttpEnabled := NavAppSetting.Get(AppInfo.Id()) and NavAppSetting."Allow HttpClient Requests";
-        if HttpEnabled then begin
-            HttpStatusTxt := HttpEnabledTok;
-            HttpStatusStyle := 'Favorable';
-        end else begin
-            HttpStatusTxt := HttpDisabledTok;
-            HttpStatusStyle := 'Unfavorable';
-        end;
-    end;
-
-    local procedure EnableHttpClientRequests()
-    var
-        NavAppSetting: Record "NAV App Setting";
-        AppInfo: ModuleInfo;
-    begin
-        NavApp.GetCurrentModuleInfo(AppInfo);
-        if not NavAppSetting.Get(AppInfo.Id()) then begin
-            NavAppSetting.Init();
-            NavAppSetting."App ID" := AppInfo.Id();
-            NavAppSetting.Insert();
-        end;
-        NavAppSetting."Allow HttpClient Requests" := true;
-        NavAppSetting.Modify();
+            CurrentStep := 2;
     end;
 
     local procedure FinishWizard()
