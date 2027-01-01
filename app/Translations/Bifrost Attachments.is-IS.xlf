@@ -195,6 +195,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Viðhengjatenging Bifröst geymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 4034440960 - Field 4068902960 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the document attachment ID retained when Business Central copies the attachment.</source>
+          <target>Tilgreinir viðhengjakennið sem helst þegar Business Central afritar viðhengið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir viðhengjakennið sem helst þegar Business Central afritar viðhengið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Attachment ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 4034440960 - Field 4068902960 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Attachment ID</source>
+          <target>Viðhengjakenni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðhengjakenni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Attachment ID - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4034440960 - Field 2140627312 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the size in bytes of the offloaded content.</source>
           <target>Tilgreinir stærð útvistaða innihaldsins í bætum.</target>
@@ -208,9 +220,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Content Size - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 4034440960 - Field 335761825 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies whether this attachment created a new storage file. Restore and attachment deletion preserve pre-existing files and links with unknown ownership.</source>
-          <target>Tilgreinir hvort þetta viðhengi stofnaði nýja geymsluskrá. Endurheimt og eyðing viðhengis varðveita fyrirliggjandi skrár og tengingar með óþekkt eignarhald.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort þetta viðhengi stofnaði nýja geymsluskrá. Endurheimt og eyðing viðhengis varðveita fyrirliggjandi skrár og tengingar með óþekkt eignarhald.</note>
+          <source>Specifies whether Bifrost created the shared storage file. Restore and deletion remove it only after its last attachment link is removed. Pre-existing files are preserved.</source>
+          <target>Tilgreinir hvort Bifröst stofnaði sameiginlegu geymsluskrána. Endurheimt og eyðing fjarlægja hana ekki fyrr en síðasta viðhengjatengingin hefur verið fjarlægð. Fyrirliggjandi skrár eru varðveittar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort Bifröst stofnaði sameiginlegu geymsluskrána. Endurheimt og eyðing fjarlægja hana ekki fyrr en síðasta viðhengjatengingin hefur verið fjarlægð. Fyrirliggjandi skrár eru varðveittar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attachment Link ori - Field Created Storage File - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Table 4034440960 - Field 335761825 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -2926,9 +2938,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Offload Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 242875302 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Restores an offloaded attachment's file from storage back into the database. Deletes only a remote file created by that attachment; pre-existing and legacy files are preserved.</source>
-          <target>Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir aðeins skrá í geymslu sem viðhengið stofnaði; skrár sem voru til fyrir og eldri skrár eru varðveittar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir aðeins skrá í geymslu sem viðhengið stofnaði; skrár sem voru til fyrir og eldri skrár eru varðveittar.</note>
+          <source>Restores an offloaded attachment's file from storage back into the database. Deletes a file created by Bifrost only when no other attachment uses it; pre-existing and legacy files are preserved.</source>
+          <target>Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana; skrár sem voru til fyrir og eldri skrár eru varðveittar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Endurheimtir viðhengisskrá úr geymslu í gagnagrunninn. Eyðir skrá, sem Bifröst stofnaði, því aðeins að ekkert annað viðhengi noti hana; skrár sem voru til fyrir og eldri skrár eru varðveittar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Restore Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 242875302 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -2938,9 +2950,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Restore Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 242875302 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Brings an offloaded or storage-linked attachment back into the Business Central database. Preserves pre-existing and legacy storage files; deletes only files created by that attachment.</source>
-          <target>Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Varðveitir skrár sem voru til fyrir og eldri skrár í geymslu; eyðir aðeins skrám sem viðhengið stofnaði.</note>
+          <source>Brings an offloaded or storage-linked attachment back into the Business Central database. Keeps pre-existing and legacy files; deletes a file created by Bifrost only when no other attachment uses it.</source>
+          <target>Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Fyrirliggjandi skrár haldast; skrá frá Bifröst er aðeins eytt ef ekkert annað viðhengi notar hana.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færir viðhengi sem var flutt eða tengt við geymslu aftur í Business Central gagnagrunninn. Fyrirliggjandi skrár haldast; skrá frá Bifröst er aðeins eytt ef ekkert annað viðhengi notar hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. Restore Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 555252258 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -3178,9 +3190,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - NamedType OrphanLinkNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4170002622 - NamedType 3907704377" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The storage path "%1" on connection "%2" already backs another attachment. Each storage file can back only one attachment.</source>
-          <target>Geymsluslóðin "%1" á tengingunni "%2" geymir þegar annað viðhengi. Hver skrá í geymslunni getur aðeins geymt eitt viðhengi.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = storage path, %2 = storage code, is-IS=Geymsluslóðin "%1" á tengingunni "%2" geymir þegar annað viðhengi. Hver skrá í geymslunni getur aðeins geymt eitt viðhengi.</note>
+          <source>The storage path "%1" on connection "%2" already backs another attachment. Only attachment copies made by Business Central may share a storage file.</source>
+          <target>Geymsluslóðin "%1" á tengingunni "%2" geymir þegar annað viðhengi. Aðeins afrit viðhengja sem Business Central býr til mega deila sömu geymsluskrá.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = storage path, %2 = storage code, is-IS=Geymsluslóðin "%1" á tengingunni "%2" geymir þegar annað viðhengi. Aðeins afrit viðhengja sem Business Central býr til mega deila sömu geymsluskrá.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Attachment Mgt ori - NamedType PathAlreadyLinkedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 4170002622 - NamedType 3333715519" size-unit="char" translate="yes" xml:space="preserve">

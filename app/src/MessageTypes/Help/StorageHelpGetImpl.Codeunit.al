@@ -189,7 +189,7 @@ codeunit 10035182 "Storage Help Get Impl ori" implements "Msg Interface ori", "M
         Guide.AppendLine('| Directories | `Storage.Directory.Create` | Creates a folder. |');
         Guide.AppendLine('| Directories | `Storage.Directory.Delete` | Deletes a folder that holds no linked file. |');
         Guide.AppendLine('| Attachments | `Storage.Attachment.Offload` | Moves the content of a document attachment to storage and links it. |');
-        Guide.AppendLine('| Attachments | `Storage.Attachment.Restore` | Writes linked content back into the attachment. Deletes only a file newly created by that attachment; pre-existing files and legacy links are preserved. |');
+        Guide.AppendLine('| Attachments | `Storage.Attachment.Restore` | Writes linked content back into the attachment. Deletes a file created by Bifrost only after its last attachment link is removed; pre-existing files and legacy links are preserved. |');
         Guide.AppendLine('| Attachments | `Storage.Attachment.CreateLinked` | Attaches a stored file to a new or existing incoming document. Optional `dataExchangeType`, `process` and `vendorNo`. |');
         Guide.AppendLine('| Attachments | `Storage.Attachment.CreateForRecord` | Creates an attachment on a record from base64 content. |');
         Guide.AppendLine('| Attachments | `Storage.Attachment.ListForRecord` | Lists the document attachments of a record with kind, size and capture metadata, newest first. |');
@@ -216,6 +216,8 @@ codeunit 10035182 "Storage Help Get Impl ori" implements "Msg Interface ori", "M
         Guide.AppendLine('## Linked files');
         Guide.AppendLine();
         Guide.AppendLine('A stored file that backs a document attachment is protected. Deleting it and writing a create, copy, move or upload commit onto its path are refused with `PreconditionFailed`; use `Storage.Attachment.Restore` to bring the content back first. When the storage connection of the attachment no longer exists, a file on another external connection that may hold its content is protected in the same way; create the connection again or use another path. A connection that attachments keep their content in cannot be deleted or given another code.');
+        Guide.AppendLine();
+        Guide.AppendLine('When Business Central copies an offloaded document attachment during posting, document conversion or rename, each copy keeps its own storage link, content and size. The copies share the file. Restore and attachment deletion remove only their own link; a file created by Bifrost is deleted only after the last document or incoming-document attachment link is removed. Files that already existed before linking or offload are preserved. CreateLinked and CreateForRecord still refuse an already linked file.');
         Guide.AppendLine();
         Guide.AppendLine('## Errors');
         Guide.AppendLine();

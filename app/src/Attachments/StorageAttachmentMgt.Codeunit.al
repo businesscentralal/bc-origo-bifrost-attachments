@@ -51,7 +51,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         NotOffloadedExpectedLbl: Label 'an attachment that is not offloaded', Comment = 'is-IS=viðhengi sem hefur ekki verið útvistað';
         NoStorageFileErr: Label 'No file was found in storage at "%1".', Comment = '%1 = storage path, is-IS=Engin skrá fannst í geymslunni á "%1".';
         NoStorageFileNextStepLbl: Label 'Check the path with Storage.File.Exists or Storage.File.List.', Comment = 'is-IS=Athugaðu slóðina með Storage.File.Exists eða Storage.File.List.';
-        PathAlreadyLinkedErr: Label 'The storage path "%1" on connection "%2" already backs another attachment. Each storage file can back only one attachment.', Comment = '%1 = storage path, %2 = storage code, is-IS=Geymsluslóðin "%1" á tengingunni "%2" geymir þegar annað viðhengi. Hver skrá í geymslunni getur aðeins geymt eitt viðhengi.';
+        PathAlreadyLinkedErr: Label 'The storage path "%1" on connection "%2" already backs another attachment. Only attachment copies made by Business Central may share a storage file.', Comment = '%1 = storage path, %2 = storage code, is-IS=Geymsluslóðin "%1" á tengingunni "%2" geymir þegar annað viðhengi. Aðeins afrit viðhengja sem Business Central býr til mega deila sömu geymsluskrá.';
         PathAlreadyLinkedNextStepLbl: Label 'Copy the file with Storage.File.Copy and link the copy, or attach the file with content instead.', Comment = 'is-IS=Afritaðu skrána með Storage.File.Copy og tengdu afritið eða hengdu skrána við með innihaldi.';
         UnlinkedExpectedLbl: Label 'a file that no attachment is linked to', Comment = 'is-IS=skrá sem ekkert viðhengi er tengt við';
         NativePermissionExpectedLbl: Label 'read and write permission on every linked attachment', Comment = 'is-IS=les- og skrifheimild á öllum tengdum viðhengjum';
@@ -193,7 +193,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         exit(true);
     end;
 
-    /// <summary>Restores attachment content and deletes only a remote file newly created by this attachment.</summary>
+    /// <summary>Restores attachment content and deletes a file created by Bifrost only after its last attachment link is removed.</summary>
     /// <param name="Argument">The message argument carrying <c>target</c> and <c>systemId</c>; receives the error response.</param>
     /// <param name="ResultData">Out: the success payload describing the restored file.</param>
     /// <returns>True when the attachment was restored; false when an error response was written.</returns>
@@ -247,7 +247,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         // file already gone. In this order a failing delete rolls the whole task back instead —
         // the attachment stays offloaded and its remote copy stays where the link says it is.
         Link.Delete(true);
-        if Link."Created Storage File" then
+        if Link."Created Storage File" and not IsStorageFileLinked(Link."Storage Code", Link."Storage Path") then
             Connector.DeleteFile(StorageSetup, Link."Storage Path");
         exit(true);
     end;
@@ -1518,8 +1518,31 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         StorageSetup: Record "Storage Setup ori";
         Connector: Interface "Storage Connector ori";
     begin
-        GetConnector(StorageCode, StorageSetup, Connector);
-        Connector.DeleteFile(StorageSetup, Path);
+        StorageSetup.SetLoadFields("Storage Type");
+        if not StorageSetup.Get(StorageCode) then
+            exit;
+        Connector := StorageSetup."Storage Type";
+        if Connector.FileExists(StorageSetup, Path) then
+            Connector.DeleteFile(StorageSetup, Path);
+    end;
+
+    /// <summary>Reports whether delete cleanup must run outside a TryFunction.</summary>
+    /// <param name="StorageCode">The link's storage connection.</param>
+    /// <returns>True for a connector whose writes participate in the database transaction.</returns>
+    internal procedure RemoteWritesInTransaction(StorageCode: Code[20]): Boolean
+    var
+        StorageSetup: Record "Storage Setup ori";
+        Connector: Interface "Storage Connector ori";
+        TransactionImpl: Interface "Storage Transaction ori";
+    begin
+        StorageSetup.SetLoadFields("Storage Type");
+        if not StorageSetup.Get(StorageCode) then
+            exit(false);
+        Connector := StorageSetup."Storage Type";
+        if not (Connector is "Storage Transaction ori") then
+            exit(false);
+        TransactionImpl := Connector as "Storage Transaction ori";
+        exit(TransactionImpl.WritesInTransaction());
     end;
 
     /// <summary>Tells whether a storage file backs an attachment, so it must not be deleted directly.</summary>
@@ -1835,7 +1858,8 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         exit(false);
     end;
 
-    local procedure LinkMatches(Link: Record "Storage Attachment Link ori"; StorageCode: Code[20]; Path: Text; IncludeDescendants: Boolean): Boolean
+    /// <summary>Compares linked content using the registered account and canonical storage path.</summary>
+    internal procedure LinkMatches(Link: Record "Storage Attachment Link ori"; StorageCode: Code[20]; Path: Text; IncludeDescendants: Boolean): Boolean
     var
         SelectedSetup: Record "Storage Setup ori";
         LinkSetup: Record "Storage Setup ori";

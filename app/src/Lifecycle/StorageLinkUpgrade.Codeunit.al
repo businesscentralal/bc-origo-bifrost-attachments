@@ -12,7 +12,7 @@ codeunit 10035148 "Storage Link Upgrade ori"
 {
     Access = Internal;
     Subtype = Upgrade;
-    Permissions = tabledata "Storage Attachment Link ori" = RD;
+    Permissions = tabledata "Storage Attachment Link ori" = RMD;
 
     trigger OnUpgradePerCompany()
     begin
@@ -26,10 +26,12 @@ codeunit 10035148 "Storage Link Upgrade ori"
     /// </summary>
     internal procedure RunCompanyUpgrade()
     var
+        Link: Record "Storage Attachment Link ori";
         StorageTakeover: Codeunit "Storage Takeover ori";
         UpgradeTag: Codeunit "Upgrade Tag";
     begin
         StorageTakeover.TryRunTakeOverAtInstall();
+        Link.BackfillAttachmentIDs();
 
         if UpgradeTag.HasUpgradeTag(GetOrphanLinkPurgeTag()) then
             exit;
