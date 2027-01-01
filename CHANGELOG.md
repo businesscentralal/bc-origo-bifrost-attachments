@@ -12,6 +12,12 @@ Business Central release versioning (`major.minor.build.revision`).
 - Automatic link and capture-detail cleanup also works for Business Central users without storage rights. Deleting the last attachment without those rights preserves the file and writes a log entry. Direct storage operations still require storage rights. Ambiguous copies proceed without selecting a file and preserve the possible source files.
 - The catalogue and selection descriptions of `Storage.Attachment.Restore` say, in English and Icelandic, that a file created by Bifröst is deleted only when no other attachment uses it.
 - Internal field 12 `Attachment ID` and its index on table 10035135 are backfilled for existing links. Test codeunit 96232 and test permission set 96238. No new product objects.
+## [Unreleased] — #351
+
+### Changed
+- The Attachments setup wizard no longer asks for HTTP client requests: this app makes no HTTP calls itself. It has two steps, the introduction and the storage connections, with actions that open Storage Setup Wizard and Bifrost Storage Setup. The texts say that the storage connector is a separate app that may need Allow HttpClient Requests. The wizard changes no HTTP setting and no existing connection.
+- The Setup Wizard tooltip on Attachments Setup says what the Bifrost setup wizard does now. New installations get a new description in Assisted Setup; existing entries keep theirs.
+- No new product objects. Tests: codeunit 96231 `Storage Wizard 351 Tests ori`.
 
 ## [Unreleased] — #345
 
