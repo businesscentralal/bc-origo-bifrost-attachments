@@ -751,6 +751,30 @@ codeunit 96226 "DataExch Refusal82 Tests ori"
             Error(FailureErr);
     end;
 
+    /// <summary>#368 AC15: an empty source is refused under the existing restricted export permissions.</summary>
+    [Test]
+    procedure Scenario_AC15_EmptyTableId_Restricted()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Payload: Text;
+        DefinitionCode: Code[20];
+    begin
+        // [GIVEN] A bare Generic Export definition and the dispatcher's restricted caller.
+        DefinitionCode := CreateDefinition("Data Exchange Definition Type"::"Generic Export");
+        Request.Add('dataExchDefCode', DefinitionCode);
+        Request.Add('tableId', '');
+        Request.Add('tableView', 'WHERE(No.=CONST(DXE368))');
+        Request.Add('inline', true);
+        Request.WriteTo(Payload);
+        // [WHEN] The public export entry point reads an empty tableId.
+        Response := Dispatch("Message Type ori"::"DataExchange.Export.Run", Payload);
+        // [THEN] Source validation precedes mapping/writer checks and writes nothing.
+        AssertRefusal(Response, 'MissingParameter', 'tableId', '');
+        LibraryAssert.AreEqual(1, ErrorCount(Response), '#368 restricted caller receives one refusal.');
+        LibraryAssert.AreEqual(0, EntryCount(DefinitionCode), '#368 restricted refusal writes no entry.');
+    end;
+
     local procedure DispatchExport(DefinitionCode: Text; FileName: Text): JsonObject
     var
         Request: JsonObject;

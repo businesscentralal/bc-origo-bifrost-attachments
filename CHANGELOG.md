@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #368
+
+### Fixed
+- `DataExchange.Export.Run` treats empty or null `tableId`/`tableName`, and `tableId` 0, as left out. With no other record source it returns `MissingParameter` on `tableId`; previously it answered `Success` and could export the whole mapping table. An empty table ID now falls through to `tableName`, and `recordIds: null` no longer bypasses the missing-source refusal.
+- Invalid source formats keep their existing refusals, including empty `recordIds` strings and arrays. `tableView` with the key `recordIds` remains invalid even when its value is null. Regression tests extend existing codeunits 96243 and 96226; no new object IDs.
+
 ## [Unreleased] — #361
 
 ### Fixed
