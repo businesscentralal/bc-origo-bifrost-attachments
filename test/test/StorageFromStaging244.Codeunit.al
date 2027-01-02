@@ -25,6 +25,96 @@ codeunit 96284 "Storage FromStaging 244 ori"
         Staging: Codeunit "Blob Staging ori";
         MockState: Codeunit "Storage Mock State";
 
+    /// <summary>Issue 371 AC01: both English help surfaces describe the Incoming Document number exactly once.</summary>
+    [Test]
+    procedure Scenario_AC01_Issue371_ResponseHelp_1033()
+    begin
+        CheckIncomingResponseHelp(1033);
+    end;
+
+    /// <summary>Issue 371 AC02: both Icelandic help surfaces keep the same English field description.</summary>
+    [Test]
+    procedure Scenario_AC02_Issue371_ResponseHelp_1039()
+    begin
+        CheckIncomingResponseHelp(1039);
+    end;
+
+    /// <summary>Issue 371 AC03: every IncomingDocument success field is described by the registered help.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC03_Issue371_IncomingAnswer_AllFieldsInHelp()
+    var
+        DataObject: JsonObject;
+    begin
+        DataObject := CreateIssue371IncomingAttachment(0);
+        AssertAllAnswerFieldsInHelp(DataObject);
+        Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
+    end;
+
+    /// <summary>Issue 371 AC04: every DocumentAttachment success field is described by the registered help.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC04_Issue371_DocumentAnswer_AllFieldsInHelp()
+    var
+        DataObject: JsonObject;
+        CustomerNo: Code[20];
+    begin
+        DataObject := CreateIssue371DocumentAttachment(CustomerNo);
+        AssertAllAnswerFieldsInHelp(DataObject);
+        Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
+        DeleteCustomer(CustomerNo);
+    end;
+
+    /// <summary>Issue 371 AC05: an omitted number returns the Incoming Document number on the saved attachment.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC05_Issue371_NewIncomingDocument_EntryNo()
+    var
+        IncomingAttachment: Record "Incoming Document Attachment";
+        DataObject: JsonObject;
+        AttachmentSystemId: Guid;
+    begin
+        DataObject := CreateIssue371IncomingAttachment(0);
+        Evaluate(AttachmentSystemId, Fixture.ReadText(DataObject, 'systemId'));
+        LibraryAssert.IsTrue(IncomingAttachment.GetBySystemId(AttachmentSystemId), 'The saved attachment exists.');
+        LibraryAssert.IsTrue(IncomingAttachment."Incoming Document Entry No." > 0, 'A new Incoming Document was created.');
+        LibraryAssert.AreEqual(IncomingAttachment."Incoming Document Entry No.", Fixture.ReadInt(DataObject, 'incomingDocumentEntryNo'), 'The answer identifies the saved attachment parent.');
+        Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
+    end;
+
+    /// <summary>Issue 371 AC06: an explicitly requested existing Incoming Document is returned and used.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC06_Issue371_ExistingIncomingDocument_EntryNo()
+    var
+        IncomingAttachment: Record "Incoming Document Attachment";
+        DataObject: JsonObject;
+        IncomingEntryNo: Integer;
+        AttachmentSystemId: Guid;
+    begin
+        IncomingEntryNo := Fixture.CreateIncomingDocument('X371 existing Incoming Document');
+        DataObject := CreateIssue371IncomingAttachment(IncomingEntryNo);
+        LibraryAssert.AreEqual(IncomingEntryNo, Fixture.ReadInt(DataObject, 'incomingDocumentEntryNo'), 'The answer returns the requested existing number.');
+        Evaluate(AttachmentSystemId, Fixture.ReadText(DataObject, 'systemId'));
+        LibraryAssert.IsTrue(IncomingAttachment.GetBySystemId(AttachmentSystemId), 'The saved attachment exists.');
+        LibraryAssert.AreEqual(IncomingEntryNo, IncomingAttachment."Incoming Document Entry No.", 'The saved attachment belongs to the requested document.');
+        Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
+    end;
+
+    /// <summary>Issue 371 AC07: the IncomingDocument-only number is absent from DocumentAttachment answers.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Scenario_AC07_Issue371_DocumentAnswer_NoEntryNo()
+    var
+        DataObject: JsonObject;
+        CustomerNo: Code[20];
+    begin
+        DataObject := CreateIssue371DocumentAttachment(CustomerNo);
+        LibraryAssert.IsFalse(DataObject.Contains('incomingDocumentEntryNo'), 'DocumentAttachment has no Incoming Document number.');
+        Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
+        DeleteCustomer(CustomerNo);
+    end;
+
     /// <summary>Issue 315 AC01: direct and public help describe the DocumentAttachment response in English.</summary>
     [Test]
     procedure Scenario_315_AC01_ResponseHelp_1033()
@@ -463,6 +553,92 @@ codeunit 96284 "Storage FromStaging 244 ori"
         LibraryAssert.IsFalse(Staging.Exists(StagingId), 'The staging row is taken.');
         Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
         DeleteCustomer(CustomerNo);
+    end;
+
+    local procedure CheckIncomingResponseHelp(LanguageId: Integer)
+    var
+        Contract: Interface "Msg Contract ori";
+        DirectResponse: JsonObject;
+        HelpResponse: JsonObject;
+        Request: JsonObject;
+        Token: JsonToken;
+        Row: JsonToken;
+        SavedLanguage: Integer;
+    begin
+        Fixture.InitializeStorage();
+        Contract := "Message Type ori"::"Storage.Attachment.CreateFromStaging";
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        LibraryAssert.IsTrue(Contract.GetResponse(DirectResponse), 'The registered response chapter exists.');
+        GlobalLanguage(SavedLanguage);
+        Request.ReadFrom('{"messageTypes":["Storage.Attachment.CreateFromStaging"],"chapters":["response"]}');
+        Request.Add('lcid', LanguageId);
+
+        HelpResponse := Fixture.Dispatch("Message Type ori"::"Help.Implementation.Get", Request);
+
+        AssertResponseField(DirectResponse, 'incomingDocumentEntryNo', 'integer', 'The Incoming Document the attachment belongs to. Only for IncomingDocument.');
+        LibraryAssert.IsTrue(HelpResponse.Get('result', Token), 'Public help returns result rows.');
+        LibraryAssert.AreEqual(1, Token.AsArray().Count(), 'Exactly one message type was requested.');
+        Token.AsArray().Get(0, Row);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Row.AsObject(), 'status'), 'The help row succeeds.');
+        LibraryAssert.IsTrue(Row.AsObject().Get('response', Token), 'Public help contains the response chapter.');
+        AssertResponseField(Token.AsObject(), 'incomingDocumentEntryNo', 'integer', 'The Incoming Document the attachment belongs to. Only for IncomingDocument.');
+        Fixture.CleanupStorage(CopyStr(Fixture.StorageCode(), 1, 20));
+    end;
+
+    local procedure CreateIssue371IncomingAttachment(IncomingEntryNo: Integer) DataObject: JsonObject
+    var
+        Request: JsonObject;
+        StagingId: Guid;
+    begin
+        Fixture.InitializeStorage();
+        StagingId := Stage('X371 incoming attachment', 'X371.pdf');
+        Request.Add('storageCode', Fixture.StorageCode());
+        Request.Add('stagingId', Format(StagingId, 0, 4));
+        Request.Add('target', 'IncomingDocument');
+        if IncomingEntryNo <> 0 then
+            Request.Add('incomingDocumentEntryNo', IncomingEntryNo);
+
+        DataObject := Fixture.Data(Fixture.Dispatch("Message Type ori"::"Storage.Attachment.CreateFromStaging", Request));
+        LibraryAssert.AreEqual('IncomingDocument', Fixture.ReadText(DataObject, 'target'), 'The IncomingDocument branch succeeded.');
+        LibraryAssert.IsFalse(Staging.Exists(StagingId), 'Successful dispatch consumed its own staging row.');
+    end;
+
+    local procedure CreateIssue371DocumentAttachment(var CustomerNo: Code[20]) DataObject: JsonObject
+    var
+        Request: JsonObject;
+        StagingId: Guid;
+    begin
+        Fixture.InitializeStorage();
+        CustomerNo := Fixture.CreateCustomers(1, 'X371').Get(1);
+        StagingId := Stage('X371 customer attachment', 'X371.txt');
+        Request := RecordRequest(StagingId, CustomerNo);
+        Request.Add('target', 'DocumentAttachment');
+
+        DataObject := Fixture.Data(Fixture.Dispatch("Message Type ori"::"Storage.Attachment.CreateFromStaging", Request));
+        LibraryAssert.AreEqual('DocumentAttachment', Fixture.ReadText(DataObject, 'target'), 'The DocumentAttachment branch succeeded.');
+        LibraryAssert.IsFalse(Staging.Exists(StagingId), 'Successful dispatch consumed its own staging row.');
+    end;
+
+    local procedure AssertAllAnswerFieldsInHelp(DataObject: JsonObject)
+    var
+        Contract: Interface "Msg Contract ori";
+        Response: JsonObject;
+        FieldsToken: JsonToken;
+        FieldToken: JsonToken;
+        FieldName: Text;
+        Matches: Integer;
+    begin
+        Contract := "Message Type ori"::"Storage.Attachment.CreateFromStaging";
+        LibraryAssert.IsTrue(Contract.GetResponse(Response), 'The registered response chapter exists.');
+        LibraryAssert.IsTrue(Response.Get('fields', FieldsToken), 'The response chapter declares its fields.');
+        foreach FieldName in DataObject.Keys() do begin
+            Matches := 0;
+            foreach FieldToken in FieldsToken.AsArray() do
+                if Fixture.ReadText(FieldToken.AsObject(), 'name') = FieldName then
+                    Matches += 1;
+            LibraryAssert.AreEqual(1, Matches, FieldName + ' from the success answer is described exactly once.');
+        end;
     end;
 
     local procedure CheckAttachmentResponseHelp(LanguageId: Integer)

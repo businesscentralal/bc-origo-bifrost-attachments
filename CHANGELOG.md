@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #371
+
+### Fixed
+- `Storage.Attachment.CreateFromStaging` response help lists `incomingDocumentEntryNo` as an integer for the IncomingDocument target. The help description remains English in both session languages; runtime output is unchanged.
+- Seven regression tests in existing codeunit 96284 cover both help surfaces, both attachment targets and new or existing Incoming Documents. No new object IDs.
+
 ## [Unreleased] — #369
 
 ### Fixed
