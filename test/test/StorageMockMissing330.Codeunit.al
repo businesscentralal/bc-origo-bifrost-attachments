@@ -362,9 +362,12 @@ codeunit 96253 "Storage Mock Missing 330 ori"
             MockState.Reset();
             Response := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
             LibraryAssert.AreEqual(ReadText(LinkedResponse, 'error'), ReadText(Response, 'error'), 'The linked refusal precedes a read of the missing file.');
-            Request.Replace('fileName', '');
-            AssertCode("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, 'MissingParameter', LanguageId);
-            Request.Replace('fileName', 'Xfile.txt');
+            Request.Replace('tableId', 'Customer');
+            Response := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
+            LibraryAssert.AreEqual('Error', ReadText(Response, 'status'), 'A malformed table id is refused.');
+            LibraryAssert.AreEqual('InvalidParameterFormat', ReadText(Response, 'code'), 'Table id validation precedes the linked-file refusal.');
+            LibraryAssert.AreEqual('tableId', ReadText(Response, 'parameter'), 'The validation refusal names the malformed table id.');
+            Request.Replace('tableId', Database::Customer);
             Link.Get(Database::"Document Attachment", AttachmentId);
             Link."Storage Code" := 'X359GONE';
             Link.Modify();

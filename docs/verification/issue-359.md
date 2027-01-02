@@ -21,7 +21,7 @@ The six new tests extend codeunit 96253. No object IDs are allocated. Targeted r
 96206 (content sources) and 96212 (structured errors). Existing codeunit 96253 includes a test
 using the restricted `Storage Iface ori` permission set.
 
-MCP verification uses the worker-owned W1 tenant w129-15, a synthetic customer, a Mock storage
+MCP verification uses Alvíss's worker-owned W1 tenant w129-14, a synthetic customer, a Mock storage
 connection and an absent path. A temporary verification-only test app seeds and removes that
 connection, because the generic data API correctly refuses internal storage setup writes.
 The temporary app is not part of the shipped product or test package.
