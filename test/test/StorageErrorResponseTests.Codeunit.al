@@ -1,8 +1,8 @@
 namespace Origo.Bifrost.Attachments.Test;
 
-using Microsoft.Sales.Customer;
-using Microsoft.Foundation.Attachment;
 using Microsoft.EServices.EDocument;
+using Microsoft.Foundation.Attachment;
+using Microsoft.Sales.Customer;
 using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
 using System.Text;
@@ -610,7 +610,9 @@ codeunit 96212 "Storage Error Response Tests"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         RequestJson: JsonObject;
     begin
+        LowerPermissions.StopLoggingNAVPermissions();
         Initialize();
+        LowerPermissions.StartLoggingNAVPermissions();
         LowerPermissions.SetExactPermissionSet('Storage238 Test ori');
         LowerPermissions.AddPermissionSet('BIFROST Full ori');
         RequestJson.Add('fileName', 'negative.txt');
