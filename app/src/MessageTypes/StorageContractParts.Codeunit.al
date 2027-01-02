@@ -1043,6 +1043,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             'Storage.Attachment.CreateFromStaging':
                 begin
                     Fields.Add(ContractMgt.ResponseField('target', 'string', 'DocumentAttachment or IncomingDocument.'));
+                    Fields.Add(ContractMgt.ResponseField('incomingDocumentEntryNo', 'integer', 'The Incoming Document the attachment belongs to. Only for IncomingDocument.'));
                     Fields.Add(ContractMgt.ResponseField('tableId', 'integer', 'The host record table ID. Only for DocumentAttachment.'));
                     Fields.Add(ContractMgt.ResponseField('no', 'string', 'The host record number. Only for DocumentAttachment.'));
                     Fields.Add(ContractMgt.ResponseField('documentType', 'string', 'The Document Attachment document type name. Only for DocumentAttachment.'));

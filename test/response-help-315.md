@@ -2,6 +2,7 @@
 
 | Field | JSON type | Meaning |
 | --- | --- | --- |
+| incomingDocumentEntryNo (#371) | integer | The Incoming Document the attachment belongs to; IncomingDocument only |
 | tableId | integer | Host record table ID; DocumentAttachment only |
 | no | string | Host record number; DocumentAttachment only |
 | documentType | string | Document Attachment document type name; DocumentAttachment only |
@@ -13,6 +14,14 @@ The shared response chapter supplies these descriptions to `Help.Implementation.
 Existing codeunit 96284 contains `Scenario_315_AC01_ResponseHelp_1033` and `Scenario_315_AC01_ResponseHelp_1039`. Each checks the registered response chapter and requests the response chapter through the public dispatcher, asserting field uniqueness, wire types and English target scope. The existing bilingual DocumentAttachment mock scenarios compare all five returned values with the saved attachment. Existing refusal and IncomingDocument cases retain coverage of staging retention and the other target. No new objects, permissions, parameters or provider calls.
 
 Screenshots: n/a (help contract only; no page or action change). Licence-path checks: NOT_RUN (standing ruling).
+
+## Incoming Document response help (#371)
+
+Seven named `Scenario_AC01_Issue371_` through `Scenario_AC07_Issue371_` tests in codeunit 96284 check the field once as `integer` with the same English description in 1033 and 1039, directly and through `Help.Implementation.Get`; compare every successful answer key with the response chapter for both targets; compare the returned entry number with the saved attachment or the explicitly requested existing Incoming Document; and assert that DocumentAttachment answers omit it. All runtime calls use public dispatch with Mock storage and remove their fixtures.
+
+MCP verification requests only the response chapter in 1033 and 1039 and records the requested LCID, translated row description and field together. No business data or provider calls are needed.
+
+The unchanged codeunit 96265 is a regression check. Its `AppOrdinals()` range ends at 10035173 and omits CreateFromStaging (10035177); widening that range is a separate issue under clarification 1.
 
 ## Verification
 
