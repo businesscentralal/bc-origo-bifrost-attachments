@@ -131,8 +131,8 @@
         </trans-unit>
         <trans-unit id="Table 3544859647 - Field 2739864795 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the SystemId of the document attachment the metadata belongs to.</source>
-          <target>Tilgreinir kerfiskenni fylgiskjalsins sem lýsigögnin tilheyra.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir kerfiskenni fylgiskjalsins sem lýsigögnin tilheyra.</note>
+          <target>Tilgreinir kerfiskenni viðhengisins sem lýsigögnin tilheyra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir kerfiskenni viðhengisins sem lýsigögnin tilheyra.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Storage Attach. Meta ori - Field Attachment System Id - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Table 3544859647 - Field 2739864795 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -2921,8 +2921,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1039212098 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Lists the document attachments of a record with kind, size, capture time, user and caption, newest first.</source>
-          <target>Birtir fylgiskjöl færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Birtir fylgiskjöl færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.</note>
+          <target>Birtir viðhengi færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birtir viðhengi færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Att. ListForRecord ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1039212098 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
