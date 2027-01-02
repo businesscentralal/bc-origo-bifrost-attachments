@@ -584,7 +584,7 @@ codeunit 10035199 "Storage Contract Guide ori"
             'Storage.File.CreateFromStaging':
                 Pair(MessageType, '"storageCode":"ARCHIVE","path":"incoming/layout.docx","stagingId":"' + Guid + '","expectedCount":1', '{"path":"incoming/layout.docx","contentLength":3145728,"stagingId":"' + Guid + '","overwritten":false}', RequestText, ResponseText);
             'Storage.File.CopyToStaging':
-                Pair(MessageType, '"storageCode":"ARCHIVE","path":"incoming/layout.docx"', '{"stagingId":"' + Guid + '","size":3145728,"contentType":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","fileName":"layout.docx","nextStep":"Pass stagingId to the consuming message type as the same user in the same company. Its take consumes the staged file."}', RequestText, ResponseText);
+                Pair(MessageType, '"storageCode":"ARCHIVE","path":"incoming/layout.docx","contentType":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"', '{"stagingId":"' + Guid + '","size":3145728,"contentType":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","fileName":"layout.docx","nextStep":"Pass stagingId to LLM.Prompt.Ask, LLM.Prompt.Complete, Dashboard.Page.Set, Memory.*.Set or ReportLayout.Set as the same user in the same company. Its take consumes the staged file."}', RequestText, ResponseText);
             else
                 exit(false);
         end;
