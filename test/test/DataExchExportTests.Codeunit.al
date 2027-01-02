@@ -759,6 +759,312 @@ codeunit 96243 "DataExch Export Tests ori"
         Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
     end;
 
+    /// <summary>#368 AC01: verifies EmptyTableId Refused through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC01_EmptyTableId_Refused()
+    begin
+        AssertSource368(1);
+    end;
+
+    /// <summary>#368 AC02: verifies NullTableId Refused through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC02_NullTableId_Refused()
+    begin
+        AssertSource368(2);
+    end;
+
+    /// <summary>#368 AC03: verifies ZeroTableId Refused through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC03_ZeroTableId_Refused()
+    begin
+        AssertSource368(3);
+    end;
+
+    /// <summary>#368 AC04: verifies EmptyTableName Refused through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC04_EmptyTableName_Refused()
+    begin
+        AssertSource368(4);
+    end;
+
+    /// <summary>#368 AC05: verifies NullRecordIds Refused through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC05_NullRecordIds_Refused()
+    begin
+        AssertSource368(5);
+    end;
+
+    /// <summary>#368 AC06: verifies EmptyTableId NoEntry through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC06_EmptyTableId_NoEntry()
+    begin
+        AssertSource368(6);
+    end;
+
+    /// <summary>#368 AC07: verifies RefusalText 1033 through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC07_RefusalText_1033()
+    begin
+        AssertSource368(7);
+    end;
+
+    /// <summary>#368 AC08: verifies RefusalText 1039 through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC08_RefusalText_1039()
+    begin
+        AssertSource368(8);
+    end;
+
+    /// <summary>#368 AC09: verifies EmptyTableId TableNameUsed through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC09_EmptyTableId_TableNameUsed()
+    begin
+        AssertSource368(9);
+    end;
+
+    /// <summary>#368 AC10: verifies EmptyTableId WrongTableName through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC10_EmptyTableId_WrongTableName()
+    begin
+        AssertSource368(10);
+    end;
+
+    /// <summary>#368 AC11: verifies EmptyTableId RecordIds through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC11_EmptyTableId_RecordIds()
+    begin
+        AssertSource368(11);
+    end;
+
+    /// <summary>#368 AC12: verifies InvalidTableId OneError through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC12_InvalidTableId_OneError()
+    begin
+        AssertSource368(12);
+    end;
+
+    /// <summary>#368 AC13: verifies InvalidRecordIds OneError through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC13_InvalidRecordIds_OneError()
+    begin
+        AssertSource368(13);
+    end;
+
+    /// <summary>#368 AC14: verifies InvalidTableName OneError through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC14_InvalidTableName_OneError()
+    begin
+        AssertSource368(14);
+    end;
+
+    /// <summary>#368 AC16: verifies NullTableName Refused through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC16_NullTableName_Refused()
+    begin
+        AssertSource368(16);
+    end;
+
+    /// <summary>#368 AC17: verifies EmptyTextRecordIds OneError through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC17_EmptyTextRecordIds_OneError()
+    begin
+        AssertSource368(17);
+    end;
+
+    /// <summary>#368 AC18: verifies EmptyArrayRecordIds OneError through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC18_EmptyArrayRecordIds_OneError()
+    begin
+        AssertSource368(18);
+    end;
+
+    /// <summary>#368 AC19: verifies ViewAndNullRecordIds OneError through the public dispatcher.</summary>
+    [Test]
+    procedure Scenario_AC19_ViewAndNullRecordIds_OneError()
+    begin
+        AssertSource368(19);
+    end;
+
+    /// <summary>#368 boundary: verifies NullTableId TableNameUsed.</summary>
+    [Test]
+    procedure Source368_NullTableId_TableNameUsed()
+    begin
+        AssertSource368(20);
+    end;
+
+    /// <summary>#368 boundary: verifies ZeroTableId TableNameUsed.</summary>
+    [Test]
+    procedure Source368_ZeroTableId_TableNameUsed()
+    begin
+        AssertSource368(21);
+    end;
+
+    /// <summary>#368 boundary: verifies ValidTableId WinsOverName.</summary>
+    [Test]
+    procedure Source368_ValidTableId_WinsOverName()
+    begin
+        AssertSource368(22);
+    end;
+
+    /// <summary>#368 boundary: verifies InvalidTableId WinsOverName.</summary>
+    [Test]
+    procedure Source368_InvalidTableId_WinsOverName()
+    begin
+        AssertSource368(23);
+    end;
+
+    /// <summary>#368 boundary: verifies ArrayTableName OneError.</summary>
+    [Test]
+    procedure Source368_ArrayTableName_OneError()
+    begin
+        AssertSource368(24);
+    end;
+
+    /// <summary>#368 boundary: verifies AllEmptySources OneError.</summary>
+    [Test]
+    procedure Source368_AllEmptySources_OneError()
+    begin
+        AssertSource368(25);
+    end;
+
+    /// <summary>#368 boundary: verifies AbsentSources OneError.</summary>
+    [Test]
+    procedure Source368_AbsentSources_OneError()
+    begin
+        AssertSource368(26);
+    end;
+
+    local procedure AssertSource368(Scenario: Integer)
+    var
+        Customer: Record Customer;
+        Dispatcher: Codeunit "Dispatcher ori";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        EmptyObject: JsonObject;
+        RecordIds: JsonArray;
+        NullValue: JsonValue;
+        ErrorsToken: JsonToken;
+        DefCode: Code[20];
+        ExpectedCode: Text;
+        ExpectedParameter: Text;
+        LanguageId: Integer;
+    begin
+        // [GIVEN] A headless two-column definition and one synthetic customer.
+        DefCode := PrepareSource368(Request, Customer);
+        NullValue.SetValueToNull();
+        ExpectedCode := 'MissingParameter';
+        ExpectedParameter := 'tableId';
+        LanguageId := GlobalLanguage();
+        // [WHEN] A single source parameter is absent, empty, null or malformed.
+        case Scenario of
+            1, 6, 7, 8, 9, 10, 11:
+                Request.Add('tableId', '');
+            2, 20:
+                Request.Add('tableId', NullValue);
+            3, 21:
+                Request.Add('tableId', 0);
+            4:
+                Request.Add('tableName', '');
+            5:
+                Request.Add('recordIds', NullValue);
+            12, 23:
+                Request.Add('tableId', 'abc');
+            13:
+                Request.Add('recordIds', 'x');
+            14:
+                Request.Add('tableName', EmptyObject);
+            16:
+                Request.Add('tableName', NullValue);
+            17:
+                Request.Add('recordIds', '');
+            18:
+                Request.Add('recordIds', RecordIds);
+            22:
+                Request.Add('tableId', Database::Customer);
+            24:
+                Request.Add('tableName', RecordIds);
+            25:
+                begin
+                    Request.Add('tableId', '');
+                    Request.Add('tableName', NullValue);
+                    Request.Add('recordIds', NullValue);
+                end;
+            19:
+                begin
+                    Request.Add('tableId', Database::Customer);
+                    Request.Add('recordIds', NullValue);
+                end;
+        end;
+        if Scenario in [5, 11, 12, 13, 14, 17, 18, 23, 24, 25, 26] then
+            Request.Remove('tableView');
+        if Scenario = 7 then
+            LanguageId := 1033;
+        if Scenario = 8 then
+            LanguageId := 1039;
+        if Scenario in [9, 20, 21, 23] then
+            Request.Add('tableName', 'Customer');
+        if Scenario = 22 then
+            Request.Add('tableName', 'Currency');
+        if Scenario = 10 then begin
+            Request.Add('tableName', 'Currency');
+            ExpectedCode := 'InvalidParameter';
+            ExpectedParameter := 'tableName';
+        end;
+        if Scenario = 11 then begin
+            RecordIds.Add(Format(Customer.SystemId, 0, 4));
+            Request.Add('recordIds', RecordIds);
+        end;
+        if Scenario in [12, 13, 14, 17, 18, 23, 24] then begin
+            ExpectedCode := 'InvalidParameterFormat';
+            case Scenario of
+                13, 17, 18:
+                    ExpectedParameter := 'recordIds';
+                14, 24:
+                    ExpectedParameter := 'tableName';
+            end;
+        end;
+        if Scenario = 19 then begin
+            ExpectedCode := 'InvalidParameter';
+            ExpectedParameter := 'tableView';
+        end;
+        Response := TestConfirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.Export.Run", Request, LanguageId, false);
+        // [THEN] Valid fallback selects exactly one customer; refusals never write an entry.
+        if Scenario in [9, 11, 20, 21, 22] then begin
+            LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), '#368 valid fallback succeeds. ' + Fixture.ReadText(Response, 'error'));
+            LibraryAssert.AreEqual(1, Fixture.ReadInt(Fixture.Data(Response), 'recordCount'), '#368 fallback exports only the selected customer.');
+            LibraryAssert.IsTrue(Fixture.Decode(Fixture.ReadText(Fixture.Data(Response), 'contentBase64')).Contains(Customer."No."), '#368 exports the selected customer number.');
+        end else begin
+            if Scenario = 6 then
+                LibraryAssert.AreEqual(0, EntryCount(DefCode), '#368 AC06 refuses before creating an entry.');
+            Fixture.AssertRefusal(Response, ExpectedCode, ExpectedParameter);
+            if Response.Get('errors', ErrorsToken) then
+                LibraryAssert.AreEqual(1, ErrorsToken.AsArray().Count(), '#368 exactly one source refusal.');
+            LibraryAssert.AreEqual(0, EntryCount(DefCode), '#368 refused source creates no entry for its own definition.');
+            if Scenario = 7 then
+                LibraryAssert.AreEqual('Name the records to export with tableId or tableName (and an optional tableView), or with recordIds.', Fixture.ReadText(Response, 'error'), '#368 English source refusal.');
+            if Scenario = 8 then
+                LibraryAssert.AreEqual('Tilgreindu færslurnar sem á að flytja út með tableId eða tableName (og valfrjálsu tableView), eða með recordIds.', Fixture.ReadText(Response, 'error'), '#368 Icelandic source refusal.');
+        end;
+    end;
+
+    local procedure PrepareSource368(var Request: JsonObject; var Customer: Record Customer) DefCode: Code[20]
+    var
+        DataExchDef: Record "Data Exch. Def";
+        CustomerNos: List of [Code[20]];
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateExportDefinition();
+        DataExchDef.Get(DefCode);
+        DataExchDef."Reading/Writing Codeunit" := Codeunit::"DataExch Csv Writer ori";
+        DataExchDef.Modify();
+        CustomerNos := Fixture.CreateCustomers(1, 'DXE 368');
+        Customer.Get(CustomerNos.Get(1));
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('tableView', StrSubstNo(OneCustomerViewTok, Customer."No."));
+        Request.Add('inline', true);
+    end;
+
     local procedure PrepareWriterRequest(var Request: JsonObject; ToStorage: Boolean) DefCode: Code[20]
     var
         DataExchDef: Record "Data Exch. Def";
