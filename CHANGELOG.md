@@ -4,6 +4,17 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #372
+
+### Fixed
+- `DataExchange.Export.Run` identifies `recordIds` when none of the supplied SystemIds exists and returns the requested IDs in `received`. Empty `tableView` selections keep their existing parameter and received value. Both refusals give selector-specific guidance in English and Icelandic and create no Data Exch. entry.
+- Four dispatcher regression tests in existing codeunit 96243. No new object IDs.
+
+## [Unreleased] — #361
+
+### Fixed
+- The first `Storage.Attachment.CreateLinked` help example no longer returns `requestedDataExchangeType`, `appliedDataExchangeType` or `dataExchangeType` when its request supplies no type. The request and `processed: false` stay unchanged, as do the response chapter, notes and runtime behavior.
+- Regression tests in existing codeunit 96265 check the example and compare its data keys with a minimal request on Mock storage. No new object IDs.
 ## [Unreleased] — #360
 
 ### Fixed
@@ -13,6 +24,11 @@ Business Central release versioning (`major.minor.build.revision`).
 
 - `Storage.Attachment.CreateForRecord` now returns the same structured missing-path and provider-failure answers as `Storage.File.Get`, with the caller's path and a next step. Refused reads create no attachment, storage link or capture details. Existing empty files keep their previous answer.
 - The English error contract lists the missing-path and provider-failure entries shared with `Storage.Attachment.CreateLinked`. Restore is unchanged. Extended test codeunit 96253; no new objects.
+## [Unreleased] — #362
+
+- `Storage.Attachment.CreateLinked` and `Storage.Upload.CommitToRecord` with target `IncomingDocument` now refuse an unknown non-empty `vendorNo` with `RecordNotFound`, the received number and an actionable next step before creating or changing a document, attachment or link. The stored file is untouched; a refused upload remains Open with its chunks and can be retried with a correct vendor. This also applies when `incomingDocumentEntryNo` identifies an existing document.
+- A caller without read permission on Vendor now receives `PermissionDenied` on non-empty `vendorNo` before anything is written. No Vendor permission was added to the app permission sets. Omitted or empty vendor numbers require no Vendor access, blocked vendors remain accepted, overlength numbers remain invalid, and target `DocumentAttachment` continues to ignore `vendorNo`.
+- Both message types document vendor existence and permission refusals in their English help chapters. Regression tests extend codeunits 96237 and 96218; no new object IDs.
 
 ## [Unreleased] — #357, #358
 

@@ -2,6 +2,7 @@ namespace Origo.Bifrost.Attachments;
 
 using Microsoft.EServices.EDocument;
 using Microsoft.Foundation.Attachment;
+using Microsoft.Purchases.Vendor;
 using Origo.Bifrost;
 using System.DataAdministration;
 using System.Environment;
@@ -1034,6 +1035,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     local procedure ReadDataExchangeRequest(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var DataExchangeTypeCode: Code[20]; var Process: Boolean; var VendorNo: Code[20])
     var
         DataExchangeType: Record "Data Exchange Type";
+        Vendor: Record Vendor;
         Reader: Codeunit "Storage Request Reader ori";
         TypeText: Text;
         VendorText: Text;
@@ -1057,7 +1059,17 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         if StrLen(VendorText) > MaxStrLen(VendorNo) then
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, VendorNoTooLongErr, 'vendorNo', VendorText, Code20ExpectedLbl, ShortenCodeLbl)
         else
-            VendorNo := CopyStr(VendorText, 1, MaxStrLen(VendorNo));
+            if VendorText <> '' then begin
+                VendorNo := CopyStr(VendorText, 1, MaxStrLen(VendorNo));
+                if not Vendor.ReadPermission() then
+                    Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(ReadPermissionErr, Database::Vendor), 'vendorNo', VendorText, StrSubstNo(ReadPermissionExpectedLbl, Database::Vendor), StrSubstNo(ReadPermissionNextStepLbl, Database::Vendor))
+                else begin
+                    Vendor.SetLoadFields("No.");
+                    Vendor.ReadIsolation := IsolationLevel::ReadCommitted;
+                    if not Vendor.Get(VendorNo) then
+                        AddRecordNotFound(Argument, Database::Vendor, VendorText, 'vendorNo');
+                end;
+            end;
     end;
 
     local procedure ApplyDataExchangeToIncomingDocument(var IncomingDocument: Record "Incoming Document"; DataExchangeTypeCode: Code[20]; VendorNo: Code[20])
