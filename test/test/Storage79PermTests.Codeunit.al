@@ -1090,7 +1090,7 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         LowerStorageActor();
         LowerPermissions.AddPermissionSet('Storage314 NoSet ori');
         LibraryAssert.IsFalse(Vendor.ReadPermission(), 'The actor has no Vendor read permission.');
-        ResponseJson := Dispatch(MessageType, RequestJson);
+        ResponseJson := DispatchVendor362(MessageType, RequestJson);
         AssertStructuredError(ResponseJson, 'PermissionDenied');
         if GlobalLanguage() = 1039 then
             LibraryAssert.IsTrue(ReadText(ResponseJson, 'nextStep').StartsWith('Biddu kerfisstjóra'), 'Permission next step is Icelandic.')
@@ -1113,7 +1113,7 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         LowerStorageActor();
         LowerPermissions.AddPermissionSet('Storage314 NoSet ori');
         LibraryAssert.IsFalse(Vendor.ReadPermission(), 'No-vendor call still has no Vendor read permission.');
-        AssertSuccess(Dispatch(MessageType, RequestJson));
+        AssertSuccess(DispatchVendor362(MessageType, RequestJson));
         Observe();
         IncomingDocument.Get(EntryNo);
         IncomingDocument.Delete(true);
@@ -1123,6 +1123,14 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         end;
         StorageSetup.Get(StorageCode);
         StorageSetup.Delete(false);
+    end;
+
+    local procedure DispatchVendor362(MessageType: Enum "Message Type ori"; RequestJson: JsonObject): JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+    begin
+        exit(TestConfirmation.Dispatch(Dispatcher, MessageType, RequestJson, GlobalLanguage(), false));
     end;
 
     local procedure Initialize()
