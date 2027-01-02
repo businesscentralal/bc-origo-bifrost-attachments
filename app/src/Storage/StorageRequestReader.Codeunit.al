@@ -41,6 +41,7 @@ codeunit 10035194 "Storage Request Reader ori"
         BooleanExpectedLbl: Label 'true or false', Comment = 'is-IS=true eða false';
         SendBooleanFormatLbl: Label 'Send the value as true or false.', Comment = 'is-IS=Sendu gildið sem true eða false.';
         NonNegativeExpectedLbl: Label '0 or more', Comment = 'is-IS=0 eða meira';
+        SendNonNegativeIntegerLbl: Label 'Send "%1" as an integer of 0 or more.', Comment = '%1 = parameter name, is-IS=Sendu "%1" sem heiltölu, 0 eða hærri.';
         GuidTypeLbl: Label 'GUID', Comment = 'is-IS=GUID';
         GuidExpectedLbl: Label 'a GUID, e.g. 3f2504e0-4f89-11d3-9a0c-0305e82c3301', Comment = 'is-IS=GUID, t.d. 3f2504e0-4f89-11d3-9a0c-0305e82c3301';
         PathExpectedLbl: Label 'a path relative to the connection base path, without "." or ".." segments', Comment = 'is-IS=slóð miðað við grunnslóð tengingarinnar, án "." eða ".." hluta';
@@ -248,7 +249,7 @@ codeunit 10035194 "Storage Request Reader ori"
             exit(false);
         if Value >= 0 then
             exit(true);
-        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NegativeValueErr, ParameterName, Format(Value, 0, 9)), ParameterName, Format(Value, 0, 9), NonNegativeExpectedLbl, '');
+        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NegativeValueErr, ParameterName, Format(Value, 0, 9)), ParameterName, Format(Value, 0, 9), NonNegativeExpectedLbl, StrSubstNo(SendNonNegativeIntegerLbl, ParameterName));
         exit(false);
     end;
 
@@ -275,7 +276,7 @@ codeunit 10035194 "Storage Request Reader ori"
         if Token.IsValue() and IsDigitRun(RawText) then
             if Evaluate(Parsed, RawText, 9) then begin
                 if Parsed < 0 then begin
-                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NegativeValueErr, ParameterName, RawText), ParameterName, RawText, NonNegativeExpectedLbl, '');
+                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NegativeValueErr, ParameterName, RawText), ParameterName, RawText, NonNegativeExpectedLbl, StrSubstNo(SendNonNegativeIntegerLbl, ParameterName));
                     exit(false);
                 end;
                 Value := Parsed;

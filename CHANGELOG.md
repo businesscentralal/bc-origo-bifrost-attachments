@@ -9,6 +9,11 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Fixed
 - The first `Storage.Attachment.CreateLinked` help example no longer returns `requestedDataExchangeType`, `appliedDataExchangeType` or `dataExchangeType` when its request supplies no type. The request and `processed: false` stay unchanged, as do the response chapter, notes and runtime behavior.
 - Regression tests in existing codeunit 96265 check the example and compare its data keys with a minimal request on Mock storage. No new object IDs.
+## [Unreleased] — #360
+
+### Fixed
+- Negative `declaredSize`, `skip` and `incomingDocumentEntryNo` values now explain how to correct the number in `nextStep`. `Storage.Upload.CommitToRecord` also explains the supported attachment targets when `target` is invalid. The guidance follows the requested English or Icelandic language; existing error codes, texts and values are unchanged.
+- Invalid upload requests still create no session or attachment, and a refused commit leaves its session open. Regression coverage extends test codeunit 96212; no new object IDs.
 
 ## [Unreleased] — #357, #358
 
