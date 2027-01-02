@@ -902,6 +902,42 @@ codeunit 96218 "Storage 79 Perm Tests ori"
     end;
 
     [Test]
+    /// <summary>#369 AC06: without template read rights, retain the structured batch refusal.</summary>
+    procedure Scenario_AC06_NoTemplateRead_KeepsBatchAnswer()
+    var
+        GenJournalTemplate: Record "Gen. Journal Template";
+        GenJournalBatch: Record "Gen. Journal Batch";
+        GenJournalLine: Record "Gen. Journal Line";
+        RequestJson: JsonObject;
+        ResponseJson: JsonObject;
+        TemplateName: Code[10];
+        BatchName: Code[10];
+    begin
+        Initialize();
+        SeedPaymentJournal(TemplateName, BatchName);
+        LowerActor('Att369 Batch ori');
+        LibraryAssert.IsFalse(GenJournalTemplate.ReadPermission(), 'AC06 must exercise the no-template-read branch.');
+        LibraryAssert.IsTrue(GenJournalBatch.ReadPermission(), 'Batch lookup remains available.');
+        RequestJson.Add('journalTemplate', NewJournalCode());
+        RequestJson.Add('journalBatch', BatchName);
+        RequestJson.Add('inline', true);
+
+        ResponseJson := Dispatch("Message Type ori"::"DataExchange.PaymentExport.Run", RequestJson);
+
+        AssertStructuredError(ResponseJson, 'RecordNotFound');
+        LibraryAssert.AreEqual('journalBatch', ReadText(ResponseJson, 'parameter'), 'AC06 preserves the batch answer.');
+        LibraryAssert.AreEqual(BatchName, ReadText(ResponseJson, 'received'), 'AC06 preserves the batch received value.');
+        Observe();
+        GenJournalLine.SetRange("Journal Template Name", TemplateName);
+        GenJournalLine.SetRange("Journal Batch Name", BatchName);
+        GenJournalLine.DeleteAll(false);
+        GenJournalBatch.Get(TemplateName, BatchName);
+        GenJournalBatch.Delete(false);
+        GenJournalTemplate.Get(TemplateName);
+        GenJournalTemplate.Delete(false);
+    end;
+
+    [Test]
     /// <summary>PaymentExport.Run under the Data Exchange role refuses a valid journal request and leaves the journal and registers untouched.</summary>
     procedure Scenario_AC02_ReadOnlyPaymentExport_PreservesJournal()
     var

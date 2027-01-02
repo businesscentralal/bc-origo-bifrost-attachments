@@ -1827,6 +1827,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu töflu skilgreiningarvörpunarinnar, eða slepptu tableId og tableName til að nota hana.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType TableMismatchNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 983393152" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an existing payment journal template</source>
+          <target>fyrirliggjandi sniðmát greiðslubókar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=fyrirliggjandi sniðmát greiðslubókar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType TemplateExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 2660576337" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the journal templates with Data.Records.Get on Gen. Journal Template and send the exact template name.</source>
+          <target>Lestu bókarsniðmátin með Data.Records.Get á Gen. Journal Template og sendu nákvæmt heiti sniðmátsins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu bókarsniðmátin með Data.Records.Get á Gen. Journal Template og sendu nákvæmt heiti sniðmátsins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType TemplateNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 1069379362" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Journal template %1 was not found.</source>
+          <target>Bókarsniðmát %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = template name||is-IS=Bókarsniðmát %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType TemplateNotFoundErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 2155353685" size-unit="char" translate="yes" xml:space="preserve">
           <source>Table %1 does not exist.</source>
           <target>Tafla %1 er ekki til.</target>

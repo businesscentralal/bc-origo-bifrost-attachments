@@ -76,6 +76,9 @@ codeunit 10035140 "DataExch Export Mgt ori"
         StepExpectedLbl: Label 'a definition whose mapping and writer steps run without a client', Comment = 'is-IS=skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara';
         StepNextStepLbl: Label 'A step of the export (mapping or writer) failed. Check the line definitions, the Data Line Tag of the header line and the mappings with DataExchange.Definition.Get, or export this definition from the Business Central page.', Comment = 'is-IS=Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.';
         EmptyFileNextStepLbl: Label 'Check the column definitions and field mappings with DataExchange.Definition.Get.', Comment = 'is-IS=Athugaðu dálkaskilgreiningar og reitavarpanir með DataExchange.Definition.Get.';
+        TemplateNotFoundErr: Label 'Journal template %1 was not found.', Comment = '%1 = template name||is-IS=Bókarsniðmát %1 fannst ekki.';
+        TemplateExpectedLbl: Label 'an existing payment journal template', Comment = 'is-IS=fyrirliggjandi sniðmát greiðslubókar';
+        TemplateNextStepLbl: Label 'Read the journal templates with Data.Records.Get on Gen. Journal Template and send the exact template name.', Comment = 'is-IS=Lestu bókarsniðmátin með Data.Records.Get á Gen. Journal Template og sendu nákvæmt heiti sniðmátsins.';
         BatchNotFoundErr: Label 'Journal batch %1 %2 was not found.', Comment = '%1 = template name, %2 = batch name||is-IS=Bókarkeyrsla %1 %2 fannst ekki.';
         BatchExpectedLbl: Label 'an existing payment journal template and batch', Comment = 'is-IS=fyrirliggjandi sniðmát og keyrsla greiðslubókar';
         BatchNextStepLbl: Label 'Read the journal batches with Data.Records.Get on Gen. Journal Batch and send the exact template and batch names.', Comment = 'is-IS=Lestu bókarkeyrslurnar með Data.Records.Get á Gen. Journal Batch og sendu nákvæm heiti sniðmáts og keyrslu.';
@@ -754,6 +757,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
     /// <param name="Argument">The request; receives the response.</param>
     procedure RunPaymentExport(var Argument: Record "Message Argument ori")
     var
+        GenJournalTemplate: Record "Gen. Journal Template";
         GenJournalBatch: Record "Gen. Journal Batch";
         GenJournalLine: Record "Gen. Journal Line";
         BankAccount: Record "Bank Account";
@@ -800,6 +804,13 @@ codeunit 10035140 "DataExch Export Mgt ori"
             exit;
         GenJournalBatch.SetLoadFields("Journal Template Name", Name);
         if not GenJournalBatch.Get(TemplateName, BatchName) then begin
+            if GenJournalTemplate.ReadPermission() then begin
+                GenJournalTemplate.SetLoadFields(Name);
+                if not GenJournalTemplate.Get(TemplateName) then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(TemplateNotFoundErr, TemplateName), 'journalTemplate', TemplateName, TemplateExpectedLbl, TemplateNextStepLbl);
+                    exit;
+                end;
+            end;
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(BatchNotFoundErr, TemplateName, BatchName), 'journalBatch', BatchName, BatchExpectedLbl, BatchNextStepLbl);
             exit;
         end;

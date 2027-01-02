@@ -1422,7 +1422,8 @@ codeunit 10035183 "Storage Contract Parts ori"
             if MessageType = 'DataExchange.Entry.Process' then
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write a target table of the mapping.', 'Ask an administrator for permission on the target table.'));
             if MessageType = 'DataExchange.PaymentExport.Run' then begin
-                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The journal batch does not exist.', 'Send the exact template and batch names.'));
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The journal template does not exist (parameter journalTemplate).', 'Send the exact template name.'));
+                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The journal batch does not exist in the journal template (parameter journalBatch).', 'Send the exact template and batch names.'));
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The batch has no lines, its balancing bank account has no payment export format, or the export file could not be captured.', 'Follow nextStep and retry.'));
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'A line of the batch is already exported to a payment file and reExport is not true (parameter reExport; the error names the line numbers). Nothing was exported.', 'Set reExport=true to export again; a new payment file is created.'));
             end;

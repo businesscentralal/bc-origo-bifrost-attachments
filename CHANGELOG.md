@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #369
+
+### Fixed
+- `DataExchange.PaymentExport.Run` points to `journalTemplate` when the template does not exist and the caller can read templates. A missing batch in an existing template, or a caller without template read permission, keeps the existing `journalBatch` refusal. No export entry is created.
+- The refusal guidance is available in English and Icelandic; the English errors help distinguishes template and batch misses. Regression tests extend codeunits 96243 and 96218. New test permission set: **96241** `Att369 Batch ori`; no new product objects.
 ## [Unreleased] — #370
 
 ### Fixed
