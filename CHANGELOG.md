@@ -9,6 +9,10 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Fixed
 - `DataExchange.PaymentExport.Run` points to `journalTemplate` when the template does not exist and the caller can read templates. A missing batch in an existing template, or a caller without template read permission, keeps the existing `journalBatch` refusal. No export entry is created.
 - The refusal guidance is available in English and Icelandic; the English errors help distinguishes template and batch misses. Regression tests extend codeunits 96243 and 96218. New test permission set: **96241** `Att369 Batch ori`; no new product objects.
+## [Unreleased] — #370
+
+### Fixed
+- The Icelandic description of `Storage.Attachment.ListForRecord` and the tooltip of the attachment system ID on the attachment metadata table say "viðhengi" instead of "fylgiskjöl", so a catalogue search for "viðhengi" in Icelandic finds the type. Tests added to existing codeunit 96211; no new object IDs.
 
 ## [Unreleased] — #372
 
@@ -26,6 +30,10 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Fixed
 - Negative `declaredSize`, `skip` and `incomingDocumentEntryNo` values now explain how to correct the number in `nextStep`. `Storage.Upload.CommitToRecord` also explains the supported attachment targets when `target` is invalid. The guidance follows the requested English or Icelandic language; existing error codes, texts and values are unchanged.
 - Invalid upload requests still create no session or attachment, and a refused commit leaves its session open. Regression coverage extends test codeunit 96212; no new object IDs.
+## [Unreleased] — #359
+
+- `Storage.Attachment.CreateForRecord` now returns the same structured missing-path and provider-failure answers as `Storage.File.Get`, with the caller's path and a next step. Refused reads create no attachment, storage link or capture details. Existing empty files keep their previous answer.
+- The English error contract lists the missing-path and provider-failure entries shared with `Storage.Attachment.CreateLinked`. Restore is unchanged. Extended test codeunit 96253; no new objects.
 ## [Unreleased] — #362
 
 - `Storage.Attachment.CreateLinked` and `Storage.Upload.CommitToRecord` with target `IncomingDocument` now refuse an unknown non-empty `vendorNo` with `RecordNotFound`, the received number and an actionable next step before creating or changing a document, attachment or link. The stored file is untouched; a refused upload remains Open with its chunks and can be retried with a correct vendor. This also applies when `incomingDocumentEntryNo` identifies an existing document.

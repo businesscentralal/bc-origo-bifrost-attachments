@@ -1395,7 +1395,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, DefinitionDeleteDisabledLbl, DefinitionDeleteDisabledNextLbl));
             exit;
         end;
-        if MessageType in ['Storage.File.Get', 'Storage.File.Copy', 'Storage.File.CopyToStaging', 'Storage.File.Delete', 'Storage.File.Move', 'Storage.Directory.Delete', 'Storage.Attachment.CreateLinked', 'DataExchange.Definition.Import'] then
+        if MessageType in ['Storage.File.Get', 'Storage.File.Copy', 'Storage.File.CopyToStaging', 'Storage.File.Delete', 'Storage.File.Move', 'Storage.Directory.Delete', 'Storage.Attachment.CreateLinked', 'Storage.Attachment.CreateForRecord', 'DataExchange.Definition.Import'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, MissingPathLbl, MissingPathNextLbl));
         if MessageType in ['Storage.Attachment.CreateLinked', 'Storage.Upload.CommitToRecord'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ProcessFailureLbl, ProcessNextLbl));
@@ -1499,7 +1499,7 @@ codeunit 10035183 "Storage Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The definition code does not exist.', 'Use DataExchange.Definition.List first.'));
         if MessageType in ['DataExchange.Entry.Get'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The entry number does not exist, the entry has no Bifröst marker, or another user created it; all three are answered alike.', 'Use DataExchange.Entry.List first.'));
-        if MessageType in ['Storage.File.Get', 'Storage.File.Copy', 'Storage.File.CopyToStaging', 'Storage.File.Delete', 'Storage.Directory.Delete', 'Storage.Attachment.CreateLinked', 'DataExchange.Definition.Import'] then
+        if MessageType in ['Storage.File.Get', 'Storage.File.Copy', 'Storage.File.CopyToStaging', 'Storage.File.Delete', 'Storage.Directory.Delete', 'Storage.Attachment.CreateLinked', 'Storage.Attachment.CreateForRecord', 'DataExchange.Definition.Import'] then
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ProviderFailureLbl, ProviderNextLbl))
         else
         if MessageType in ['DataExchange.Import.Run', 'DataExchange.Definition.Import', 'Storage.Upload.CommitToDataExchange'] then

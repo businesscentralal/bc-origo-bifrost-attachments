@@ -1418,6 +1418,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     local procedure LoadContent(var Argument: Record "Message Argument ori"; var TempBlob: Codeunit "Temp Blob"; StorageSetup: Record "Storage Setup ori"; var Connector: Interface "Storage Connector ori"; StoragePath: Text; SourceTarget: Enum "Storage Attachment Target ori"; SourceSystemId: Guid; FromStorage: Boolean; var SourceFileName: Text): Boolean
     var
         Reader: Codeunit "Storage Request Reader ori";
+        RequestMgt: Codeunit "Storage Request Mgt ori";
         SourceEntryNo: Integer;
         SourceLineNo: Integer;
     begin
@@ -1430,7 +1431,10 @@ codeunit 10035136 "Storage Attachment Mgt ori"
                     RespondPathAlreadyLinked(Argument, StorageSetup."Code", StoragePath);
                 exit(false);
             end;
-            Connector.GetFile(StorageSetup, StoragePath, TempBlob);
+            if not RequestMgt.TryReadStorageFile(StorageSetup, Connector, StoragePath, TempBlob) then begin
+                RequestMgt.RespondStorageFailure(Argument, StorageSetup, Connector, StoragePath, 'path', Enum::"Ext. File Storage File Type"::File);
+                exit(false);
+            end;
             if TempBlob.HasValue() then
                 exit(true);
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NoStorageFileErr, StoragePath), 'path', StoragePath, '', NoStorageFileNextStepLbl);
