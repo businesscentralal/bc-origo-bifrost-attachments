@@ -2,6 +2,7 @@ namespace Origo.Bifrost.Attachments;
 
 using Microsoft.EServices.EDocument;
 using Microsoft.Foundation.Attachment;
+using Microsoft.Purchases.Vendor;
 using Origo.Bifrost;
 using System.DataAdministration;
 using System.Environment;
@@ -1034,6 +1035,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     local procedure ReadDataExchangeRequest(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var DataExchangeTypeCode: Code[20]; var Process: Boolean; var VendorNo: Code[20])
     var
         DataExchangeType: Record "Data Exchange Type";
+        Vendor: Record Vendor;
         Reader: Codeunit "Storage Request Reader ori";
         TypeText: Text;
         VendorText: Text;
@@ -1057,7 +1059,17 @@ codeunit 10035136 "Storage Attachment Mgt ori"
         if StrLen(VendorText) > MaxStrLen(VendorNo) then
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, VendorNoTooLongErr, 'vendorNo', VendorText, Code20ExpectedLbl, ShortenCodeLbl)
         else
-            VendorNo := CopyStr(VendorText, 1, MaxStrLen(VendorNo));
+            if VendorText <> '' then begin
+                VendorNo := CopyStr(VendorText, 1, MaxStrLen(VendorNo));
+                if not Vendor.ReadPermission() then
+                    Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(ReadPermissionErr, Database::Vendor), 'vendorNo', VendorText, StrSubstNo(ReadPermissionExpectedLbl, Database::Vendor), StrSubstNo(ReadPermissionNextStepLbl, Database::Vendor))
+                else begin
+                    Vendor.SetLoadFields("No.");
+                    Vendor.ReadIsolation := IsolationLevel::ReadCommitted;
+                    if not Vendor.Get(VendorNo) then
+                        AddRecordNotFound(Argument, Database::Vendor, VendorText, 'vendorNo');
+                end;
+            end;
     end;
 
     local procedure ApplyDataExchangeToIncomingDocument(var IncomingDocument: Record "Incoming Document"; DataExchangeTypeCode: Code[20]; VendorNo: Code[20])
@@ -1406,6 +1418,7 @@ codeunit 10035136 "Storage Attachment Mgt ori"
     local procedure LoadContent(var Argument: Record "Message Argument ori"; var TempBlob: Codeunit "Temp Blob"; StorageSetup: Record "Storage Setup ori"; var Connector: Interface "Storage Connector ori"; StoragePath: Text; SourceTarget: Enum "Storage Attachment Target ori"; SourceSystemId: Guid; FromStorage: Boolean; var SourceFileName: Text): Boolean
     var
         Reader: Codeunit "Storage Request Reader ori";
+        RequestMgt: Codeunit "Storage Request Mgt ori";
         SourceEntryNo: Integer;
         SourceLineNo: Integer;
     begin
@@ -1418,7 +1431,10 @@ codeunit 10035136 "Storage Attachment Mgt ori"
                     RespondPathAlreadyLinked(Argument, StorageSetup."Code", StoragePath);
                 exit(false);
             end;
-            Connector.GetFile(StorageSetup, StoragePath, TempBlob);
+            if not RequestMgt.TryReadStorageFile(StorageSetup, Connector, StoragePath, TempBlob) then begin
+                RequestMgt.RespondStorageFailure(Argument, StorageSetup, Connector, StoragePath, 'path', Enum::"Ext. File Storage File Type"::File);
+                exit(false);
+            end;
             if TempBlob.HasValue() then
                 exit(true);
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NoStorageFileErr, StoragePath), 'path', StoragePath, '', NoStorageFileNextStepLbl);

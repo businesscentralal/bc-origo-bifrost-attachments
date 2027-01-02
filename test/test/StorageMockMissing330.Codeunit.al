@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Attachments.Test;
 
+using Microsoft.Foundation.Attachment;
 using Microsoft.Sales.Customer;
 using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
@@ -221,6 +222,227 @@ codeunit 96253 "Storage Mock Missing 330 ori"
             LibraryAssert.IsTrue(Notes.Contains('A source that does not exist is answered RecordNotFound on `sourcePath`.'), 'The notes must explain a missing source.');
         end;
         GlobalLanguage(PriorLanguage);
+    end;
+
+    /// <summary>#359 AC1/AC2: missing stored content is actionable and creates no attachment, link or capture detail.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure CreateForRecord359_MissingPath_NoWrites()
+    var
+        Request: JsonObject;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize();
+            Request := RecordRequest(MissingPathTok);
+            Request.Add('kind', 'photo');
+            Request.Add('caption', 'X359 capture');
+            AssertCreateRefusalWithoutWrites(Request, 'RecordNotFound', LanguageId);
+            AssertNotFound("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, 'path', MissingPathTok, LanguageId);
+            Cleanup();
+        end;
+    end;
+
+    /// <summary>#359 AC1/AC2: the production adapter uses the same missing-file answer through the platform fake.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure CreateForRecord359_ExternalMissingPath()
+    var
+        Request: JsonObject;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize();
+            UseExternalFileStorage();
+            Request := RecordRequest(MissingPathTok);
+            AssertCreateRefusalWithoutWrites(Request, 'RecordNotFound', LanguageId);
+            AssertNotFound("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, 'path', MissingPathTok, LanguageId);
+            Cleanup();
+        end;
+    end;
+
+    /// <summary>#359 clarification 2: read failure with an existing file or a failed existence probe stays a safe provider failure.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure CreateForRecord359_ExternalProviderFailures()
+    var
+        StorageSetup: Record "Storage Setup ori";
+        MockState: Codeunit "Storage Mock State";
+        PlatformFake: Codeunit "Storage Platform Fake ori";
+        Request: JsonObject;
+        Reference: JsonObject;
+        Actual: JsonObject;
+        PropertyName: Text;
+        LanguageId: Integer;
+        ProbeMode: Integer;
+    begin
+        foreach LanguageId in Languages() do
+            for ProbeMode := 0 to 1 do begin
+                Initialize();
+                UseExternalFileStorage();
+                // Invalid stored bytes make the read fail while FileExists still succeeds.
+                StorageSetup.Get(MockCodeTok);
+                MockState.PutFile(Format(StorageSetup."File Account Id", 0, 4) + '/Xbroken.txt', 'not base64!');
+                PlatformFake.SetFailExistenceCheck(ProbeMode = 1);
+                Request := RecordRequest('Xbroken.txt');
+                Reference := Execute("Message Type ori"::"Storage.File.Get", PathRequest('Xbroken.txt'), LanguageId);
+                LibraryAssert.AreEqual('BusinessCentralError', ReadText(Reference, 'code'), 'The reference must be a provider failure.');
+                AssertCreateRefusalWithoutWrites(Request, 'BusinessCentralError', LanguageId);
+                Actual := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
+                foreach PropertyName in ComparedProperties() do
+                    if PropertyName <> 'expected' then
+                        LibraryAssert.AreEqual(ReadText(Reference, PropertyName), ReadText(Actual, PropertyName), PropertyName + ' must match File.Get.');
+                LibraryAssert.AreEqual(Reference.Contains('expected'), Actual.Contains('expected'), 'The empty expected value is omitted consistently.');
+                LibraryAssert.AreEqual(ReadText(Reference, 'error'), ReadText(Actual, 'error'), 'The provider error must be translated and safe.');
+                LibraryAssert.AreEqual('Xbroken.txt', ReadText(Actual, 'received'), 'The caller path is retained.');
+                Cleanup();
+            end;
+    end;
+
+    /// <summary>#359 clarification 3: an existing zero-byte file keeps the previous refusal for both attachment types.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure CreateForRecord359_EmptyFile_Unchanged()
+    var
+        StorageSetup: Record "Storage Setup ori";
+        MockState: Codeunit "Storage Mock State";
+        Request: JsonObject;
+        Reference: JsonObject;
+        Actual: JsonObject;
+        PropertyName: Text;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize();
+            StorageSetup.Get(MockCodeTok);
+            StorageSetup."Storage Type" := StorageSetup."Storage Type"::"Test Mock";
+            StorageSetup.Modify();
+            MockState.PutFile('Xempty.txt', '');
+            Request := RecordRequest('Xempty.txt');
+            AssertCreateRefusalWithoutWrites(Request, 'RecordNotFound', LanguageId);
+            Actual := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
+            Request := PathRequest('Xempty.txt');
+            Request.Add('fileName', 'Xempty.txt');
+            Reference := Execute("Message Type ori"::"Storage.Attachment.CreateLinked", Request, LanguageId);
+            foreach PropertyName in ComparedProperties() do
+                if PropertyName <> 'expected' then
+                    LibraryAssert.AreEqual(ReadText(Reference, PropertyName), ReadText(Actual, PropertyName), 'Empty file: ' + PropertyName);
+            LibraryAssert.AreEqual(ReadText(Reference, 'error'), ReadText(Actual, 'error'), 'The empty-file answer stays identical to CreateLinked.');
+            LibraryAssert.IsFalse(ReadText(Actual, 'error').Contains('storage file or folder'), 'The missing-path wording must not replace the empty-file wording.');
+            Cleanup();
+        end;
+    end;
+
+    /// <summary>#359 AC3: linked and orphan refusals precede the read, while validation precedes both.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure CreateForRecord359_ExistingFileAndRefusalOrder()
+    var
+        Link: Record "Storage Attachment Link ori";
+        StorageSetup: Record "Storage Setup ori";
+        MockState: Codeunit "Storage Mock State";
+        Request: JsonObject;
+        Response: JsonObject;
+        LinkedResponse: JsonObject;
+        AttachmentId: Guid;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize();
+            UseExternalFileStorage();
+            StorageSetup.Get(MockCodeTok);
+            MockState.PutFile(Format(StorageSetup."File Account Id", 0, 4) + '/Xstored.txt', 'eA==');
+            Request := RecordRequest('Xstored.txt');
+            Response := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
+            AssertSuccess(Response);
+            Evaluate(AttachmentId, DataText(Response, 'systemId'));
+            AssertLinkPath(AttachmentId, 'Xstored.txt');
+            LinkedResponse := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
+            LibraryAssert.AreEqual('PreconditionFailed', ReadText(LinkedResponse, 'code'), 'An already linked file is refused.');
+            MockState.Reset();
+            Response := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
+            LibraryAssert.AreEqual(ReadText(LinkedResponse, 'error'), ReadText(Response, 'error'), 'The linked refusal precedes a read of the missing file.');
+            Request.Replace('tableId', 'Customer');
+            Response := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
+            LibraryAssert.AreEqual('Error', ReadText(Response, 'status'), 'A malformed table id is refused.');
+            LibraryAssert.AreEqual('InvalidParameterFormat', ReadText(Response, 'code'), 'Table id validation precedes the linked-file refusal.');
+            LibraryAssert.AreEqual('tableId', ReadText(Response, 'parameter'), 'The validation refusal names the malformed table id.');
+            Request.Replace('tableId', Database::Customer);
+            Link.Get(Database::"Document Attachment", AttachmentId);
+            Link."Storage Code" := 'X359GONE';
+            Link.Modify();
+            AssertCreateRefusalWithoutWrites(Request, 'PreconditionFailed', LanguageId);
+            Link."Storage Code" := MockCodeTok;
+            Link.Modify();
+            Cleanup();
+        end;
+    end;
+
+    /// <summary>#359 AC4: dispatcher help lists the same English missing-path and provider-failure entries as CreateLinked.</summary>
+    [Test]
+    procedure CreateForRecord359_HelpEntries_EnglishInBothLocales()
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        Names: JsonArray;
+        Chapters: JsonArray;
+        Token: JsonToken;
+        Rows: JsonArray;
+        Entry: JsonToken;
+        ReferenceEntries: JsonArray;
+        ActualEntries: JsonArray;
+        ReferenceText: Text;
+        ActualText: Text;
+        LanguageId: Integer;
+        Matched: Integer;
+    begin
+        Names.Add('Storage.Attachment.CreateLinked');
+        Names.Add('Storage.Attachment.CreateForRecord');
+        Chapters.Add('errors');
+        Request.Add('messageTypes', Names);
+        Request.Add('chapters', Chapters);
+        foreach LanguageId in Languages() do begin
+            Response := TestConfirmation.Dispatch(Dispatcher, "Message Type ori"::"Help.Implementation.Get", Request, LanguageId, false);
+            AssertSuccess(Response);
+            Response.Get('result', Token);
+            Rows := Token.AsArray();
+            Rows.Get(0, Token);
+            Token.AsObject().Get('errors', Token);
+            ReferenceEntries := Token.AsArray();
+            Rows.Get(1, Token);
+            Token.AsObject().Get('errors', Token);
+            ActualEntries := Token.AsArray();
+            ActualEntries.WriteTo(ActualText);
+            Matched := 0;
+            foreach Entry in ReferenceEntries do begin
+                Entry.WriteTo(ReferenceText);
+                if ReferenceText.Contains('A missing storage file or folder returns RecordNotFound') or ReferenceText.Contains('Other storage provider failures return BusinessCentralError') then begin
+                    LibraryAssert.IsTrue(ActualText.Contains(ReferenceText), 'CreateForRecord must list the identical English entry: ' + ReferenceText);
+                    Matched += 1;
+                end;
+            end;
+            LibraryAssert.AreEqual(2, Matched, 'Both English reference entries must be checked.');
+        end;
+    end;
+
+    local procedure AssertCreateRefusalWithoutWrites(Request: JsonObject; ExpectedCode: Text; LanguageId: Integer)
+    var
+        Attachment: Record "Document Attachment";
+        Link: Record "Storage Attachment Link ori";
+        Meta: Record "Storage Attach. Meta ori";
+        AttachmentCount: Integer;
+        LinkCount: Integer;
+        MetaCount: Integer;
+    begin
+        AttachmentCount := Attachment.Count();
+        LinkCount := Link.Count();
+        MetaCount := Meta.Count();
+        AssertCode("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, ExpectedCode, LanguageId);
+        LibraryAssert.AreEqual(AttachmentCount, Attachment.Count(), 'A refusal must not create a Document Attachment.');
+        LibraryAssert.AreEqual(LinkCount, Link.Count(), 'A refusal must not create a storage link.');
+        LibraryAssert.AreEqual(MetaCount, Meta.Count(), 'A refusal must not create capture details.');
     end;
 
     local procedure CheckMissingPath(LanguageId: Integer; ExpectedError: Text)
