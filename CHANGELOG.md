@@ -14,11 +14,15 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Fixed
 - The Icelandic description of `Storage.Attachment.ListForRecord` and the tooltip of the attachment system ID on the attachment metadata table say "viðhengi" instead of "fylgiskjöl", so a catalogue search for "viðhengi" in Icelandic finds the type. Tests added to existing codeunit 96211; no new object IDs.
 
-## [Unreleased] — #372
+## [Unreleased] — #372, #373
 
 ### Fixed
 - `DataExchange.Export.Run` identifies `recordIds` when none of the supplied SystemIds exists and returns the requested IDs in `received`. Empty `tableView` selections keep their existing parameter and received value. Both refusals give selector-specific guidance in English and Icelandic and create no Data Exch. entry.
 - Four dispatcher regression tests in existing codeunit 96243. No new object IDs.
+- CSV writing codeunit 10035208 writes MS-DOS as code page 850, including all twenty Icelandic letters. Values and custom separators with unsupported letters are refused before file delivery, including a bad letter after valid rows.
+- Export help and README name code page 850 and explain that Business Central imports MS-DOS with a different table; use UTF-8 when Business Central will read the file again. Import and standard writers are unchanged.
+- Existing test codeunit 96272 compares fixed raw bytes and covers separators and rollback. No new object IDs.
+
 ## [Unreleased] — #368
 
 - `DataExchange.Export.Run` treats empty or null `tableId`/`tableName`, and `tableId` 0, as left out. With no other record source it returns `MissingParameter` on `tableId`; previously it answered `Success` and could export the whole mapping table. An empty table ID now falls through to `tableName`, and `recordIds: null` no longer bypasses the missing-source refusal.

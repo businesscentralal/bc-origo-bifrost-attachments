@@ -93,18 +93,103 @@ codeunit 96272 "DataExch Csv Writer 304 ori"
         LibraryAssert.AreEqual('22DEF372F0757220C6F069220D0A', ExportHex(Request), 'The Windows bytes.');
     end;
 
-    /// <summary>AC06: with MS-DOS the file read as MS-DOS gives the text.</summary>
+    /// <summary>#373 AC1/AC3: all twenty Icelandic letters use the fixed code page 850 bytes, without a BOM.</summary>
     [Test]
     procedure Scenario_AC06_MsDos()
     var
         Request: JsonObject;
         DefCode: Code[20];
     begin
-        DefCode := PrepareName(Request, 'Café');
+        DefCode := PrepareName(Request, 'ÁÐÉÍÓÚÝÞÆÖáðéíóúýþæö');
         SetEncoding(DefCode, 0);
 
-        LibraryAssert.AreEqual('"Café"', ReadFirstLine(Request, TextEncoding::MSDos), 'The text read as MS-DOS.');
-        LibraryAssert.AreEqual(16, StrLen(ExportHex(Request)), 'One byte per letter.');
+        LibraryAssert.AreEqual('22B5D190D6E0E9EDE89299A0D082A1A2A3ECE79194220D0A', ExportHex(Request), 'The published code page 850 bytes, quotes and CRLF.');
+    end;
+
+    /// <summary>#373: every Icelandic letter is also supported as a custom separator, with its code page 850 byte.</summary>
+    [Test]
+    procedure Issue373_MsDosSeparators()
+    var
+        Request: JsonObject;
+        DefCode: Code[20];
+        Index: Integer;
+        LettersTok: Label 'ÁÐÉÍÓÚÝÞÆÖáðéíóúýþæö', Locked = true;
+        BytesTok: Label 'B5D190D6E0E9EDE89299A0D082A1A2A3ECE79194', Locked = true;
+        SeparatorHex: Text;
+    begin
+        DefCode := PrepareThreeColumns(Request, 'X');
+        SetEncoding(DefCode, 0);
+        for Index := 1 to StrLen(LettersTok) do begin
+            SetCustomSeparator(DefCode, CopyStr(LettersTok, Index, 1));
+            SeparatorHex := CopyStr(BytesTok, Index * 2 - 1, 2);
+            LibraryAssert.AreEqual('22523122' + SeparatorHex + '225822' + SeparatorHex + '225231220D0A', ExportHex(Request), 'The separator is encoded with code page 850.');
+        end;
+    end;
+
+    /// <summary>#373: a euro sign, absent from code page 850, is refused as both a value and a custom separator.</summary>
+    [Test]
+    procedure Issue373_MsDosEuroRefused()
+    var
+        Request: JsonObject;
+        DefCode: Code[20];
+    begin
+        DefCode := PrepareName(Request, 'Secret €');
+        SetEncoding(DefCode, 0);
+        Commit();
+        AssertFails(Request, DefCode, LineTok);
+        LibraryAssert.IsFalse(GetLastErrorText().Contains('Secret'), 'The value is private.');
+
+        DefCode := PrepareThreeColumns(Request, 'X');
+        SetCustomSeparator(DefCode, '€');
+        SetEncoding(DefCode, 0);
+        AssertFails(Request, DefCode, 'Custom Column Separator');
+    end;
+
+    /// <summary>#373 clarification 4: a bad later row rolls back every entry before inline, staging or storage delivery.</summary>
+    [Test]
+    procedure Issue373_MsDosLaterRowRollback()
+    var
+        MockState: Codeunit "Storage Mock State";
+        BlobStaging: RecordRef;
+        Request: JsonObject;
+        DefCode: Code[20];
+        StagedRows: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := PrepareLostLetter(Request);
+        AddTarget('R0', 'Valid Þ', 0);
+        SetEncoding(DefCode, 0);
+        // Foundation's Blob Staging table is internal; count it by number, as the export staging tests do.
+        BlobStaging.Open(10078382);
+        StagedRows := BlobStaging.Count();
+        CheckLostLetter(Request, DefCode, 'MS-DOS');
+
+        Request.Add('output', 'staged');
+        Request.Remove('inline');
+        CheckLostLetter(Request, DefCode, 'MS-DOS');
+        LibraryAssert.AreEqual(StagedRows, BlobStaging.Count(), 'No staged file.');
+
+        Request.Remove('output');
+        Request.Add('storageCode', 'MOCK');
+        Request.Add('path', 'X373-refused.csv');
+        CheckLostLetter(Request, DefCode, 'MS-DOS');
+        LibraryAssert.IsFalse(MockState.HasFile('X373-refused.csv'), 'No stored file.');
+        LibraryAssert.AreEqual(0, MockState.GetWriteCalls(), 'The connector was never called.');
+    end;
+
+    /// <summary>#373 AC2: public help names code page 850 and explains the Business Central import difference.</summary>
+    [Test]
+    procedure Issue373_MsDosHelp()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+    begin
+        Request.ReadFrom('{"messageTypes":["DataExchange.Export.Run"],"chapters":["notes","errors"]}');
+        Response := Fixture.Dispatch("Message Type ori"::"Help.Implementation.Get", Request);
+        Response.WriteTo(ResponseText);
+        LibraryAssert.IsTrue(ResponseText.Contains('MS-DOS (code page 850)'), 'The help names the code page.');
+        LibraryAssert.IsTrue(ResponseText.Contains('Business Central imports MS-DOS with a different character table; use UTF-8'), 'The import advice is explicit.');
     end;
 
     /// <summary>AC07: with WINDOWS a Cyrillic letter fails and names the line definition, the column and the encoding, not the value.</summary>
@@ -979,6 +1064,7 @@ codeunit 96272 "DataExch Csv Writer 304 ori"
         NewRequest(Request, DefCode);
         Request.Replace('tableId', Database::"Document Attachment");
         Request.Replace('tableView', StrSubstNo(NoViewTok, 'ATT304'));
+        SetEncoding(DefCode, 0);
         Commit();
         LowerPermissions.StopLoggingNAVPermissions();
         LowerPermissions.StartLoggingNAVPermissions();

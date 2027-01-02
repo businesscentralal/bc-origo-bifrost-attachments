@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Attachments;
 
 using System.IO;
+using System.Text;
 using System.Utilities;
 
 /// <summary>
@@ -103,6 +104,7 @@ codeunit 10035208 "DataExch Csv Writer ori"
         DataExchDef: Record "Data Exch. Def";
         DataExchField: Record "Data Exch. Field";
         DataExchLineDef: Record "Data Exch. Line Def";
+        Base64Convert: Codeunit "Base64 Convert";
         Problems: List of [Text];
         FileOutStream: OutStream;
     begin
@@ -118,8 +120,13 @@ codeunit 10035208 "DataExch Csv Writer ori"
         WriteFurtherLines(DataExch, DataExchLineDef."Line Type"::Detail);
         WriteFurtherLines(DataExch, DataExchLineDef."Line Type"::Footer);
 
-        DataExch."File Content".CreateOutStream(FileOutStream, FileEncoding);
-        FileOutStream.WriteText(FileBuilder.ToText());
+        if FileEncoding = TextEncoding::MSDos then begin
+            DataExch."File Content".CreateOutStream(FileOutStream);
+            Base64Convert.FromBase64(Base64Convert.ToBase64(FileBuilder.ToText(), TextEncoding::MSDos, 850), FileOutStream);
+        end else begin
+            DataExch."File Content".CreateOutStream(FileOutStream, FileEncoding);
+            FileOutStream.WriteText(FileBuilder.ToText());
+        end;
         DataExch.Modify(true);
         // As codeunit 1276 does: the mapped fields are working rows of the export.
         DataExchField.SetRange("Data Exch. No.", DataExch."Entry No.");
@@ -252,12 +259,15 @@ codeunit 10035208 "DataExch Csv Writer ori"
     local procedure ReadsBack(Letter: Char): Boolean
     var
         TempBlob: Codeunit "Temp Blob";
+        Base64Convert: Codeunit "Base64 Convert";
         LetterOutStream: OutStream;
         LetterInStream: InStream;
         Written: Text;
         Read: Text;
     begin
         Written := 'x' + Format(Letter) + 'x';
+        if FileEncoding = TextEncoding::MSDos then
+            exit(Base64Convert.FromBase64(Base64Convert.ToBase64(Written, TextEncoding::MSDos, 850), TextEncoding::MSDos, 850) = Written);
         TempBlob.CreateOutStream(LetterOutStream, FileEncoding);
         LetterOutStream.WriteText(Written);
         TempBlob.CreateInStream(LetterInStream, FileEncoding);
