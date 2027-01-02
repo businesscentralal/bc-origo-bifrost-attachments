@@ -333,16 +333,137 @@ codeunit 96243 "DataExch Export Tests ori"
 
     [Test]
     procedure PaymentExport_UnknownBatch_RecordNotFound()
+    begin
+        AssertMissingPaymentJournal369(false, false, 1033);
+    end;
+
+    [Test]
+    /// <summary>#369: AC01 UnknownTemplate NamesTemplate 1033.</summary>
+    procedure Scenario_AC01_UnknownTemplate_NamesTemplate_1033()
+    begin
+        AssertMissingPaymentJournal369(true, true, 1033);
+    end;
+
+    [Test]
+    /// <summary>#369: AC01 UnknownTemplate NamesTemplate 1039.</summary>
+    procedure Scenario_AC01_UnknownTemplate_NamesTemplate_1039()
+    begin
+        AssertMissingPaymentJournal369(true, true, 1039);
+    end;
+
+    [Test]
+    /// <summary>#369: AC02 UnknownTemplate ReceivedIsTemplate.</summary>
+    procedure Scenario_AC02_UnknownTemplate_ReceivedIsTemplate()
+    begin
+        AssertMissingPaymentJournal369(true, true, 1033);
+    end;
+
+    [Test]
+    /// <summary>#369: AC03 UnknownBatch NamesBatch 1033.</summary>
+    procedure Scenario_AC03_UnknownBatch_NamesBatch_1033()
+    begin
+        AssertMissingPaymentJournal369(false, false, 1033);
+    end;
+
+    [Test]
+    /// <summary>#369: AC03 UnknownBatch NamesBatch 1039.</summary>
+    procedure Scenario_AC03_UnknownBatch_NamesBatch_1039()
+    begin
+        AssertMissingPaymentJournal369(false, false, 1039);
+    end;
+
+    [Test]
+    /// <summary>#369: AC04 BothUnknown NamesTemplateOnly.</summary>
+    procedure Scenario_AC04_BothUnknown_NamesTemplateOnly()
+    begin
+        AssertMissingPaymentJournal369(true, false, 1033);
+    end;
+
+    [Test]
+    /// <summary>#369: AC05 UnknownTemplate WritesNothing.</summary>
+    procedure Scenario_AC05_UnknownTemplate_WritesNothing()
+    begin
+        AssertMissingPaymentJournal369(true, true, 1033);
+    end;
+
+    [Test]
+    /// <summary>#369: AC08 Help ListsMissingTemplate.</summary>
+    procedure Scenario_AC08_Help_ListsMissingTemplate()
     var
         Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
     begin
-        // [SCENARIO] AC05 refusal: an unknown journal batch is refused before anything runs.
-        Fixture.InitializeStorage();
-        Request.Add('journalTemplate', 'ZZNOTPL');
-        Request.Add('journalBatch', 'ZZNOBATCH');
-        Request.Add('inline', true);
+        Request.ReadFrom('{"messageTypes":["DataExchange.PaymentExport.Run"],"chapters":["errors"]}');
+        Response := Fixture.Dispatch("Message Type ori"::"Help.Implementation.Get", Request);
+        LibraryAssert.AreEqual('Success', Fixture.ReadText(Response, 'status'), 'AC08 help succeeds.');
+        Response.WriteTo(ResponseText);
+        LibraryAssert.IsTrue(ResponseText.Contains('journalTemplate'), 'AC08 help names the missing template parameter.');
+        LibraryAssert.IsTrue(ResponseText.Contains('RecordNotFound'), 'AC08 help documents RecordNotFound.');
+    end;
 
-        Fixture.AssertRefusal(Fixture.Dispatch("Message Type ori"::"DataExchange.PaymentExport.Run", Request), 'RecordNotFound', 'journalBatch');
+    local procedure AssertMissingPaymentJournal369(MissingTemplate: Boolean; ExistingBatchName: Boolean; LanguageId: Integer)
+    var
+        GenJournalTemplate: Record "Gen. Journal Template";
+        GenJournalBatch: Record "Gen. Journal Batch";
+        DataExch: Record "Data Exch.";
+        Dispatcher: Codeunit "Dispatcher ori";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        Problem: JsonObject;
+        Token: JsonToken;
+        TemplateName: Code[10];
+        BatchName: Code[10];
+        SentTemplate: Code[10];
+        SentBatch: Code[10];
+        ExpectedParameter: Text;
+        ExpectedReceived: Text;
+        BeforeCount: Integer;
+    begin
+        // #369: the batch name exists under a different template, or neither name exists.
+        Fixture.InitializeStorage();
+        TemplateName := CopyStr('X369' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 10);
+        BatchName := 'EXISTS';
+        GenJournalTemplate.Init();
+        GenJournalTemplate.Name := TemplateName;
+        GenJournalTemplate.Type := GenJournalTemplate.Type::Payments;
+        GenJournalTemplate.Insert(false);
+        GenJournalBatch.Init();
+        GenJournalBatch."Journal Template Name" := TemplateName;
+        GenJournalBatch.Name := BatchName;
+        GenJournalBatch.Insert(false);
+        SentTemplate := TemplateName;
+        if MissingTemplate then
+            SentTemplate := CopyStr('X369' + DelChr(Format(CreateGuid(), 0, 4), '=', '{}-'), 1, 10);
+        SentBatch := BatchName;
+        if not ExistingBatchName then
+            SentBatch := 'ABSENT';
+        Request.Add('journalTemplate', SentTemplate);
+        Request.Add('journalBatch', SentBatch);
+        Request.Add('inline', true);
+        BeforeCount := DataExch.Count();
+
+        Response := TestConfirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.PaymentExport.Run", Request, LanguageId, false);
+
+        ExpectedParameter := 'journalBatch';
+        ExpectedReceived := SentBatch;
+        if MissingTemplate then begin
+            ExpectedParameter := 'journalTemplate';
+            ExpectedReceived := SentTemplate;
+        end;
+        Fixture.AssertRefusal(Response, 'RecordNotFound', ExpectedParameter);
+        Problem := Response;
+        if Response.Get('errors', Token) then begin
+            LibraryAssert.AreEqual(1, Token.AsArray().Count(), 'AC04 has exactly one problem.');
+            Token.AsArray().Get(0, Token);
+            Problem := Token.AsObject();
+        end;
+        LibraryAssert.AreEqual(ExpectedParameter, Fixture.ReadText(Problem, 'parameter'), 'The single problem points at the missing name.');
+        LibraryAssert.AreEqual(ExpectedReceived, Fixture.ReadText(Problem, 'received'), 'AC02 received is the exact name sent.');
+        LibraryAssert.AreEqual(BeforeCount, DataExch.Count(), 'AC05 refusal creates no Data Exch. entry.');
+        GenJournalBatch.Delete(false);
+        GenJournalTemplate.Delete(false);
     end;
 
     [Test]
