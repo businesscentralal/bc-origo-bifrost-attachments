@@ -4,6 +4,11 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #379
+
+### Fixed
+- The help example of `Storage.File.CopyToStaging` shows the `nextStep` the message type answers, and its request sends the Word `contentType` that its response shows. The runtime answer is unchanged. Tests added to existing codeunit 96280; no new object IDs.
+
 ## [Unreleased] — #369
 
 ### Fixed
