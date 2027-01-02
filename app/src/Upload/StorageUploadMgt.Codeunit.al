@@ -44,6 +44,7 @@ codeunit 10035197 "Storage Upload Mgt ori"
         NoStorageCodeNextStepLbl: Label 'Use Storage.Upload.CommitToRecord to attach the file to a record, or begin a new session with a storageCode.', Comment = 'is-IS=Notaðu Storage.Upload.CommitToRecord til að hengja skrána við færslu eða byrjaðu nýja lotu með storageCode.';
         UnknownTargetErr: Label 'Parameter "target" has value "%1", which is not an attachment target.', Comment = '%1 = received value, is-IS=Færibreytan "target" hefur gildið "%1", sem er ekki viðhengjamarkmið.';
         TargetExpectedLbl: Label 'DocumentAttachment or IncomingDocument', Comment = 'is-IS=DocumentAttachment eða IncomingDocument';
+        TargetNextStepLbl: Label 'Send DocumentAttachment or IncomingDocument as the attachment target.', Comment = 'is-IS=Sendu DocumentAttachment eða IncomingDocument sem áfangastað viðhengis.';
         UploadTooLargeErr: Label 'The total upload size (%1 bytes) exceeds the maximum of %2 bytes.', Comment = '%1 = total bytes, %2 = maximum bytes, is-IS=Heildarstærð upphleðslu (%1 bæti) er yfir hámarkinu %2 bæti.';
         UploadLimitExpectedLbl: Label 'at most %1 bytes per file', Comment = '%1 = maximum bytes, is-IS=í mesta lagi %1 bæti í hverri skrá';
         UploadLimitNextStepLbl: Label 'Split the file into files within the limit and upload each in a separate session. Use Storage.Upload.Abort to discard an open session.', Comment = 'is-IS=Skiptu skránni í skrár innan hámarksins og hladdu hverri upp í sérstakri lotu. Notaðu Storage.Upload.Abort til að hætta við opna lotu.';
@@ -266,7 +267,7 @@ codeunit 10035197 "Storage Upload Mgt ori"
         Reader.ReadGuid(Argument, RequestJson, 'uploadId', true, UploadId);
         Reader.ReadText(Argument, RequestJson, 'target', false, Target);
         if (Target <> '') and (Target <> DocumentAttachmentTok) and (Target <> IncomingDocumentTok) then
-            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownTargetErr, Target), 'target', Target, TargetExpectedLbl, '');
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownTargetErr, Target), 'target', Target, TargetExpectedLbl, TargetNextStepLbl);
         if Reader.RespondIfErrors(Argument) then
             exit(false);
         if not FindOpenSession(Argument, UploadId, Session) then
