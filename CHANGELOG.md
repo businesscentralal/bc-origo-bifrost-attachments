@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #357, #358
+
+### Fixed
+- `Storage.Upload.Append` refuses a `sequence` below 1 with `InvalidParameter` and stores nothing. Before, chunk 0 was accepted and could be committed, and negative numbers failed only at commit. A caller that numbers chunks from 0 must number them from 1.
+- `DataExchange.Export.Run` answers `InvalidParameterFormat` on `recordIds` when it is not an array (or is an empty one), instead of a .NET conversion error.
+- No new objects.
+
 ## [Unreleased] — #355
 
 ### Fixed
