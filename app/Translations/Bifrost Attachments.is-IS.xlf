@@ -4347,6 +4347,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu gildið sem heiltölu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Request Reader ori - NamedType SendIntegerFormatLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 617437907 - NamedType 3998142016" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send "%1" as an integer of 0 or more.</source>
+          <target>Sendu "%1" sem heiltölu, 0 eða hærri.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, is-IS=Sendu "%1" sem heiltölu, 0 eða hærri.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Request Reader ori - NamedType SendNonNegativeIntegerLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 617437907 - NamedType 2694860913" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a path inside the connection, e.g. invoices/2026/INV-001.pdf.</source>
           <target>Sendu slóð innan tengingarinnar, t.d. invoices/2026/INV-001.pdf.</target>
@@ -4700,6 +4706,12 @@
           <target>DocumentAttachment eða IncomingDocument</target>
           <note from="Developer" annotates="general" priority="2">is-IS=DocumentAttachment eða IncomingDocument</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType TargetExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 987128476 - NamedType 2988089010" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send DocumentAttachment or IncomingDocument as the attachment target.</source>
+          <target>Sendu DocumentAttachment eða IncomingDocument sem áfangastað viðhengis.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu DocumentAttachment eða IncomingDocument sem áfangastað viðhengis.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType TargetNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 987128476 - NamedType 2349140144" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter "target" has value "%1", which is not an attachment target.</source>

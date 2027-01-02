@@ -4,9 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
-## [Unreleased] — #359
+## [Unreleased] — #360
 
 ### Fixed
+- Negative `declaredSize`, `skip` and `incomingDocumentEntryNo` values now explain how to correct the number in `nextStep`. `Storage.Upload.CommitToRecord` also explains the supported attachment targets when `target` is invalid. The guidance follows the requested English or Icelandic language; existing error codes, texts and values are unchanged.
+- Invalid upload requests still create no session or attachment, and a refused commit leaves its session open. Regression coverage extends test codeunit 96212; no new object IDs.
+## [Unreleased] — #359
+
 - `Storage.Attachment.CreateForRecord` now returns the same structured missing-path and provider-failure answers as `Storage.File.Get`, with the caller's path and a next step. Refused reads create no attachment, storage link or capture details. Existing empty files keep their previous answer.
 - The English error contract lists the missing-path and provider-failure entries shared with `Storage.Attachment.CreateLinked`. Restore is unchanged. Extended test codeunit 96253; no new objects.
 
