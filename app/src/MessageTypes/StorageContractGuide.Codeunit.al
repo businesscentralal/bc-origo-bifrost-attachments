@@ -538,7 +538,7 @@ codeunit 10035199 "Storage Contract Guide ori"
             'Storage.Attachment.Restore':
                 Pair(MessageType, '"target":"DocumentAttachment","systemId":"' + Guid + '"', '{"target":"DocumentAttachment","systemId":"' + Guid + '","contentLength":20480}', RequestText, ResponseText);
             'Storage.Attachment.CreateLinked':
-                Pair(MessageType, '"storageCode":"ARCHIVE","path":"incoming/invoice.pdf","fileName":"invoice.pdf"', '{"target":"IncomingDocument","incomingDocumentEntryNo":7,"lineNo":10000,"systemId":"' + Guid + '","storageCode":"ARCHIVE","path":"incoming/invoice.pdf","fileName":"invoice.pdf","contentLength":20480,"requestedDataExchangeType":"PEPPOLINVOICE","appliedDataExchangeType":"BIIINVOICE","dataExchangeType":"BIIINVOICE","processed":false}', RequestText, ResponseText);
+                Pair(MessageType, '"storageCode":"ARCHIVE","path":"incoming/invoice.pdf","fileName":"invoice.pdf"', '{"target":"IncomingDocument","incomingDocumentEntryNo":7,"lineNo":10000,"systemId":"' + Guid + '","storageCode":"ARCHIVE","path":"incoming/invoice.pdf","fileName":"invoice.pdf","contentLength":20480,"processed":false}', RequestText, ResponseText);
             'Storage.Attachment.CreateForRecord':
                 Pair(MessageType, '"tableId":18,"no":"10000","fileName":"hello.txt","contentBase64":"aGVsbG8="', '{"target":"DocumentAttachment","tableId":18,"no":"10000","documentType":"Quote","lineNo":0,"attachmentId":3,"systemId":"' + Guid + '","fileName":"hello.txt","contentLength":5,"offloaded":false}', RequestText, ResponseText);
             'Storage.Upload.Begin':
