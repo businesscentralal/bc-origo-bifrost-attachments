@@ -107,6 +107,64 @@ codeunit 96243 "DataExch Export Tests ori"
     end;
 
     [Test]
+    procedure RecordIdsNotArray_RefusedWithParameter_1033()
+    begin
+        // [SCENARIO] #358: recordIds that is not a usable array is refused by name, not with a .NET conversion error.
+        AssertRecordIdsNotArrayRefused(1033, 'must be an array of 1 to 1000 SystemId strings');
+    end;
+
+    [Test]
+    procedure RecordIdsNotArray_RefusedWithParameter_1039()
+    begin
+        // [SCENARIO] #358: the same refusal in the language of the call.
+        AssertRecordIdsNotArrayRefused(1039, 'verður að vera fylki með 1 til 1000 SystemId-strengjum');
+    end;
+
+    local procedure AssertRecordIdsNotArrayRefused(LanguageId: Integer; ExpectedText: Text)
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+        Values: JsonArray;
+        EmptyObject: JsonObject;
+        EmptyList: JsonArray;
+        TooLongList: JsonArray;
+        Request: JsonObject;
+        Response: JsonObject;
+        Value: JsonToken;
+        DefCode: Code[20];
+        ItemNo: Integer;
+    begin
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateExportDefinition();
+        Values.Add('x');
+        Values.Add(5);
+        Values.Add(true);
+        Values.Add(EmptyObject);
+        Values.Add(EmptyList);
+        for ItemNo := 1 to 1001 do
+            TooLongList.Add(Format(CreateGuid(), 0, 4));
+        Values.Add(TooLongList);
+
+        foreach Value in Values do begin
+            Clear(Request);
+            Request.Add('dataExchDefCode', DefCode);
+            Request.Add('tableId', Database::Customer);
+            Request.Add('inline', true);
+            Request.Add('recordIds', Value);
+
+            // The dispatcher applies the language of the call, as for a real caller.
+            Response := TestConfirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.Export.Run", Request, LanguageId, false);
+
+            Fixture.AssertRefusal(Response, 'InvalidParameterFormat', 'recordIds');
+            LibraryAssert.IsTrue(Fixture.ReadText(Response, 'error').Contains(ExpectedText), 'Refusal text: ' + Fixture.ReadText(Response, 'error'));
+            LibraryAssert.AreNotEqual('', Fixture.ReadText(Response, 'expected'), 'The refusal names the expected form.');
+            LibraryAssert.AreNotEqual('', Fixture.ReadText(Response, 'nextStep'), 'The refusal says what to do.');
+        end;
+
+        LibraryAssert.AreEqual(0, EntryCount(DefCode), 'A refused export leaves no entry.');
+    end;
+
+    [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure AC03_InlineOverOneMegabyte_RollsBack()
     var
