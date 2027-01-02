@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #362
+
+### Fixed
+- `Storage.Attachment.CreateLinked` and `Storage.Upload.CommitToRecord` with target `IncomingDocument` now refuse an unknown non-empty `vendorNo` with `RecordNotFound`, the received number and an actionable next step before creating or changing a document, attachment or link. The stored file is untouched; a refused upload remains Open with its chunks and can be retried with a correct vendor. This also applies when `incomingDocumentEntryNo` identifies an existing document.
+- A caller without read permission on Vendor now receives `PermissionDenied` on non-empty `vendorNo` before anything is written. No Vendor permission was added to the app permission sets. Omitted or empty vendor numbers require no Vendor access, blocked vendors remain accepted, overlength numbers remain invalid, and target `DocumentAttachment` continues to ignore `vendorNo`.
+- Both message types document vendor existence and permission refusals in their English help chapters. Regression tests extend codeunits 96237 and 96218; no new object IDs.
+
 ## [Unreleased] — #355
 
 ### Fixed
