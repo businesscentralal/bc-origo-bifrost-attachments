@@ -10,6 +10,13 @@ Business Central release versioning (`major.minor.build.revision`).
 - Negative `declaredSize`, `skip` and `incomingDocumentEntryNo` values now explain how to correct the number in `nextStep`. `Storage.Upload.CommitToRecord` also explains the supported attachment targets when `target` is invalid. The guidance follows the requested English or Icelandic language; existing error codes, texts and values are unchanged.
 - Invalid upload requests still create no session or attachment, and a refused commit leaves its session open. Regression coverage extends test codeunit 96212; no new object IDs.
 
+## [Unreleased] — #357, #358
+
+### Fixed
+- `Storage.Upload.Append` refuses a `sequence` below 1 with `InvalidParameter` and stores nothing. Before, chunk 0 was accepted and could be committed, and negative numbers failed only at commit. A caller that numbers chunks from 0 must number them from 1.
+- `DataExchange.Export.Run` answers `InvalidParameterFormat` on `recordIds` when it is not an array (or is an empty one), instead of a .NET conversion error.
+- No new objects.
+
 ## [Unreleased] — #355
 
 ### Fixed

@@ -4749,6 +4749,24 @@
           <note from="Developer" annotates="general" priority="2">%1 = total bytes, %2 = maximum bytes, is-IS=Heildarstærð upphleðslu (%1 bæti) er yfir hámarkinu %2 bæti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - NamedType UploadTooLargeErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 987128476 - Method 830450167 - NamedType 2380878399" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter "sequence" has value %1. Chunks are numbered from 1.</source>
+          <target>Færibreytan "sequence" hefur gildið %1. Bútar eru númeraðir frá 1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the sequence sent||is-IS=Færibreytan "sequence" hefur gildið %1. Bútar eru númeraðir frá 1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - Method AppendChunk - NamedType SequenceRangeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 987128476 - Method 830450167 - NamedType 780984725" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an integer of 1 or more</source>
+          <target>heiltala 1 eða hærri</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=heiltala 1 eða hærri</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - Method AppendChunk - NamedType SequenceExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 987128476 - Method 830450167 - NamedType 2480965108" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number the chunks 1, 2, 3 and so on, and send this chunk again.</source>
+          <target>Númeraðu bútana 1, 2, 3 og svo framvegis og sendu þennan bút aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númeraðu bútana 1, 2, 3 og svo framvegis og sendu þennan bút aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Storage Upload Mgt ori - Method AppendChunk - NamedType SequenceNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 987128476 - Method 4153419635 - NamedType 1161341603" size-unit="char" translate="yes" xml:space="preserve">
           <source>a file readable by the selected Data Exchange definition</source>
           <target>skrá sem valin gagnaskiptaskilgreining getur lesið</target>

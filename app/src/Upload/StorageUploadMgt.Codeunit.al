@@ -146,10 +146,15 @@ codeunit 10035197 "Storage Upload Mgt ori"
         SequenceNo: Integer;
         ReceivedSize: BigInteger;
         ReplacingChunk: Boolean;
+        SequenceRangeErr: Label 'Parameter "sequence" has value %1. Chunks are numbered from 1.', Comment = '%1 = the sequence sent||is-IS=Færibreytan "sequence" hefur gildið %1. Bútar eru númeraðir frá 1.';
+        SequenceExpectedLbl: Label 'an integer of 1 or more', Comment = 'is-IS=heiltala 1 eða hærri';
+        SequenceNextStepLbl: Label 'Number the chunks 1, 2, 3 and so on, and send this chunk again.', Comment = 'is-IS=Númeraðu bútana 1, 2, 3 og svo framvegis og sendu þennan bút aftur.';
     begin
         RequestJson := Argument.GetRequestJson();
         Reader.ReadGuid(Argument, RequestJson, 'uploadId', true, UploadId);
-        Reader.ReadInteger(Argument, RequestJson, 'sequence', true, SequenceNo);
+        if Reader.ReadInteger(Argument, RequestJson, 'sequence', true, SequenceNo) then
+            if SequenceNo < 1 then
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(SequenceRangeErr, Format(SequenceNo, 0, 9)), 'sequence', Format(SequenceNo, 0, 9), SequenceExpectedLbl, SequenceNextStepLbl);
         Reader.ReadBase64Content(Argument, RequestJson, 'contentBase64', true, TempBlob);
         if Reader.RespondIfErrors(Argument) then
             exit(false);
