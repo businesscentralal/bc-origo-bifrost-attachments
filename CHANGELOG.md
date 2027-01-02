@@ -11,6 +11,13 @@ Business Central release versioning (`major.minor.build.revision`).
 - A caller without read permission on Vendor now receives `PermissionDenied` on non-empty `vendorNo` before anything is written. No Vendor permission was added to the app permission sets. Omitted or empty vendor numbers require no Vendor access, blocked vendors remain accepted, overlength numbers remain invalid, and target `DocumentAttachment` continues to ignore `vendorNo`.
 - Both message types document vendor existence and permission refusals in their English help chapters. Regression tests extend codeunits 96237 and 96218; no new object IDs.
 
+## [Unreleased] — #357, #358
+
+### Fixed
+- `Storage.Upload.Append` refuses a `sequence` below 1 with `InvalidParameter` and stores nothing. Before, chunk 0 was accepted and could be committed, and negative numbers failed only at commit. A caller that numbers chunks from 0 must number them from 1.
+- `DataExchange.Export.Run` answers `InvalidParameterFormat` on `recordIds` when it is not an array (or is an empty one), instead of a .NET conversion error.
+- No new objects.
+
 ## [Unreleased] — #355
 
 ### Fixed

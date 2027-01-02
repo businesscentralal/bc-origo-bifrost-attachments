@@ -1098,6 +1098,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
         Token: JsonToken;
         ItemToken: JsonToken;
         RecordSystemId: Guid;
+        ValidArray: Boolean;
     begin
         Clear(RecordIds);
         if not RequestJson.Get('recordIds', Token) then
@@ -1105,7 +1106,10 @@ codeunit 10035140 "DataExch Export Mgt ori"
         if Token.IsValue() then
             if Token.AsValue().IsNull() then
                 exit;
-        if (not Token.IsArray()) or (Token.AsArray().Count() = 0) or (Token.AsArray().Count() > 1000) then begin
+        // AL evaluates every operand of a boolean expression, so AsArray() must wait for IsArray().
+        if Token.IsArray() then
+            ValidArray := (Token.AsArray().Count() > 0) and (Token.AsArray().Count() <= 1000);
+        if not ValidArray then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, RecordIdsFormatErr, 'recordIds', CopyStr(Reader.TokenText(Token), 1, 250), RecordIdsExpectedLbl, RecordIdsNextStepLbl);
             exit;
         end;
