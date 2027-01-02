@@ -10,6 +10,13 @@ Business Central release versioning (`major.minor.build.revision`).
 - The first `Storage.Attachment.CreateLinked` help example no longer returns `requestedDataExchangeType`, `appliedDataExchangeType` or `dataExchangeType` when its request supplies no type. The request and `processed: false` stay unchanged, as do the response chapter, notes and runtime behavior.
 - Regression tests in existing codeunit 96265 check the example and compare its data keys with a minimal request on Mock storage. No new object IDs.
 
+## [Unreleased] — #357, #358
+
+### Fixed
+- `Storage.Upload.Append` refuses a `sequence` below 1 with `InvalidParameter` and stores nothing. Before, chunk 0 was accepted and could be committed, and negative numbers failed only at commit. A caller that numbers chunks from 0 must number them from 1.
+- `DataExchange.Export.Run` answers `InvalidParameterFormat` on `recordIds` when it is not an array (or is an empty one), instead of a .NET conversion error.
+- No new objects.
+
 ## [Unreleased] — #355
 
 ### Fixed
