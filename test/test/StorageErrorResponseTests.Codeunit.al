@@ -153,6 +153,66 @@ codeunit 96212 "Storage Error Response Tests"
     end;
 
     [Test]
+    procedure UploadAppend_SequenceBelowOne_RefusedAndNothingStored()
+    var
+        Chunk: Record "Storage Upload Chunk ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        Base64Convert: Codeunit "Base64 Convert";
+        RequestJson: JsonObject;
+        Sequences: List of [Integer];
+        SequenceNo: Integer;
+        UploadId: Text;
+        UploadGuid: Guid;
+    begin
+        // [SCENARIO] #357: chunks are numbered from 1; 0 and negative numbers are refused and nothing is stored.
+        Initialize();
+        UploadId := BeginUpload();
+        Evaluate(UploadGuid, UploadId);
+        Sequences.Add(0);
+        Sequences.Add(-1);
+
+        foreach SequenceNo in Sequences do begin
+            Clear(TempArgument);
+            TempArgument.DeleteAll();
+            Clear(RequestJson);
+            RequestJson.Add('uploadId', UploadId);
+            RequestJson.Add('sequence', SequenceNo);
+            RequestJson.Add('contentBase64', Base64Convert.ToBase64('x'));
+
+            ExecuteTypeWithRequest(TempArgument, TempArgument."Type"::"Storage.Upload.Append", RequestJson);
+
+            AssertErrorAnswer(TempArgument, 'InvalidParameter', 'sequence');
+            LibraryAssert.AreEqual(Format(SequenceNo, 0, 9), ReadText(TempArgument.GetResponseJson(), 'received'), 'The refusal names the sequence sent.');
+            LibraryAssert.AreNotEqual('', ReadText(TempArgument.GetResponseJson(), 'nextStep'), 'The refusal says what to do.');
+        end;
+
+        Chunk.SetRange("Upload Id", UploadGuid);
+        LibraryAssert.RecordIsEmpty(Chunk);
+    end;
+
+    [Test]
+    procedure UploadAppend_ZeroSequenceAndNoContent_ReportsBoth_1039()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        ResponseText: Text;
+    begin
+        // [SCENARIO] #357: the range problem is collected with the other problems, in the language of the call.
+        Initialize();
+        RequestJson.Add('uploadId', BeginUpload());
+        RequestJson.Add('sequence', '0');
+
+        ExecuteTypeWithRequestInLanguage(TempArgument, TempArgument."Type"::"Storage.Upload.Append", RequestJson, 1039);
+
+        AssertErrorCode(TempArgument, 'MultipleErrors');
+        LibraryAssert.IsTrue(ErrorParameters(TempArgument, 'InvalidParameter').Contains('sequence'), 'sequence is out of range.');
+        LibraryAssert.IsTrue(ErrorParameters(TempArgument, 'MissingParameter').Contains('contentBase64'), 'contentBase64 is missing.');
+        TempArgument.GetResponseJson().WriteTo(ResponseText);
+        LibraryAssert.IsTrue(ResponseText.Contains('Bútar eru númeraðir frá 1.'), 'Icelandic refusal: ' + ResponseText);
+        LibraryAssert.IsTrue(ResponseText.Contains('Númeraðu bútana 1, 2, 3'), 'Icelandic next step: ' + ResponseText);
+    end;
+
+    [Test]
     procedure UploadAppend_DigitStringSequence_IsAccepted()
     var
         TempArgument: Record "Message Argument ori" temporary;

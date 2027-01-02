@@ -10,6 +10,13 @@ Business Central release versioning (`major.minor.build.revision`).
 - `Storage.Attachment.CreateForRecord` now returns the same structured missing-path and provider-failure answers as `Storage.File.Get`, with the caller's path and a next step. Refused reads create no attachment, storage link or capture details. Existing empty files keep their previous answer.
 - The English error contract lists the missing-path and provider-failure entries shared with `Storage.Attachment.CreateLinked`. Restore is unchanged. Extended test codeunit 96253; no new objects.
 
+## [Unreleased] — #357, #358
+
+### Fixed
+- `Storage.Upload.Append` refuses a `sequence` below 1 with `InvalidParameter` and stores nothing. Before, chunk 0 was accepted and could be committed, and negative numbers failed only at commit. A caller that numbers chunks from 0 must number them from 1.
+- `DataExchange.Export.Run` answers `InvalidParameterFormat` on `recordIds` when it is not an array (or is an empty one), instead of a .NET conversion error.
+- No new objects.
+
 ## [Unreleased] — #355
 
 ### Fixed
