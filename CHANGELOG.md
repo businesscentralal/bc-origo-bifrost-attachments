@@ -9,6 +9,11 @@ Business Central release versioning (`major.minor.build.revision`).
 ### Fixed
 - `DataExchange.Export.Run` identifies `recordIds` when none of the supplied SystemIds exists and returns the requested IDs in `received`. Empty `tableView` selections keep their existing parameter and received value. Both refusals give selector-specific guidance in English and Icelandic and create no Data Exch. entry.
 - Four dispatcher regression tests in existing codeunit 96243. No new object IDs.
+## [Unreleased] — #360
+
+### Fixed
+- Negative `declaredSize`, `skip` and `incomingDocumentEntryNo` values now explain how to correct the number in `nextStep`. `Storage.Upload.CommitToRecord` also explains the supported attachment targets when `target` is invalid. The guidance follows the requested English or Icelandic language; existing error codes, texts and values are unchanged.
+- Invalid upload requests still create no session or attachment, and a refused commit leaves its session open. Regression coverage extends test codeunit 96212; no new object IDs.
 
 ## [Unreleased] — #357, #358
 

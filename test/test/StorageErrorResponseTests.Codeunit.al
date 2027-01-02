@@ -1,5 +1,7 @@
 namespace Origo.Bifrost.Attachments.Test;
 
+using Microsoft.EServices.EDocument;
+using Microsoft.Foundation.Attachment;
 using Microsoft.Sales.Customer;
 using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
@@ -601,6 +603,199 @@ codeunit 96212 "Storage Error Response Tests"
         // [THEN] Exact translations are returned; English fallback fails the Icelandic test.
         LibraryAssert.AreEqual(ExpectedDescription, Description, 'Discovery description must match the requested language.');
         LibraryAssert.AreEqual(ExpectedSelection, Selection, 'Selection description must match the requested language.');
+    end;
+
+    /// <summary>Issue 360: DeclaredSize refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_DeclaredSize_English()
+    begin
+        AssertIssue360DeclaredSize(1033);
+    end;
+
+    /// <summary>Issue 360: DeclaredSize refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_DeclaredSize_Icelandic()
+    begin
+        AssertIssue360DeclaredSize(1039);
+    end;
+
+    /// <summary>Issue 360: Skip refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_Skip_English()
+    begin
+        AssertIssue360Skip(1033);
+    end;
+
+    /// <summary>Issue 360: Skip refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_Skip_Icelandic()
+    begin
+        AssertIssue360Skip(1039);
+    end;
+
+    /// <summary>Issue 360: IncomingEntry refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_IncomingEntry_English()
+    begin
+        AssertIssue360IncomingEntry(1033);
+    end;
+
+    /// <summary>Issue 360: IncomingEntry refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_IncomingEntry_Icelandic()
+    begin
+        AssertIssue360IncomingEntry(1039);
+    end;
+
+    /// <summary>Issue 360: Target refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_Target_English()
+    begin
+        AssertIssue360Target(1033);
+    end;
+
+    /// <summary>Issue 360: Target refusal includes localized recovery guidance and preserves state.</summary>
+    [Test]
+    procedure Issue360_Target_Icelandic()
+    begin
+        AssertIssue360Target(1039);
+    end;
+
+    /// <summary>Issue 360: a caller with the real Full role gets the same numeric recovery guidance.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Issue360_DeclaredSize_Restricted()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        RequestJson: JsonObject;
+    begin
+        LowerPermissions.StopLoggingNAVPermissions();
+        Initialize();
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('Storage238 Test ori');
+        LowerPermissions.AddPermissionSet('BIFROST Full ori');
+        RequestJson.Add('fileName', 'negative.txt');
+        RequestJson.Add('declaredSize', -1);
+        ExecuteTypeWithRequestInLanguage(TempArgument, TempArgument."Type"::"Storage.Upload.Begin", RequestJson, 1039);
+        LowerPermissions.StopLoggingNAVPermissions();
+        AssertIssue360Number(TempArgument, 'declaredSize', 1039);
+    end;
+
+    local procedure AssertIssue360DeclaredSize(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        UploadSession: Record "Storage Upload Session ori";
+        RequestJson: JsonObject;
+        BeforeCount: Integer;
+    begin
+        Initialize();
+        BeforeCount := UploadSession.Count();
+        RequestJson.Add('fileName', 'negative.txt');
+        RequestJson.Add('declaredSize', -1);
+        ExecuteTypeWithRequestInLanguage(TempArgument, TempArgument."Type"::"Storage.Upload.Begin", RequestJson, LanguageId);
+        AssertIssue360Number(TempArgument, 'declaredSize', LanguageId);
+        LibraryAssert.AreEqual(BeforeCount, UploadSession.Count(), 'A refused size must not create a session.');
+    end;
+
+    local procedure AssertIssue360Skip(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+    begin
+        Initialize();
+        RequestJson.Add('tableId', Database::Customer);
+        RequestJson.Add('no', TestCustNoTok);
+        RequestJson.Add('skip', -1);
+        ExecuteTypeWithRequestInLanguage(TempArgument, TempArgument."Type"::"Storage.Attachment.ListForRecord", RequestJson, LanguageId);
+        AssertIssue360Number(TempArgument, 'skip', LanguageId);
+    end;
+
+    local procedure AssertIssue360IncomingEntry(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        IncomingDocument: Record "Incoming Document";
+        RequestJson: JsonObject;
+        BeforeCount: Integer;
+    begin
+        Initialize();
+        BeforeCount := IncomingDocument.Count();
+        RequestJson.Add('storageCode', MockCodeTok);
+        RequestJson.Add('path', 'negative.txt');
+        RequestJson.Add('fileName', 'negative.txt');
+        RequestJson.Add('incomingDocumentEntryNo', -1);
+        ExecuteTypeWithRequestInLanguage(TempArgument, TempArgument."Type"::"Storage.Attachment.CreateLinked", RequestJson, LanguageId);
+        AssertIssue360Number(TempArgument, 'incomingDocumentEntryNo', LanguageId);
+        LibraryAssert.AreEqual(BeforeCount, IncomingDocument.Count(), 'A refused entry number must not create a document.');
+    end;
+
+    local procedure AssertIssue360Target(LanguageId: Integer)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        DocumentAttachment: Record "Document Attachment";
+        IncomingDocument: Record "Incoming Document";
+        UploadSession: Record "Storage Upload Session ori";
+        RequestJson: JsonObject;
+        UploadId: Guid;
+        BeforeCount: Integer;
+        BeforeIncomingCount: Integer;
+        ExpectedNextStep: Text;
+        ExpectedValue: Text;
+        ExpectedError: Text;
+    begin
+        Initialize();
+        Evaluate(UploadId, BeginUpload());
+        BeforeCount := DocumentAttachment.Count();
+        BeforeIncomingCount := IncomingDocument.Count();
+        RequestJson.Add('uploadId', Format(UploadId, 0, 4));
+        RequestJson.Add('target', 'Elsewhere');
+        ExecuteTypeWithRequestInLanguage(TempArgument, TempArgument."Type"::"Storage.Upload.CommitToRecord", RequestJson, LanguageId);
+        AssertErrorAnswer(TempArgument, 'InvalidParameter', 'target');
+        LibraryAssert.AreEqual('Elsewhere', ReadText(TempArgument.GetResponseJson(), 'received'), 'The received target stays unchanged.');
+        ExpectedNextStep := 'Send DocumentAttachment or IncomingDocument as the attachment target.';
+        ExpectedValue := 'DocumentAttachment or IncomingDocument';
+        ExpectedError := 'Parameter "target" has value "Elsewhere", which is not an attachment target.';
+        if LanguageId = 1039 then begin
+            ExpectedNextStep := 'Sendu DocumentAttachment eða IncomingDocument sem áfangastað viðhengis.';
+            ExpectedValue := 'DocumentAttachment eða IncomingDocument';
+            ExpectedError := 'Færibreytan "target" hefur gildið "Elsewhere", sem er ekki viðhengjamarkmið.';
+        end;
+        LibraryAssert.AreEqual(ExpectedValue, ReadText(TempArgument.GetResponseJson(), 'expected'), 'The expected target names stay unchanged.');
+        LibraryAssert.AreEqual(ExpectedError, ReadText(TempArgument.GetResponseJson(), 'error'), 'The target error text stays unchanged.');
+        LibraryAssert.AreEqual(ExpectedNextStep, ReadText(TempArgument.GetResponseJson(), 'nextStep'), 'The target refusal must explain recovery in the requested language.');
+        LibraryAssert.AreEqual(BeforeCount, DocumentAttachment.Count(), 'A refused target must not create an attachment.');
+        LibraryAssert.AreEqual(BeforeIncomingCount, IncomingDocument.Count(), 'A refused target must not create an incoming document.');
+        UploadSession.Get(UploadId);
+        LibraryAssert.AreEqual(UploadSession.Status::Open, UploadSession.Status, 'A refused target must leave the session open.');
+        Clear(RequestJson);
+        RequestJson.Add('uploadId', Format(UploadId, 0, 4));
+        ExecuteTypeWithRequestInLanguage(TempArgument, TempArgument."Type"::"Storage.Upload.Abort", RequestJson, LanguageId);
+        LibraryAssert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Clean up the open upload through its public entry point.');
+    end;
+
+    local procedure AssertIssue360Number(var TempArgument: Record "Message Argument ori" temporary; ParameterName: Text; LanguageId: Integer)
+    var
+        ExpectedNextStep: Text;
+        ExpectedValue: Text;
+        ExpectedError: Text;
+        NextStepEnglishTok: Label 'Send "%1" as an integer of 0 or more.', Locked = true;
+        NextStepIcelandicTok: Label 'Sendu "%1" sem heiltölu, 0 eða hærri.', Locked = true;
+        ErrorEnglishTok: Label 'Parameter "%1" has value -1, but it cannot be negative.', Locked = true;
+        ErrorIcelandicTok: Label 'Færibreyta "%1" hefur gildið -1 en það má ekki vera neikvætt.', Locked = true;
+    begin
+        AssertErrorAnswer(TempArgument, 'InvalidParameter', ParameterName);
+        ExpectedValue := '0 or more';
+        ExpectedNextStep := StrSubstNo(NextStepEnglishTok, ParameterName);
+        ExpectedError := StrSubstNo(ErrorEnglishTok, ParameterName);
+        if LanguageId = 1039 then begin
+            ExpectedValue := '0 eða meira';
+            ExpectedNextStep := StrSubstNo(NextStepIcelandicTok, ParameterName);
+            ExpectedError := StrSubstNo(ErrorIcelandicTok, ParameterName);
+        end;
+        LibraryAssert.AreEqual('-1', ReadText(TempArgument.GetResponseJson(), 'received'), 'The rejected number stays unchanged.');
+        LibraryAssert.AreEqual(ExpectedValue, ReadText(TempArgument.GetResponseJson(), 'expected'), 'The expected range stays unchanged.');
+        LibraryAssert.AreEqual(ExpectedError, ReadText(TempArgument.GetResponseJson(), 'error'), 'The error text stays unchanged.');
+        LibraryAssert.AreEqual(ExpectedNextStep, ReadText(TempArgument.GetResponseJson(), 'nextStep'), 'A negative number refusal must explain recovery in the requested language.');
     end;
 
     local procedure Initialize()
