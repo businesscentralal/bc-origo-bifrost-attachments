@@ -23,7 +23,7 @@ table 10035140 "Storage Attach. Meta ori"
         field(1; "Attachment System Id"; Guid)
         {
             Caption = 'Attachment System Id', Comment = 'is-IS=Kerfiskenni viðhengis';
-            ToolTip = 'Specifies the SystemId of the document attachment the metadata belongs to.', Comment = 'is-IS=Tilgreinir kerfiskenni fylgiskjalsins sem lýsigögnin tilheyra.';
+            ToolTip = 'Specifies the SystemId of the document attachment the metadata belongs to.', Comment = 'is-IS=Tilgreinir kerfiskenni viðhengisins sem lýsigögnin tilheyra.';
         }
         field(2; Kind; Enum "Storage Capture Kind ori")
         {
