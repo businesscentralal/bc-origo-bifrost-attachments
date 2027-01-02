@@ -4,6 +4,16 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #369
+
+### Fixed
+- `DataExchange.PaymentExport.Run` points to `journalTemplate` when the template does not exist and the caller can read templates. A missing batch in an existing template, or a caller without template read permission, keeps the existing `journalBatch` refusal. No export entry is created.
+- The refusal guidance is available in English and Icelandic; the English errors help distinguishes template and batch misses. Regression tests extend codeunits 96243 and 96218. New test permission set: **96241** `Att369 Batch ori`; no new product objects.
+## [Unreleased] — #370
+
+### Fixed
+- The Icelandic description of `Storage.Attachment.ListForRecord` and the tooltip of the attachment system ID on the attachment metadata table say "viðhengi" instead of "fylgiskjöl", so a catalogue search for "viðhengi" in Icelandic finds the type. Tests added to existing codeunit 96211; no new object IDs.
+
 ## [Unreleased] — #372, #373
 
 ### Fixed
@@ -12,6 +22,11 @@ Business Central release versioning (`major.minor.build.revision`).
 - CSV writing codeunit 10035208 writes MS-DOS as code page 850, including all twenty Icelandic letters. Values and custom separators with unsupported letters are refused before file delivery, including a bad letter after valid rows.
 - Export help and README name code page 850 and explain that Business Central imports MS-DOS with a different table; use UTF-8 when Business Central will read the file again. Import and standard writers are unchanged.
 - Existing test codeunit 96272 compares fixed raw bytes and covers separators and rollback. No new object IDs.
+
+## [Unreleased] — #368
+
+- `DataExchange.Export.Run` treats empty or null `tableId`/`tableName`, and `tableId` 0, as left out. With no other record source it returns `MissingParameter` on `tableId`; previously it answered `Success` and could export the whole mapping table. An empty table ID now falls through to `tableName`, and `recordIds: null` no longer bypasses the missing-source refusal.
+- Invalid source formats keep their existing refusals, including empty `recordIds` strings and arrays. `tableView` with the key `recordIds` remains invalid even when its value is null. Regression tests extend existing codeunits 96243 and 96226; no new object IDs.
 
 ## [Unreleased] — #361
 

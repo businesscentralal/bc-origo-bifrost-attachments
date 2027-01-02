@@ -25,7 +25,7 @@ codeunit 10035206 "Storage Att. ListForRecord ori" implements "Msg Interface ori
 
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Lists the document attachments of a record with kind, size, capture time, user and caption, newest first.', Comment = 'is-IS=Birtir fylgiskjöl færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.';
+        DescriptionLbl: Label 'Lists the document attachments of a record with kind, size, capture time, user and caption, newest first.', Comment = 'is-IS=Birtir viðhengi færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.';
     begin
         exit(DescriptionLbl);
     end;

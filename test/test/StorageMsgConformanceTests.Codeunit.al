@@ -303,6 +303,38 @@ codeunit 96211 "Storage Msg Conformance Tests"
     end;
 
     [Test]
+    procedure Scenario_AC01_ListForRecord_IcelandicDescription()
+    var
+        MessageInterface: Interface "Msg Interface ori";
+        Actual: Text;
+        SavedLanguage: Integer;
+    begin
+        // [SCENARIO] #370 AC01: the Icelandic catalogue description calls attachments "viðhengi".
+        MessageInterface := Enum::"Message Type ori"::"Storage.Attachment.ListForRecord";
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Actual := MessageInterface.GetDescription();
+        GlobalLanguage(SavedLanguage);
+        LibraryAssert.AreEqual('Birtir viðhengi færslu með tegund, stærð, upptökutíma, notanda og myndatexta, nýjustu fyrst.', Actual, 'Icelandic description of Storage.Attachment.ListForRecord.');
+    end;
+
+    [Test]
+    procedure Scenario_AC02_ListForRecord_EnglishDescription()
+    var
+        MessageInterface: Interface "Msg Interface ori";
+        Actual: Text;
+        SavedLanguage: Integer;
+    begin
+        // [SCENARIO] #370 AC02: the English catalogue description is unchanged.
+        MessageInterface := Enum::"Message Type ori"::"Storage.Attachment.ListForRecord";
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Actual := MessageInterface.GetDescription();
+        GlobalLanguage(SavedLanguage);
+        LibraryAssert.AreEqual('Lists the document attachments of a record with kind, size, capture time, user and caption, newest first.', Actual, 'English description of Storage.Attachment.ListForRecord.');
+    end;
+
+    [Test]
     procedure Scenario_AC26_AC28_ListForRecordContract()
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";

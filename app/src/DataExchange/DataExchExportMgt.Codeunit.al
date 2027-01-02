@@ -76,6 +76,9 @@ codeunit 10035140 "DataExch Export Mgt ori"
         StepExpectedLbl: Label 'a definition whose mapping and writer steps run without a client', Comment = 'is-IS=skilgreining þar sem varpanir og skriftaraðgerðir keyra án biðlara';
         StepNextStepLbl: Label 'A step of the export (mapping or writer) failed. Check the line definitions, the Data Line Tag of the header line and the mappings with DataExchange.Definition.Get, or export this definition from the Business Central page.', Comment = 'is-IS=Skref útflutnings (varpanir eða skriftaraðgerð) mistókst. Athugaðu línuskilgreiningar, Data Line Tag í haus og varpanir með DataExchange.Definition.Get eða flyttu skilgreininguna út af Business Central síðu.';
         EmptyFileNextStepLbl: Label 'Check the column definitions and field mappings with DataExchange.Definition.Get.', Comment = 'is-IS=Athugaðu dálkaskilgreiningar og reitavarpanir með DataExchange.Definition.Get.';
+        TemplateNotFoundErr: Label 'Journal template %1 was not found.', Comment = '%1 = template name||is-IS=Bókarsniðmát %1 fannst ekki.';
+        TemplateExpectedLbl: Label 'an existing payment journal template', Comment = 'is-IS=fyrirliggjandi sniðmát greiðslubókar';
+        TemplateNextStepLbl: Label 'Read the journal templates with Data.Records.Get on Gen. Journal Template and send the exact template name.', Comment = 'is-IS=Lestu bókarsniðmátin með Data.Records.Get á Gen. Journal Template og sendu nákvæmt heiti sniðmátsins.';
         BatchNotFoundErr: Label 'Journal batch %1 %2 was not found.', Comment = '%1 = template name, %2 = batch name||is-IS=Bókarkeyrsla %1 %2 fannst ekki.';
         BatchExpectedLbl: Label 'an existing payment journal template and batch', Comment = 'is-IS=fyrirliggjandi sniðmát og keyrsla greiðslubókar';
         BatchNextStepLbl: Label 'Read the journal batches with Data.Records.Get on Gen. Journal Batch and send the exact template and batch names.', Comment = 'is-IS=Lestu bókarkeyrslurnar með Data.Records.Get á Gen. Journal Batch og sendu nákvæm heiti sniðmáts og keyrslu.';
@@ -130,6 +133,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
         Inline: Boolean;
         Staged: Boolean;
         HasLineFilters: Boolean;
+        HasRecordIds: Boolean;
         ContentType: Text;
         EmptyGuid: Guid;
         InteractiveWriterErr: Label 'Definition %1 uses XMLport %2, which requires an interactive Business Central client.', Comment = '%1 = definition code, %2 = writer id||is-IS=Skilgreining %1 notar XMLport %2 sem krefst gagnvirks Business Central biðlara.';
@@ -145,12 +149,12 @@ codeunit 10035140 "DataExch Export Mgt ori"
         // Read all independent request fields before returning collected problems.
         Reader.ReadMutationText(Argument, RequestJson, 'lineDef', false, 20, LineDefText);
         ReadSourceTable(Argument, RequestJson, TableId, TableParameter);
-        ReadRecordIds(Argument, RequestJson, RecordIds);
+        HasRecordIds := ReadRecordIds(Argument, RequestJson, RecordIds);
         HasLineFilters := ReadLineFilters(Argument, RequestJson, FilterLines, FilterViews);
         Reader.ReadText(Argument, RequestJson, 'tableView', false, TableView);
         if RequestJson.Contains('tableView') and RequestJson.Contains('recordIds') then
             Argument.AddError("Bifrost Error Code ori"::InvalidParameter, ViewAndIdsErr, 'tableView', TableView, ViewAndIdsExpectedLbl, ViewAndIdsNextStepLbl);
-        if (TableId = 0) and (TableParameter = '') and (RecordIds.Count() = 0) and not RequestJson.Contains('recordIds') then
+        if (TableId = 0) and (TableParameter = '') and (RecordIds.Count() = 0) and not HasRecordIds then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, SourceRequiredErr, 'tableId', MissingValueLbl, SourceExpectedLbl, SourceNextStepLbl);
         if DefCode <> '' then
             CheckExportDefinition(Argument, DefCode, DataExchDef);
@@ -754,6 +758,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
     /// <param name="Argument">The request; receives the response.</param>
     procedure RunPaymentExport(var Argument: Record "Message Argument ori")
     var
+        GenJournalTemplate: Record "Gen. Journal Template";
         GenJournalBatch: Record "Gen. Journal Batch";
         GenJournalLine: Record "Gen. Journal Line";
         BankAccount: Record "Bank Account";
@@ -800,6 +805,13 @@ codeunit 10035140 "DataExch Export Mgt ori"
             exit;
         GenJournalBatch.SetLoadFields("Journal Template Name", Name);
         if not GenJournalBatch.Get(TemplateName, BatchName) then begin
+            if GenJournalTemplate.ReadPermission() then begin
+                GenJournalTemplate.SetLoadFields(Name);
+                if not GenJournalTemplate.Get(TemplateName) then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(TemplateNotFoundErr, TemplateName), 'journalTemplate', TemplateName, TemplateExpectedLbl, TemplateNextStepLbl);
+                    exit;
+                end;
+            end;
             Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(BatchNotFoundErr, TemplateName, BatchName), 'journalBatch', BatchName, BatchExpectedLbl, BatchNextStepLbl);
             exit;
         end;
@@ -1073,22 +1085,27 @@ codeunit 10035140 "DataExch Export Mgt ori"
         TableId := 0;
         TableParameter := '';
         if RequestJson.Contains('tableId') then begin
-            TableParameter := 'tableId';
-            if not Reader.ReadInteger(Argument, RequestJson, 'tableId', false, TableId) then
+            if not Reader.ReadInteger(Argument, RequestJson, 'tableId', false, TableId) then begin
+                TableParameter := 'tableId';
                 exit;
-            if TableId = 0 then
+            end;
+            if TableId <> 0 then begin
+                TableParameter := 'tableId';
+                AllObjWithCaption.SetLoadFields("Object Type", "Object ID");
+                if not AllObjWithCaption.Get(AllObjWithCaption."Object Type"::Table, TableId) then
+                    Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(UnknownTableErr, TableId), 'tableId', Format(TableId, 0, 9), '', SourceNextStepLbl);
                 exit;
-            AllObjWithCaption.SetLoadFields("Object Type", "Object ID");
-            if not AllObjWithCaption.Get(AllObjWithCaption."Object Type"::Table, TableId) then
-                Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(UnknownTableErr, TableId), 'tableId', Format(TableId, 0, 9), '', SourceNextStepLbl);
-            exit;
+            end;
         end;
         if not RequestJson.Contains('tableName') then
             exit;
-        TableParameter := 'tableName';
-        Reader.ReadText(Argument, RequestJson, 'tableName', false, TableName);
+        if not Reader.ReadText(Argument, RequestJson, 'tableName', false, TableName) then begin
+            TableParameter := 'tableName';
+            exit;
+        end;
         if TableName = '' then
             exit;
+        TableParameter := 'tableName';
         AllObjWithCaption.SetLoadFields("Object Type", "Object ID", "Object Name");
         AllObjWithCaption.SetRange("Object Type", AllObjWithCaption."Object Type"::Table);
         AllObjWithCaption.SetRange("Object Name", CopyStr(TableName, 1, MaxStrLen(AllObjWithCaption."Object Name")));
@@ -1098,7 +1115,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
             Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(UnknownTableErr, TableName), 'tableName', TableName, '', SourceNextStepLbl);
     end;
 
-    local procedure ReadRecordIds(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var RecordIds: List of [Guid])
+    local procedure ReadRecordIds(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; var RecordIds: List of [Guid]): Boolean
     var
         Reader: Codeunit "Storage Request Reader ori";
         Token: JsonToken;
@@ -1108,29 +1125,30 @@ codeunit 10035140 "DataExch Export Mgt ori"
     begin
         Clear(RecordIds);
         if not RequestJson.Get('recordIds', Token) then
-            exit;
+            exit(false);
         if Token.IsValue() then
             if Token.AsValue().IsNull() then
-                exit;
+                exit(false);
         // AL evaluates every operand of a boolean expression, so AsArray() must wait for IsArray().
         if Token.IsArray() then
             ValidArray := (Token.AsArray().Count() > 0) and (Token.AsArray().Count() <= 1000);
         if not ValidArray then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, RecordIdsFormatErr, 'recordIds', CopyStr(Reader.TokenText(Token), 1, 250), RecordIdsExpectedLbl, RecordIdsNextStepLbl);
-            exit;
+            exit(true);
         end;
         foreach ItemToken in Token.AsArray() do begin
             if not ItemToken.IsValue() then begin
                 Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, RecordIdsFormatErr, 'recordIds', CopyStr(Reader.TokenText(ItemToken), 1, 250), RecordIdsExpectedLbl, RecordIdsNextStepLbl);
-                exit;
+                exit(true);
             end;
             if not Evaluate(RecordSystemId, ItemToken.AsValue().AsText()) then begin
                 Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, RecordIdsFormatErr, 'recordIds', ItemToken.AsValue().AsText(), RecordIdsExpectedLbl, RecordIdsNextStepLbl);
-                exit;
+                exit(true);
             end;
             if not RecordIds.Contains(RecordSystemId) then
                 RecordIds.Add(RecordSystemId);
         end;
+        exit(true);
     end;
 
     local procedure ApplyRecordIds(var SourceRef: RecordRef; RecordIds: List of [Guid])
