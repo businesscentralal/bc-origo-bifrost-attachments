@@ -1,6 +1,8 @@
 namespace Origo.Bifrost.Attachments.Test;
 
+using Microsoft.EServices.EDocument;
 using Origo.Bifrost;
+using Origo.Bifrost.Attachments;
 using System.TestLibraries.Utilities;
 
 /// <summary>
@@ -386,6 +388,125 @@ codeunit 96265 "Storage Contract Tests ori"
         end;
         GlobalLanguage(SavedLanguage);
         LibraryAssert.AreEqual('', Offenders, 'Discovery texts: ' + Offenders);
+    end;
+
+    [Test]
+    procedure Scenario_AC01_CreateLinkedExampleOmitsUnrequestedTypes()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Data: JsonObject;
+        Token: JsonToken;
+    begin
+        // [SCENARIO] #361 AC1: the smallest CreateLinked example cannot return an unrequested Data Exchange Type.
+        // [GIVEN] The first successful example in the published contract.
+        FirstCreateLinkedExample(Request, Response);
+        LibraryAssert.AreEqual('Storage.Attachment.CreateLinked', ReadText(Request, 'type'), 'The example type stays unchanged.');
+        Request.Get('lcid', Token);
+        LibraryAssert.AreEqual(1033, Token.AsValue().AsInteger(), 'Help examples stay English.');
+        Request.Get('data', Token);
+        Data := Token.AsObject();
+        LibraryAssert.AreEqual(3, Data.Keys().Count(), 'The request has only its original three fields.');
+        LibraryAssert.AreEqual('ARCHIVE', ReadText(Data, 'storageCode'), 'Keep the example storage code.');
+        LibraryAssert.AreEqual('incoming/invoice.pdf', ReadText(Data, 'path'), 'Keep the example path.');
+        LibraryAssert.AreEqual('invoice.pdf', ReadText(Data, 'fileName'), 'Keep the example file name.');
+
+        // [WHEN] Reading the example response data.
+        LibraryAssert.AreEqual('Success', ReadText(Response, 'status'), 'The example remains successful.');
+        Response.Get('data', Token);
+        Data := Token.AsObject();
+
+        // [THEN] Optional type keys are absent, rather than null or empty, and processed remains false.
+        AssertNoDataExchangeTypes(Data);
+        LibraryAssert.IsTrue(Data.Get('processed', Token), 'The example keeps processed.');
+        LibraryAssert.IsFalse(Token.AsValue().AsBoolean(), 'The example does not process the incoming document.');
+    end;
+
+    [Test]
+    procedure Scenario_AC02_CreateLinkedMockMatchesExampleKeys()
+    var
+        StorageSetup: Record "Storage Setup ori";
+        IncomingDocument: Record "Incoming Document";
+        Attachment: Record "Incoming Document Attachment";
+        AttachmentLink: Record "Storage Attachment Link ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+        MockState: Codeunit "Storage Mock State";
+        Request: JsonObject;
+        ExampleResponse: JsonObject;
+        Response: JsonObject;
+        ExampleData: JsonObject;
+        ActualData: JsonObject;
+        Token: JsonToken;
+        KeyName: Text;
+        AttachmentId: Guid;
+    begin
+        // [SCENARIO] #361 AC2: an example-shaped request without process or dataExchangeType has exactly the documented data keys.
+        // [GIVEN] An isolated Mock connection and one file, with the example's path and file name.
+        MockState.Reset();
+        StorageSetup.Init();
+        StorageSetup.Code := 'X361';
+        StorageSetup."Storage Type" := StorageSetup."Storage Type"::"Test Mock";
+        StorageSetup.Enabled := true;
+        StorageSetup.Insert();
+        FirstCreateLinkedExample(Request, ExampleResponse);
+        Request.Get('data', Token);
+        Request := Token.AsObject();
+        Request.Replace('storageCode', StorageSetup.Code);
+        MockState.PutFile(ReadText(Request, 'path'), 'aGVsbG8=');
+
+        // [WHEN] The public dispatcher executes that request without adding optional parameters.
+        Response := TestConfirmation.Dispatch(Dispatcher, Enum::"Message Type ori"::"Storage.Attachment.CreateLinked", Request, 0, false);
+
+        // [THEN] The call succeeds, omits all three type keys, and agrees with the example in both directions.
+        LibraryAssert.AreEqual('Success', ReadText(Response, 'status'), 'The minimal CreateLinked request succeeds.');
+        Response.Get('data', Token);
+        ActualData := Token.AsObject();
+        AssertNoDataExchangeTypes(ActualData);
+        LibraryAssert.IsTrue(ActualData.Get('processed', Token), 'The runtime keeps processed.');
+        LibraryAssert.IsFalse(Token.AsValue().AsBoolean(), 'Omitting process does not process the document.');
+        ExampleResponse.Get('data', Token);
+        ExampleData := Token.AsObject();
+        LibraryAssert.AreEqual(ExampleData.Keys().Count(), ActualData.Keys().Count(), 'The example and runtime have the same number of data keys.');
+        foreach KeyName in ExampleData.Keys() do
+            LibraryAssert.IsTrue(ActualData.Contains(KeyName), 'Runtime data must contain example key ' + KeyName);
+
+        // [THEN] The attachment exists and all fixtures are removed after verification.
+        IncomingDocument.SetLoadFields("Entry No.");
+        IncomingDocument.Get(ActualData.GetInteger('incomingDocumentEntryNo'));
+        Evaluate(AttachmentId, ReadText(ActualData, 'systemId'));
+        Attachment.SetLoadFields("Incoming Document Entry No.");
+        LibraryAssert.IsTrue(Attachment.GetBySystemId(AttachmentId), 'The call creates the incoming-document attachment.');
+        LibraryAssert.AreEqual(IncomingDocument."Entry No.", Attachment."Incoming Document Entry No.", 'The attachment belongs to the returned document.');
+        IncomingDocument.Delete(true);
+        AttachmentLink.SetRange("Storage Code", StorageSetup.Code);
+        LibraryAssert.IsTrue(AttachmentLink.IsEmpty(), 'Deleting the fixture removes its storage link.');
+        StorageSetup.Delete(true);
+        MockState.Reset();
+    end;
+
+    local procedure FirstCreateLinkedExample(var Request: JsonObject; var Response: JsonObject)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Token: JsonToken;
+        Example: JsonObject;
+    begin
+        ContractMgt.GetContract(Enum::"Message Type ori"::"Storage.Attachment.CreateLinked", Contract);
+        Contract.Get('examples', Token);
+        Token.AsArray().Get(0, Token);
+        Example := Token.AsObject();
+        Example.Get('request', Token);
+        Request := Token.AsObject();
+        Example.Get('response', Token);
+        Response := Token.AsObject();
+    end;
+
+    local procedure AssertNoDataExchangeTypes(Data: JsonObject)
+    begin
+        LibraryAssert.IsFalse(Data.Contains('requestedDataExchangeType'), 'requestedDataExchangeType must be absent.');
+        LibraryAssert.IsFalse(Data.Contains('appliedDataExchangeType'), 'appliedDataExchangeType must be absent.');
+        LibraryAssert.IsFalse(Data.Contains('dataExchangeType'), 'dataExchangeType must be absent.');
     end;
 
     local procedure DiscoveryOffenders(EnglishTexts: Dictionary of [Text, Text]; KeyText: Text; IcelandicText: Text): Text
