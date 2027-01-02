@@ -58,7 +58,8 @@ codeunit 10035140 "DataExch Export Mgt ori"
         LineFiltersNextStepLbl: Label 'Send for example [{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}], or leave lineFilters out.', Comment = 'is-IS=Sendu til dæmis [{"lineDef":"HEADER","tableView":"WHERE(No.=FILTER(103035))"}], eða slepptu lineFilters.';
         NoRecordsErr: Label 'No records of table %1 match the selection, so there is nothing to export.', Comment = '%1 = table id||is-IS=Engar færslur í töflu %1 passa við valið og því er ekkert að flytja út.';
         NoRecordsExpectedLbl: Label 'at least one matching record', Comment = 'is-IS=að minnsta kosti ein færsla sem passar';
-        NoRecordsNextStepLbl: Label 'Widen the tableView or check the recordIds, then retry.', Comment = 'is-IS=Víkkaðu tableView eða athugaðu recordIds og reyndu svo aftur.';
+        NoRecordsNextStepLbl: Label 'Widen the tableView, then retry.', Comment = 'is-IS=Víkkaðu tableView og reyndu svo aftur.';
+        NoRecordIdsNextStepLbl: Label 'Check the recordIds: send SystemIds of existing records in the table, then retry.', Comment = 'is-IS=Athugaðu recordIds: sendu SystemId-gildi færslna sem eru til í töflunni og reyndu svo aftur.';
         DeliveryRequiredErr: Label 'Choose where the file goes: storageCode with path or folderPath, or inline true.', Comment = 'is-IS=Veldu hvert skráin fer: storageCode með path eða folderPath, eða inline true.';
         DeliveryExpectedLbl: Label 'storageCode, or inline true', Comment = 'is-IS=storageCode, eða inline true';
         DeliveryNextStepLbl: Label 'Send storageCode (find it with Storage.Account.List), or inline true for a file of at most 1 MB.', Comment = 'is-IS=Sendu storageCode (finndu hann með Storage.Account.List), eða inline true fyrir skrá sem er mest 1 MB.';
@@ -111,6 +112,7 @@ codeunit 10035140 "DataExch Export Mgt ori"
         Connector: Interface "Storage Connector ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
+        RecordIdsToken: JsonToken;
         RecordIds: List of [Guid];
         FilterLines: List of [Code[20]];
         FilterViews: List of [Text];
@@ -200,7 +202,11 @@ codeunit 10035140 "DataExch Export Mgt ori"
                 exit;
         RecordCount := SourceRef.Count();
         if RecordCount = 0 then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoRecordsErr, SourceRef.Number()), 'tableView', TableView, NoRecordsExpectedLbl, NoRecordsNextStepLbl);
+            if RecordIds.Count() > 0 then begin
+                RequestJson.Get('recordIds', RecordIdsToken);
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoRecordsErr, SourceRef.Number()), 'recordIds', Reader.TokenText(RecordIdsToken), NoRecordsExpectedLbl, NoRecordIdsNextStepLbl);
+            end else
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoRecordsErr, SourceRef.Number()), 'tableView', TableView, NoRecordsExpectedLbl, NoRecordsNextStepLbl);
             exit;
         end;
         if not CheckLinkedRecords(Argument, DataExchDef, DataExchMapping, SourceRef.GetView(), TableFilters) then

@@ -4,6 +4,12 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #372
+
+### Fixed
+- `DataExchange.Export.Run` identifies `recordIds` when none of the supplied SystemIds exists and returns the requested IDs in `received`. Empty `tableView` selections keep their existing parameter and received value. Both refusals give selector-specific guidance in English and Icelandic and create no Data Exch. entry.
+- Four dispatcher regression tests in existing codeunit 96243. No new object IDs.
+
 ## [Unreleased] — #357, #358
 
 ### Fixed
