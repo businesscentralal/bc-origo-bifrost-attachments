@@ -362,8 +362,8 @@ codeunit 96253 "Storage Mock Missing 330 ori"
             MockState.Reset();
             Response := Execute("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, LanguageId);
             LibraryAssert.AreEqual(ReadText(LinkedResponse, 'error'), ReadText(Response, 'error'), 'The linked refusal precedes a read of the missing file.');
-            Request.Replace('fileName', 'bad/name.txt');
-            AssertCode("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, 'InvalidParameter', LanguageId);
+            Request.Replace('fileName', '');
+            AssertCode("Message Type ori"::"Storage.Attachment.CreateForRecord", Request, 'MissingParameter', LanguageId);
             Request.Replace('fileName', 'Xfile.txt');
             Link.Get(Database::"Document Attachment", AttachmentId);
             Link."Storage Code" := 'X359GONE';
