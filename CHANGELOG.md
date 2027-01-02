@@ -4,6 +4,13 @@ All notable changes to Bifrost Attachments are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this app uses
 Business Central release versioning (`major.minor.build.revision`).
 
+## [Unreleased] — #373
+
+### Fixed
+- CSV writing codeunit 10035208 writes MS-DOS as code page 850, including all twenty Icelandic letters. Values and custom separators with unsupported letters are refused before file delivery, including a bad letter after valid rows.
+- Export help and README name code page 850 and explain that Business Central imports MS-DOS with a different table; use UTF-8 when Business Central will read the file again. Import and standard writers are unchanged.
+- Existing test codeunit 96272 compares fixed raw bytes and covers separators and rollback. No new object IDs.
+
 ## [Unreleased] — #361
 
 ### Fixed
