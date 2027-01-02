@@ -5,10 +5,12 @@ using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Finance.Currency;
 using Microsoft.Finance.VAT.Setup;
 using Microsoft.Foundation.NoSeries;
+using Microsoft.Foundation.Attachment;
 using Microsoft.Foundation.PaymentTerms;
 using Microsoft.Purchases.Document;
 using Microsoft.Purchases.Setup;
 using Microsoft.Purchases.Vendor;
+using Microsoft.Sales.Customer;
 using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
 using System.IO;
@@ -655,6 +657,212 @@ codeunit 96237 "DataExch Phase2 Tests ori"
         Link.SetRange("Inc. Doc. Entry No.", EntryNo);
         Link.SetRange("Table ID", Database::"Incoming Document Attachment");
         Link.SetRange("Record System Id", Attachment.SystemId);
+    end;
+
+    /// <summary>Unknown vendors refuse before writes, preserve the source and allow a corrected upload retry.</summary>
+    [Test]
+    procedure Vendor362_UnknownAndRetry()
+    begin
+        AssertVendorRefusal362(true, false);
+        AssertVendorRefusal362(false, false);
+    end;
+
+    /// <summary>Supplying an existing incoming document never bypasses vendor validation.</summary>
+    [Test]
+    procedure Vendor362_ExistingDocumentUnchanged()
+    begin
+        AssertVendorRefusal362(true, true);
+        AssertVendorRefusal362(false, true);
+    end;
+
+    local procedure AssertVendorRefusal362(Linked: Boolean; Existing: Boolean)
+    var
+        Vendor: Record Vendor;
+        IncomingDocument: Record "Incoming Document";
+        Attachment: Record "Incoming Document Attachment";
+        Link: Record "Storage Attachment Link ori";
+        Session: Record "Storage Upload Session ori";
+        Chunk: Record "Storage Upload Chunk ori";
+        TempArgument: Record "Message Argument ori" temporary;
+        MockState: Codeunit "Storage Mock State";
+        RequestJson: JsonObject;
+        MessageType: Enum "Message Type ori";
+        UploadId: Text;
+        Path: Text;
+        BeforeDocuments: Integer;
+        BeforeAttachments: Integer;
+        BeforeLinks: Integer;
+        EntryNo: Integer;
+        UploadGuid: Guid;
+        OriginalVendorNo: Code[20];
+    begin
+        Initialize();
+        Vendor."No." := NewFixtureCode();
+        Vendor.Insert(false);
+        OriginalVendorNo := Vendor."No.";
+        PrepareVendorRequest362(Linked, RequestJson, MessageType, UploadId, Path);
+        if Existing then begin
+            EntryNo := IncomingDocument.CreateIncomingDocument('X362 unchanged', '');
+            RequestJson.Add('incomingDocumentEntryNo', EntryNo);
+            IncomingDocument.Get(EntryNo);
+            IncomingDocument."Vendor No." := Vendor."No.";
+            IncomingDocument.Modify(false);
+        end;
+        BeforeDocuments := IncomingDocument.Count();
+        BeforeAttachments := Attachment.Count();
+        BeforeLinks := Link.Count();
+        RequestJson.Add('vendorNo', 'X362-NOT-FOUND');
+        LibraryAssert.IsFalse(Vendor.Get('X362-NOT-FOUND'), 'The refused vendor does not exist.');
+        ExecuteTypeWithRequest(TempArgument, MessageType, RequestJson);
+        AssertVendorError362(TempArgument.GetResponseJson(), 'RecordNotFound', 'X362-NOT-FOUND');
+        LibraryAssert.AreEqual(BeforeDocuments, IncomingDocument.Count(), 'Refusal creates no document.');
+        LibraryAssert.AreEqual(BeforeAttachments, Attachment.Count(), 'Refusal creates no attachment.');
+        LibraryAssert.AreEqual(BeforeLinks, Link.Count(), 'Refusal creates no link.');
+        LibraryAssert.AreEqual(0, MockState.GetWriteCalls(), 'Refusal writes no stored file.');
+        if Linked then
+            LibraryAssert.AreEqual('eDM2MiBjb250ZW50', MockState.GetFileContent(Path), 'Stored bytes are untouched.')
+        else begin
+            Evaluate(UploadGuid, UploadId);
+            Session.Get(UploadGuid);
+            LibraryAssert.AreEqual(Session.Status::Open, Session.Status, 'Refused upload stays Open.');
+            Chunk.SetRange("Upload Id", UploadGuid);
+            LibraryAssert.AreEqual(1, Chunk.Count(), 'Refused upload keeps its chunk.');
+        end;
+        if Existing then begin
+            IncomingDocument.Get(EntryNo);
+            LibraryAssert.AreEqual('X362 unchanged', IncomingDocument.Description, 'Existing description is unchanged.');
+            LibraryAssert.AreEqual(OriginalVendorNo, IncomingDocument."Vendor No.", 'Existing vendor is unchanged.');
+        end;
+        Vendor.Get(OriginalVendorNo);
+        Vendor.Delete(false);
+        Vendor.Init();
+        Vendor."No." := NewFixtureCode();
+        Vendor.Blocked := Vendor.Blocked::All;
+        Vendor.Insert(false);
+        RequestJson.Replace('vendorNo', Vendor."No.");
+        ExecuteTypeWithRequest(TempArgument, MessageType, RequestJson);
+        LibraryAssert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Corrected request accepts even a blocked vendor.');
+        EntryNo := ReadDataInt(TempArgument, 'incomingDocumentEntryNo');
+        IncomingDocument.Get(EntryNo);
+        LibraryAssert.AreEqual(Vendor."No.", IncomingDocument."Vendor No.", 'Existing vendor is stored.');
+        IncomingDocument.Delete(true);
+        Vendor.Delete(false);
+    end;
+
+    /// <summary>Empty, omitted, exact-length, overlength and combined invalid inputs follow the shared contract.</summary>
+    [Test]
+    procedure Vendor362_BoundariesAndCombined()
+    begin
+        AssertVendorInputs362(true);
+        AssertVendorInputs362(false);
+    end;
+
+    local procedure AssertVendorInputs362(Linked: Boolean)
+    var
+        Vendor: Record Vendor;
+        IncomingDocument: Record "Incoming Document";
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        MessageType: Enum "Message Type ori";
+        UploadId: Text;
+        Path: Text;
+        EntryNo: Integer;
+        Index: Integer;
+    begin
+        for Index := 1 to 4 do begin
+            Initialize();
+            PrepareVendorRequest362(Linked, RequestJson, MessageType, UploadId, Path);
+            case Index of
+                2:
+                    RequestJson.Add('vendorNo', '');
+                3:
+                    begin
+                        Vendor."No." := NewFixtureCode();
+                        LibraryAssert.AreEqual(20, StrLen(Vendor."No."), 'Test the exact maximum length.');
+                        Vendor.Insert(false);
+                        RequestJson.Add('vendorNo', Vendor."No.");
+                    end;
+                4:
+                    RequestJson.Add('vendorNo', 'X12345678901234567890');
+            end;
+            ExecuteTypeWithRequest(TempArgument, MessageType, RequestJson);
+            if Index = 4 then
+                AssertVendorError362(TempArgument.GetResponseJson(), 'InvalidParameterFormat', 'X12345678901234567890')
+            else begin
+                LibraryAssert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'Omitted, empty and boundary-length existing vendor succeed.');
+                EntryNo := ReadDataInt(TempArgument, 'incomingDocumentEntryNo');
+                IncomingDocument.Get(EntryNo);
+                if Index = 3 then begin
+                    LibraryAssert.AreEqual(Vendor."No.", IncomingDocument."Vendor No.", 'Boundary-length vendor is stored.');
+                    Vendor.Delete(false);
+                end else
+                    LibraryAssert.AreEqual('', IncomingDocument."Vendor No.", 'Omitted or empty sets no vendor.');
+                IncomingDocument.Delete(true);
+            end;
+        end;
+        RequestJson.Replace('vendorNo', 'X362-NOT-FOUND');
+        RequestJson.Add('dataExchangeType', 'X362-NOT-FOUND');
+        ExecuteTypeWithRequest(TempArgument, MessageType, RequestJson);
+        LibraryAssert.AreEqual('MultipleErrors', ReadText(TempArgument.GetResponseJson(), 'code'), 'Vendor and type errors are collected together.');
+    end;
+
+    local procedure PrepareVendorRequest362(Linked: Boolean; var RequestJson: JsonObject; var MessageType: Enum "Message Type ori"; var UploadId: Text; var Path: Text)
+    var
+        MockState: Codeunit "Storage Mock State";
+    begin
+        Clear(RequestJson);
+        RequestJson.Add('description', 'X362 vendor validation');
+        if Linked then begin
+            Path := 'X362.txt';
+            MockState.PutFile(Path, 'eDM2MiBjb250ZW50');
+            RequestJson.Add('storageCode', MockCodeTok);
+            RequestJson.Add('path', Path);
+            RequestJson.Add('fileName', 'X362.txt');
+            MessageType := MessageType::"Storage.Attachment.CreateLinked";
+        end else begin
+            BeginUpload('X362.txt', UploadId, Path);
+            AppendChunk(UploadId, 1, 'x362 content');
+            RequestJson.Add('uploadId', UploadId);
+            RequestJson.Add('target', 'IncomingDocument');
+            MessageType := MessageType::"Storage.Upload.CommitToRecord";
+        end;
+    end;
+
+    local procedure AssertVendorError362(Response: JsonObject; ExpectedCode: Text; Received: Text)
+    begin
+        LibraryAssert.AreEqual('Error', ReadText(Response, 'status'), 'Vendor refusal status.');
+        LibraryAssert.AreEqual(ExpectedCode, ReadText(Response, 'code'), 'Vendor refusal code.');
+        LibraryAssert.AreEqual('vendorNo', ReadText(Response, 'parameter'), 'Vendor refusal parameter.');
+        LibraryAssert.AreEqual(Received, ReadText(Response, 'received'), 'Vendor refusal preserves the received value.');
+        LibraryAssert.AreNotEqual('', ReadText(Response, 'nextStep'), 'Vendor refusal has a next step.');
+    end;
+
+    /// <summary>DocumentAttachment ignores vendorNo, including a value that is invalid for IncomingDocument.</summary>
+    [Test]
+    procedure Vendor362_DocumentAttachmentIgnoresVendor()
+    var
+        Customer: Record Customer;
+        Attachment: Record "Document Attachment";
+        TempArgument: Record "Message Argument ori" temporary;
+        RequestJson: JsonObject;
+        UploadId: Text;
+    begin
+        Initialize();
+        Customer."No." := NewFixtureCode();
+        Customer.Insert(false);
+        BeginAndAppend(UploadId, 'X362.txt', 'x362 content');
+        RequestJson.Add('uploadId', UploadId);
+        RequestJson.Add('target', 'DocumentAttachment');
+        RequestJson.Add('tableId', Database::Customer);
+        RequestJson.Add('no', Customer."No.");
+        RequestJson.Add('vendorNo', 'X12345678901234567890');
+        ExecuteTypeWithRequest(TempArgument, TempArgument."Type"::"Storage.Upload.CommitToRecord", RequestJson);
+        LibraryAssert.AreEqual('Success', ReadText(TempArgument.GetResponseJson(), 'status'), 'DocumentAttachment ignores vendorNo.');
+        Attachment.SetRange("Table ID", Database::Customer);
+        Attachment.SetRange("No.", Customer."No.");
+        LibraryAssert.AreEqual(1, Attachment.Count(), 'DocumentAttachment is created.');
+        Attachment.DeleteAll(true);
+        Customer.Delete(false);
     end;
 
     local procedure Initialize()

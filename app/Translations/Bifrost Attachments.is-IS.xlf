@@ -1671,6 +1671,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu útflutningssnið þar sem vinnslukóðaeiningin er SEPA CT-Export File eða tóm, eða fluttu keyrsluna út á síðunni Greiðslubók.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType NoPaymentFileNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2395862116 - NamedType 1350018199" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the recordIds: send SystemIds of existing records in the table, then retry.</source>
+          <target>Athugaðu recordIds: sendu SystemId-gildi færslna sem eru til í töflunni og reyndu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu recordIds: sendu SystemId-gildi færslna sem eru til í töflunni og reyndu svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType NoRecordIdsNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 2808191070" size-unit="char" translate="yes" xml:space="preserve">
           <source>No records of table %1 match the selection, so there is nothing to export.</source>
           <target>Engar færslur í töflu %1 passa við valið og því er ekkert að flytja út.</target>
@@ -1684,9 +1690,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType NoRecordsExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 633826100" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Widen the tableView or check the recordIds, then retry.</source>
-          <target>Víkkaðu tableView eða athugaðu recordIds og reyndu svo aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Víkkaðu tableView eða athugaðu recordIds og reyndu svo aftur.</note>
+          <source>Widen the tableView, then retry.</source>
+          <target>Víkkaðu tableView og reyndu svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Víkkaðu tableView og reyndu svo aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DataExch Export Mgt ori - NamedType NoRecordsNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2395862116 - NamedType 842108793" size-unit="char" translate="yes" xml:space="preserve">
