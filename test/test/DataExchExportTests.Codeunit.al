@@ -164,6 +164,102 @@ codeunit 96243 "DataExch Export Tests ori"
         LibraryAssert.AreEqual(0, EntryCount(DefCode), 'A refused export leaves no entry.');
     end;
 
+    /// <summary>#372: missing SystemIds identify recordIds and leave no export entry, in English.</summary>
+    [Test]
+    procedure Issue372_RecordIds_1033()
+    begin
+        AssertEmptySelectionRefused(1033, true, 'Check the recordIds: send SystemIds of existing records in the table, then retry.');
+    end;
+
+    /// <summary>#372: missing SystemIds identify recordIds and leave no export entry, in Icelandic.</summary>
+    [Test]
+    procedure Issue372_RecordIds_1039()
+    begin
+        AssertEmptySelectionRefused(1039, true, 'Athugaðu recordIds: sendu SystemId-gildi færslna sem eru til í töflunni og reyndu svo aftur.');
+    end;
+
+    /// <summary>#372: an empty view keeps tableView and leaves no export entry, also with restricted permissions.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Issue372_TableView_1033()
+    begin
+        AssertEmptySelectionRefused(1033, false, 'Widen the tableView, then retry.');
+    end;
+
+    /// <summary>#372: an empty view keeps tableView and leaves no export entry, in Icelandic.</summary>
+    [Test]
+    procedure Issue372_TableView_1039()
+    begin
+        AssertEmptySelectionRefused(1039, false, 'Víkkaðu tableView og reyndu svo aftur.');
+    end;
+
+    local procedure AssertEmptySelectionRefused(LanguageId: Integer; UseRecordIds: Boolean; ExpectedNextStep: Text)
+    var
+        Customer: Record Customer;
+        Dispatcher: Codeunit "Dispatcher ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        RecordIds: JsonArray;
+        DefCode: Code[20];
+        MissingId: Guid;
+        MissingNo: Code[20];
+        ParameterName: Text;
+        Received: Text;
+    begin
+        // [GIVEN] An isolated Generic Export definition on Customer and a selection matching no record.
+        LowerPermissions.SetOutsideO365Scope();
+        Fixture.InitializeStorage();
+        DefCode := Fixture.CreateExportDefinition();
+        Request.Add('dataExchDefCode', DefCode);
+        Request.Add('tableId', Database::Customer);
+        Request.Add('inline', true);
+        if UseRecordIds then begin
+            MissingId := CreateGuid();
+            LibraryAssert.IsFalse(Customer.GetBySystemId(MissingId), 'First SystemId must not exist.');
+            RecordIds.Add(Format(MissingId, 0, 4));
+            MissingId := CreateGuid();
+            LibraryAssert.IsFalse(Customer.GetBySystemId(MissingId), 'Second SystemId must not exist.');
+            RecordIds.Add(Format(MissingId, 0, 4));
+            Request.Add('recordIds', RecordIds);
+            RecordIds.WriteTo(Received);
+            ParameterName := 'recordIds';
+        end else begin
+            MissingNo := CopyStr('X' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(MissingNo));
+            LibraryAssert.IsFalse(Customer.Get(MissingNo), 'Customer number must not exist.');
+            Received := StrSubstNo(OneCustomerViewTok, MissingNo);
+            Request.Add('tableView', Received);
+            ParameterName := 'tableView';
+        end;
+
+        // [WHEN] The public dispatcher applies the requested language, as for an MCP caller.
+        Response := TestConfirmation.Dispatch(Dispatcher, "Message Type ori"::"DataExchange.Export.Run", Request, LanguageId, false);
+
+        // [THEN] The refusal names exactly the supplied selector and creates no Data Exch. entry.
+        AssertEmptySelectionResponse(Response, DefCode, ParameterName, Received, ExpectedNextStep);
+        if (LanguageId = 1033) and not UseRecordIds then begin
+            LowerPermissions.SetExactPermissionSet('Storage79 Test ori');
+            LowerPermissions.AddPermissionSet('BIFROST API ori');
+            LowerPermissions.AddPermissionSet('BIFROST DataExch ori');
+            LowerPermissions.AddPermissionSet('Storage79 DxRows ori');
+            LowerPermissions.AddPermissionSet('Storage79 Source ori');
+            LowerPermissions.AddPermissionSet('Storage79 Target ori');
+            LibraryAssert.IsFalse(Customer.WritePermission(), 'The restricted caller cannot write customers.');
+            Response := Fixture.Dispatch("Message Type ori"::"DataExchange.Export.Run", Request);
+            LowerPermissions.SetOutsideO365Scope();
+            AssertEmptySelectionResponse(Response, DefCode, ParameterName, Received, ExpectedNextStep);
+        end;
+    end;
+
+    local procedure AssertEmptySelectionResponse(Response: JsonObject; DefCode: Code[20]; ParameterName: Text; Received: Text; ExpectedNextStep: Text)
+    begin
+        Fixture.AssertRefusal(Response, 'PreconditionFailed', ParameterName);
+        LibraryAssert.AreEqual(Received, Fixture.ReadText(Response, 'received'), 'The refusal preserves the supplied selector.');
+        LibraryAssert.AreEqual(ExpectedNextStep, Fixture.ReadText(Response, 'nextStep'), 'The localized next step names only the selector used.');
+        LibraryAssert.AreEqual(0, EntryCount(DefCode), 'The refused selection leaves no Data Exch. entry for its own definition.');
+    end;
+
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure AC03_InlineOverOneMegabyte_RollsBack()

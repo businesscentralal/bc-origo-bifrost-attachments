@@ -3,6 +3,8 @@ namespace Origo.Bifrost.Attachments.Test;
 using Microsoft.Bank.Payment;
 using Microsoft.Finance.GeneralLedger.Journal;
 using Microsoft.Foundation.Attachment;
+using Microsoft.EServices.EDocument;
+using Microsoft.Purchases.Vendor;
 using Microsoft.Sales.Customer;
 using Origo.Bifrost;
 using Origo.Bifrost.Attachments;
@@ -1058,6 +1060,113 @@ codeunit 96218 "Storage 79 Perm Tests ori"
         UploadChunk.ReadIsolation := IsolationLevel::ReadCommitted;
         UploadChunk.SetRange("Upload Id", UploadId);
         LibraryAssert.IsTrue(UploadChunk.IsEmpty(), 'The committed chunks are cleared.');
+    end;
+
+    [Test]
+    /// <summary>Non-empty vendorNo requires Vendor read; omitting or clearing it needs no Vendor grant.</summary>
+    procedure Vendor362_ReadPermissionRefusal()
+    var
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        AssertVendorReadPermission362(true, false);
+        AssertVendorReadPermission362(false, false);
+        AssertVendorReadPermission362(true, true);
+        AssertVendorReadPermission362(false, true);
+        GlobalLanguage(1039);
+        AssertVendorReadPermission362(true, false);
+        AssertVendorReadPermission362(false, false);
+        AssertVendorReadPermission362(true, true);
+        AssertVendorReadPermission362(false, true);
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure AssertVendorReadPermission362(Linked: Boolean; EmptyVendor: Boolean)
+    var
+        Vendor: Record Vendor;
+        IncomingDocument: Record "Incoming Document";
+        Attachment: Record "Incoming Document Attachment";
+        Link: Record "Storage Attachment Link ori";
+        Session: Record "Storage Upload Session ori";
+        StorageSetup: Record "Storage Setup ori";
+        MockState: Codeunit "Storage Mock State";
+        RequestJson: JsonObject;
+        ResponseJson: JsonObject;
+        MessageType: Enum "Message Type ori";
+        UploadId: Guid;
+        EntryNo: Integer;
+        BeforeDocuments: Integer;
+        BeforeAttachments: Integer;
+        BeforeLinks: Integer;
+    begin
+        Initialize();
+        StorageSetup.Get(StorageCode);
+        StorageSetup."Base Path" := '';
+        StorageSetup.Modify(false);
+        EntryNo := IncomingDocument.CreateIncomingDocument('X362 permissions', '');
+        RequestJson.Add('incomingDocumentEntryNo', EntryNo);
+        RequestJson.Add('vendorNo', 'X362-NOT-FOUND');
+        if Linked then begin
+            MockState.PutFile('X362.txt', Encode('X362 content'));
+            RequestJson.Add('storageCode', StorageCode);
+            RequestJson.Add('path', 'X362.txt');
+            RequestJson.Add('fileName', 'X362.txt');
+            MessageType := MessageType::"Storage.Attachment.CreateLinked";
+        end else begin
+            UploadId := BeginUpload(false);
+            AppendUpload(UploadId, 1, 'X362 content');
+            RequestJson.Add('uploadId', Format(UploadId, 0, 4));
+            RequestJson.Add('target', 'IncomingDocument');
+            MessageType := MessageType::"Storage.Upload.CommitToRecord";
+        end;
+        BeforeDocuments := IncomingDocument.Count();
+        BeforeAttachments := Attachment.Count();
+        BeforeLinks := Link.Count();
+        LowerStorageActor();
+        LowerPermissions.AddPermissionSet('Storage314 NoSet ori');
+        LibraryAssert.IsFalse(Vendor.ReadPermission(), 'The actor has no Vendor read permission.');
+        ResponseJson := DispatchVendor362(MessageType, RequestJson);
+        AssertStructuredError(ResponseJson, 'PermissionDenied');
+        if GlobalLanguage() = 1039 then
+            LibraryAssert.IsTrue(ReadText(ResponseJson, 'nextStep').StartsWith('Biddu kerfisstjóra'), 'Permission next step is Icelandic.')
+        else
+            LibraryAssert.IsTrue(ReadText(ResponseJson, 'nextStep').StartsWith('Ask an administrator'), 'Permission next step is English.');
+        LibraryAssert.AreEqual('vendorNo', ReadText(ResponseJson, 'parameter'), 'Vendor denial names its parameter.');
+        LibraryAssert.AreEqual('X362-NOT-FOUND', ReadText(ResponseJson, 'received'), 'Vendor denial preserves input.');
+        Observe();
+        LibraryAssert.AreEqual(BeforeDocuments, IncomingDocument.Count(), 'Vendor denial creates no document.');
+        LibraryAssert.AreEqual(BeforeAttachments, Attachment.Count(), 'Vendor denial creates no attachment.');
+        LibraryAssert.AreEqual(BeforeLinks, Link.Count(), 'Vendor denial creates no link.');
+        IncomingDocument.Get(EntryNo);
+        LibraryAssert.AreEqual('', IncomingDocument."Vendor No.", 'Vendor denial changes no existing vendor.');
+        if not Linked then
+            AssertUploadRetained(UploadId, 'X362 content');
+        if EmptyVendor then
+            RequestJson.Replace('vendorNo', '')
+        else
+            RequestJson.Remove('vendorNo');
+        LowerStorageActor();
+        LowerPermissions.AddPermissionSet('Storage314 NoSet ori');
+        LibraryAssert.IsFalse(Vendor.ReadPermission(), 'No-vendor call still has no Vendor read permission.');
+        AssertSuccess(DispatchVendor362(MessageType, RequestJson));
+        Observe();
+        IncomingDocument.Get(EntryNo);
+        IncomingDocument.Delete(true);
+        if not Linked then begin
+            Session.Get(UploadId);
+            Session.Delete(true);
+        end;
+        StorageSetup.Get(StorageCode);
+        StorageSetup.Delete(false);
+    end;
+
+    local procedure DispatchVendor362(MessageType: Enum "Message Type ori"; RequestJson: JsonObject): JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        TestConfirmation: Codeunit "Storage Test Confirmation ori";
+    begin
+        exit(TestConfirmation.Dispatch(Dispatcher, MessageType, RequestJson, GlobalLanguage(), false));
     end;
 
     local procedure Initialize()

@@ -127,7 +127,7 @@ codeunit 10035183 "Storage Contract Parts ori"
         RecordCommitEffectLbl: Label 'Writes Business Central records only (upload session, chunks or document attachments); the external storage is not changed. Commits, also under Omit Commit, with process true before the processing, and when an XML file becomes the default attachment of an incoming document; otherwise it writes inside the caller''s transaction.', Locked = true;
         DataExchangeTypeParamLbl: Label 'Optional Data Exchange Type code for IncomingDocument. The type must already exist.', Locked = true;
         ProcessParamLbl: Label 'When true, run CreateDocumentWithDataExchange after the incoming document is created. Default false. The upload still succeeds when processing reports errors.', Locked = true;
-        VendorNoParamLbl: Label 'Optional vendor number for a new incoming document.', Locked = true;
+        VendorNoParamLbl: Label 'Optional existing vendor number for IncomingDocument, including when incomingDocumentEntryNo is supplied. Requires read permission on Vendor. Omitted or empty leaves the vendor unchanged; ignored for DocumentAttachment.', Locked = true;
         DataExchangeTypeResponseLbl: Label 'The Data Exchange Type the incoming document has after processing. Same value as appliedDataExchangeType.', Locked = true;
         ProcessedResponseLbl: Label 'True when CreateDocumentWithDataExchange created a document. This is not the Processed field of the incoming document, which Business Central sets only when the document is posted.', Locked = true;
         CreatedDocumentResponseLbl: Label 'The created document type, number and systemId when processing succeeded.', Locked = true;
@@ -1514,7 +1514,7 @@ codeunit 10035183 "Storage Contract Parts ori"
     local procedure AddAttachmentErrors(MessageType: Text; var Errors: JsonArray)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
-        LinkedPermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot write Incoming Document.', Locked = true;
+        LinkedPermissionLbl: Label 'The caller cannot read Storage Setup ori or Vendor (when vendorNo is non-empty), or cannot write Incoming Document.', Locked = true;
         MovePermissionLbl: Label 'The caller cannot read Storage Setup ori or cannot update the links of the attachments that the file backs.', Locked = true;
         MovePermissionNextLbl: Label 'Ask an administrator for read permission on Storage Setup ori, or for read and write permission on the attachments and their links.', Locked = true;
         PermissionNextLbl: Label 'Ask an administrator for permission on the table named in the refusal.', Locked = true;
@@ -1533,7 +1533,7 @@ codeunit 10035183 "Storage Contract Parts ori"
                 end;
             'Storage.Attachment.CreateLinked':
                 begin
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The incomingDocumentEntryNo or the dataExchangeType does not exist.', 'Omit incomingDocumentEntryNo to create a new Incoming Document, or send an existing number or Data Exchange Type code.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The incomingDocumentEntryNo, dataExchangeType or vendorNo does not exist.', 'Omit incomingDocumentEntryNo to create a new Incoming Document, or send an existing document number, Data Exchange Type code or vendorNo. Check vendorNo with Data.Records.Get on table Vendor.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The storage file already backs another attachment.', 'Copy the file with Storage.File.Copy and link the copy.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, LinkedPermissionLbl, PermissionNextLbl));
                 end;
@@ -1551,10 +1551,10 @@ codeunit 10035183 "Storage Contract Parts ori"
                 end;
             'Storage.Upload.CommitToRecord':
                 begin
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The host record, its table, the incomingDocumentEntryNo or the dataExchangeType was not found.', 'Check the identifiers sent for the target.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The host record, its table, incomingDocumentEntryNo, dataExchangeType or vendorNo was not found. A vendorNo refusal leaves the session open with its chunks.', 'Check the identifiers sent for the target.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The table of the host record has no attachment key.', 'Attach to a table that supports attachments.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'The file name has an image extension and the content is not a readable image (target DocumentAttachment); the session stays open.', 'Send the bytes of a valid image, or use a fileName whose extension matches the content, for example .txt or .pdf.'));
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or write Document Attachment or Incoming Document.', 'Ask an administrator for permission on the tables named in the error.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the host table or Vendor (non-empty vendorNo with target IncomingDocument), or write Document Attachment or Incoming Document. A vendorNo refusal leaves the session open with its chunks.', 'Ask an administrator for permission on the tables named in the error.'));
                 end;
             'Storage.File.Move':
                 Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, MovePermissionLbl, MovePermissionNextLbl));
